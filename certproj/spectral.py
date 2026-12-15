@@ -17,32 +17,52 @@ from scipy.stats import norm
 
 __all__ = [
     "weights", "rho", "spectrum", "iota", "lp_norm", "effective_tail_support",
-    "tvar", "dual_power", "proportional_hazard", "wang", "FAMILIES",
+    "tail_count", "tvar", "dual_power", "proportional_hazard", "wang",
+    "FAMILIES",
 ]
 
 
 # --------------------------------------------------------------------------
 # distortion functions g : [0,1] -> [0,1], concave, g(0)=0, g(1)=1
+#
+# Each constructor attaches `lp_closed(p)`, the closed form of ||phi_sigma||_p
+# for finite p >= 1, which `lp_norm` uses in preference to quadrature.
 # --------------------------------------------------------------------------
 
 def tvar(alpha: float):
     """Tail value-at-risk at level `alpha`.  Spectrum vanishes on [0, alpha)."""
-    return lambda s: np.minimum(s / (1.0 - alpha), 1.0)
+    g = lambda s: np.minimum(s / (1.0 - alpha), 1.0)
+    g.lp_closed = lambda p: float((1.0 - alpha) ** (1.0 / p - 1.0))
+    return g
 
 
 def dual_power(nu: float):
     """Dual-power transform, g(s) = 1 - (1-s)^nu.  Spectrum nu u^(nu-1)."""
-    return lambda s: 1.0 - (1.0 - s) ** nu
+    g = lambda s: 1.0 - (1.0 - s) ** nu
+
+    def lp_closed(p):
+        c = p * (nu - 1.0) + 1.0
+        return float(nu * c ** (-1.0 / p)) if c > 0 else float("inf")
+    g.lp_closed = lp_closed
+    return g
 
 
 def proportional_hazard(gamma: float):
     """Proportional-hazard transform, g(s) = s^(1/gamma).  iota = infinity."""
-    return lambda s: s ** (1.0 / gamma)
+    g = lambda s: s ** (1.0 / gamma)
+
+    def lp_closed(p):
+        c = 1.0 + p * (1.0 / gamma - 1.0)       # > 0 iff k = p/(p-1) > gamma
+        return float(c ** (-1.0 / p) / gamma) if c > 0 else float("inf")
+    g.lp_closed = lp_closed
+    return g
 
 
 def wang(lam: float):
     """Wang transform, g(s) = Phi(Phi^{-1}(s) + lambda).  iota = infinity."""
-    return lambda s: norm.cdf(norm.ppf(np.clip(s, 1e-15, 1 - 1e-15)) + lam)
+    g = lambda s: norm.cdf(norm.ppf(np.clip(s, 1e-15, 1 - 1e-15)) + lam)
+    g.lp_closed = lambda p: float(np.exp(0.5 * lam * lam * (p - 1.0)))
+    return g
 
 
 FAMILIES = {
@@ -64,6 +84,17 @@ def weights(n: int, g) -> np.ndarray:
     """Order-statistic weights w_1..w_n (ascending order).  Sum to one."""
     k = np.arange(1, n + 1)
     return g((n - k + 1) / n) - g((n - k) / n)
+
+
+def tail_count(n: int, alpha: float) -> int:
+    """Number of order statistics TVaR(alpha) touches on `n` equal atoms.
+
+    This is ceil((1 - alpha) n), at least 1, computed so that a tail mass
+    that is an integer up to rounding is not pushed to the next integer: in
+    floating point (1 - 0.99) * 40000 is 400.00000000000034, whose ceiling is
+    401.  The compiled kernels in :mod:`certproj.fast` use the same rule.
+    """
+    return max(int(np.ceil((1.0 - alpha) * n - 1e-9)), 1)
 
 
 def rho(x: np.ndarray, w: np.ndarray) -> float:
@@ -88,7 +119,8 @@ def iota(g, n: int = 200_000) -> float:
     return float(spectrum(g, n).max())
 
 
-def lp_norm(g, p: float, n: int = 200_000, exact: bool = True) -> float:
+def lp_norm(g, p: float, n: int = 200_000, exact: bool = True,
+            closed: bool = True) -> float:
     """||phi_sigma||_p, the W_k inflation constant with p = k/(k-1).
 
     Closed forms for the standard families:
@@ -97,17 +129,33 @@ def lp_norm(g, p: float, n: int = 200_000, exact: bool = True) -> float:
         PH gamma     : gamma^-1 * (gamma(k-1)/(k-gamma))^((k-1)/k),  k > gamma
         Wang lambda  : exp(lambda^2 / (2(k-1)))
 
-    Substituting s = 1-u gives ||phi||_p^p = int_0^1 g'(s)^p ds.  For spectra
-    unbounded at the upper tail (PH with gamma>1, Wang) the integrand is singular
-    at s=0, and an equal-mass grid converges far too slowly to be useful: at
-    PH(3) with k=4 a grid of 2*10^7 cells still returns 1.63 against a true
-    1.7321.  With `exact=True` (the default) the integral is therefore evaluated
-    by adaptive quadrature with the singularity declared, which is accurate to
-    ~1e-8 on all four families.  Pass `exact=False` to fall back to the grid.
+    A distortion built by `tvar`, `dual_power`, `proportional_hazard` or
+    `wang` carries its closed form, and that is what is returned (exact to
+    rounding).  Pass `closed=False` to force the numerical route, as the
+    closed-form check does.
+
+    Numerical route, for any other concave distortion.  Substituting s = 1-u
+    gives ||phi||_p^p = int_0^1 g'(s)^p ds, and g' is nonincreasing, so the
+    integrand is largest at s = 0 and may be singular there (PH with gamma > 1,
+    Wang).  An equal-mass grid converges far too slowly on such spectra: at
+    PH(3) with k = 4 a grid of 2*10^7 cells still returns 1.63 against a true
+    1.7321.  With `exact=True` (the default) the integral is therefore taken
+    decade by decade on [1e-15, 1] by adaptive quadrature, with g' from a
+    central difference whose step is proportional to s, and the piece on
+    (0, 1e-15) is added by geometric extrapolation of the last decade with
+    the local exponent of g (exact for a power-law singularity).  Splitting by
+    decades is what keeps a spectrum supported on a short interval, such as
+    TVaR(0.999), from being missed.  Against the closed forms of the four
+    families, over k from 1.05 to 30, the relative error is below 2e-7.  The
+    value is an approximation, not a certified bound, and it assumes that g
+    is a concave distortion.  Pass `exact=False` for the grid.
 
     Returns +inf when the integral diverges, i.e. when phi_sigma is not in L^p;
     for PH this happens exactly when k <= gamma.
     """
+    if closed and np.isfinite(p) and hasattr(g, "lp_closed"):
+        return float(g.lp_closed(p))
+
     if not exact:
         phi = spectrum(g, n)
         return float((np.mean(phi ** p)) ** (1.0 / p))
@@ -117,33 +165,52 @@ def lp_norm(g, p: float, n: int = 200_000, exact: bool = True) -> float:
     from scipy.integrate import quad
 
     def gprime(s):
-        # Step scaled to the evaluation point, so the singularity at s -> 0 is
-        # resolved rather than clipped by a fixed step.
-        s = min(max(s, 1e-14), 1.0 - 1e-12)
-        h = min(1e-7, 0.25 * s, 0.25 * (1.0 - s))
-        return (g(s + h) - g(s - h)) / (2.0 * h)
+        # Below 0.1 the step is proportional to s, so the singularity at
+        # s -> 0 is resolved rather than clipped by a fixed step (a step of
+        # s/4 would put a 1% error on the derivative of a power function).
+        # Above 0.1 it is absolute, because the arguments are then resolved
+        # to 1e-16 in absolute, not relative, terms.
+        h = 1e-6 * s if s < 0.1 else min(1e-7, 0.5 * (1.0 - s))
+        d = (g(s + h) - g(s - h)) / (2.0 * h)
+        # Concavity with g(0) = 0, g(1) = 1 gives
+        #     (1 - g(s)) / (1 - s)  <=  g'(s)  <=  g(s) / s.
+        # The clamp is inactive when g is evaluated accurately; it bounds the
+        # spikes of the difference quotient where g itself is rounded, e.g.
+        # 1 - (1-s)^nu at s below 1e-10, which the power p would amplify.
+        gs = g(s)
+        return min(max(d, (1.0 - gs) / (1.0 - s), 0.0), gs / s)
 
-    def tail(eps):
+    # Decades [10^-(j+1), 10^-j], j = 0..14; the upper end of the first stops
+    # short of 1 so that the difference stays inside [0, 1].
+    edges = [1.0 - 1e-12] + [10.0 ** -j for j in range(1, 16)]
+    pieces = []
+    try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            v, _ = quad(lambda s: gprime(s) ** p, eps, 1.0, limit=400)
-        return v
-
-    # Divergence test. The integrand is singular at s=0 for spectra with
-    # unbounded tail weight; quadrature on [0,1] returns a finite number even
-    # when the integral diverges (PH at the boundary k = gamma diverges only
-    # logarithmically). Truncating at successively smaller eps settles to a
-    # limit when the integral converges and grows without bound when it does
-    # not, which distinguishes the two reliably.
-    try:
-        v1, v2, v3 = tail(1e-6), tail(1e-9), tail(1e-12)
+            for hi, lo in zip(edges[:-1], edges[1:]):
+                v, _ = quad(lambda s: gprime(s) ** p, lo, hi, limit=200)
+                pieces.append(v)
+            g14, g15 = float(g(1e-14)), float(g(1e-15))
     except Exception:
         return float("inf")
-    if not all(np.isfinite(x) and x > 0 for x in (v1, v2, v3)):
+    if not all(np.isfinite(v) and v >= 0.0 for v in pieces):
         return float("inf")
-    if (v3 - v2) > 0.02 * max(v2, 1e-12) and (v2 - v1) > 0.02 * max(v1, 1e-12):
-        return float("inf")            # still growing: not in L^p
-    return float(v3 ** (1.0 / p))
+
+    # Remainder on (0, 1e-15), by geometric extrapolation of the last decade.
+    # Near 0 write g(s) ~ c s^a with 0 <= a <= 1 (a = 1: bounded spectrum);
+    # then g'(s)^p ~ s^(p(a-1)), successive decades of the integral shrink by
+    # rho = 10^-(p(a-1)+1), and the integral converges iff rho < 1.  The
+    # exponent is read from g itself, not from its numerical derivative.  The
+    # logarithmically divergent boundary (PH at k = gamma) gives rho = 1.
+    a = np.log10(g14 / g15) if g15 > 0.0 and g14 > 0.0 else 1.0
+    a = min(max(a, 0.0), 1.0)
+    rho_dec = 10.0 ** -(p * (a - 1.0) + 1.0)
+    if rho_dec >= 1.0 - 1e-6:
+        return float("inf")                # not shrinking: not in L^p
+    total = sum(pieces) + pieces[-1] * rho_dec / (1.0 - rho_dec)
+    if not total > 0.0:
+        return float("inf")
+    return float(total ** (1.0 / p))
 
 
 def effective_tail_support(g, n: int = 200_000, eta: float = 0.99) -> float:

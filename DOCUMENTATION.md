@@ -135,10 +135,15 @@ Risk spectrum `phi_sigma` on an equal-mass grid of `n` cells.
 Tail-weight functional `iota(sigma) = ‖phi‖_∞ = g'(0+)`. Returns a finite
 grid estimate; diverges (grows with `n`) for PH (`gamma > 1`) and Wang.
 
-**`lp_norm(g, p, n=200_000, exact=True) → float`**
+**`lp_norm(g, p, n=200_000, exact=True, closed=True) → float`**
 `‖phi_sigma‖_p`, the `W_k` inflation constant with `p = k/(k-1)`.
-With `exact=True` (default) uses adaptive quadrature with singularity
-declaration; returns `+inf` when the integral diverges (PH at `k ≤ gamma`).
+A distortion built by `tvar`, `dual_power`, `proportional_hazard` or `wang`
+carries its closed form (`g.lp_closed(p)`), which is returned. For any other
+concave distortion, or with `closed=False`, the integral is taken decade by
+decade on `[1e-15, 1]` by adaptive quadrature and the remainder near zero is
+extrapolated; against the closed forms the relative error is below `2e-7`.
+The numerical value is an approximation, not a certified bound. Returns
+`+inf` when the integral diverges (PH at `k ≤ gamma`).
 
 Closed forms:
 - TVaR(α): `(1-α)^(-1/k)`
@@ -148,6 +153,12 @@ Closed forms:
 
 **`effective_tail_support(g, n=200_000, eta=0.99) → float`**
 `s_eta(sigma)`: smallest upper-tail fraction carrying weight ≥ `eta`.
+
+**`tail_count(n, alpha) → int`**
+Number of order statistics TVaR(α) touches on `n` equal atoms:
+`ceil((1-α)n)`, protected against rounding (`(1-0.99)·40000` is
+`400.00000000000034` in floating point, whose plain ceiling is 401). Use it
+for the `m` argument of `certified_band`.
 Small values indicate that the certified band / banded fallback will be
 inexpensive. Degenerates (approaches 1) for full-support distortions.
 
@@ -455,10 +466,13 @@ Greedy box partition of the retained coordinates into at most `M` cells,
 splitting the cell with the largest (box diameter) × (count)^a at the midpoint
 of its longest side. Refines tail cells faster than an equal-mass partition.
 
-**`CellTier(proj, M)`**
+**`CellTier(proj, M, max_gb=4.0)`**
 Cell statistics for one projection: cell masses, cell means `Fbar` in R^d,
 centroids `zbar` in R^r, box vertices `V` with scenario-averaged multilinear
 weights `W`. Built once per catalogue; per candidate no scenario is touched.
+Each cell has `2^r` vertices, so memory grows as `M · 2^r · (r+1)`; the
+constructor raises `ValueError` when `vertex_memory_gb(M, r)` exceeds
+`max_gb`, before allocating anything.
 
 - `lower(c, g)`: spectral risk of the exact loss at the cell means (lower
   bound, no residual term).
@@ -467,7 +481,7 @@ weights `W`. Built once per catalogue; per candidate no scenario is touched.
 - `bounds(cands, g, alpha=None, upper="vertex"|"quantised"|"best")`: both
   sides for a whole population; compiled when Numba is installed. Pass
   `alpha` for TVaR to use weighted selection instead of a sort.
-- `constants(g)`: `(C^e, C^q)`.
+- `constants(g)`: `(C^e, C^q)`, cached per distortion object.
 
 **`rho_atoms(v, p, g)`**
 Spectral risk of a discrete law with atoms `v` and masses `p`.
@@ -476,7 +490,8 @@ Spectral risk of a discrete law with atoms `v` and masses `p`.
 
 `exact_tvar_all(Ft, A, B, alpha)`, `exact_spectral_all(Ft, A, B, w)`: exact
 risk of every candidate; the strong baseline for all timings.
-`tvar_atoms_all`, `sorted_atoms_all`: the kernels behind `CellTier.bounds`.
+`tvar_atoms_all`, `sorted_atoms_all`: the kernels behind `CellTier.bounds`
+(masses nonnegative and summing to one; atoms of zero mass are allowed).
 `stack(cands)` gives the `(A, B)` arrays; `set_threads(n)` sets the thread
 count. `Ft` is `F.T`, C-contiguous.
 

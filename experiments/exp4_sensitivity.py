@@ -15,7 +15,7 @@ import argparse, sys
 import numpy as np
 sys.path.insert(0, "..")
 from certproj import (Projection, FAMILIES, weights, rho, certified_band,
-                      screen)
+                      screen, tail_count)
 from certproj.data import annual_peril_aggregates, fit_and_simulate, PERILS
 from certproj.populations import treaties
 
@@ -25,7 +25,7 @@ ALPHA, K = 0.99, 4
 def metrics(F, cands, r, g, alpha=ALPHA):
     proj = Projection(F, r)
     w = weights(len(F), g)
-    m = int(np.ceil((1 - alpha) * len(F)))
+    m = tail_count(len(F), alpha)
     Ce = proj.constant(g)
     true, surr, half, band = [], [], [], []
     for c in cands:

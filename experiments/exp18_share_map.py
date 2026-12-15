@@ -22,7 +22,7 @@ import argparse, sys
 import numpy as np
 sys.path.insert(0, "..")
 from certproj import (Projection, FAMILIES, weights, CellTier, fast,
-                      certified_band, assert_version, dump)
+                      certified_band, tail_count, assert_version, dump)
 from certproj.data import treasury_catalogue, catastrophe_catalogue
 from certproj.populations import bond_books, treaties
 
@@ -71,7 +71,7 @@ def run(name, F, cands, a, rows):
                            tightness=float(np.median(np.abs(t - surr) / np.maximum(half, 1e-300))),
                            width_ratio=float(np.median((ub - lb) / np.maximum(2 * half, 1e-300))))
                 if m == "TVaR(0.99)" and q == 0.5:
-                    mtail = int(np.ceil((1 - al) * N))
+                    mtail = tail_count(N, al)
                     band = np.array([certified_band(proj.surrogate(c), gj * proj.enorm, mtail).mean()
                                      for c, gj in zip(cands, gam)])
                     row.update(band_median=float(np.median(band)), band_mean=float(band.mean()),

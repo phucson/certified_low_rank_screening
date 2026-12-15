@@ -164,10 +164,11 @@ if HAVE_NUMBA:
                     v[j + 1] = x
                     p[j + 1] = y
                 for i in range(lo, hi):
-                    take = min(p[i], tail - am)
-                    if take <= 0.0:
+                    rem = tail - am
+                    if rem <= 0.0:
                         break
-                    asum += take * v[i]
+                    take = min(p[i], rem)        # zero for a zero-mass atom,
+                    asum += take * v[i]          # which is skipped, not a stop
                     am += take
                 return asum / tail
             x0, x1, x2 = v[lo], v[(lo + hi) // 2], v[hi - 1]
@@ -400,7 +401,8 @@ def exact_spectral_all(Ft, A, B, w):
 
 
 def tvar_atoms_all(Xt, w, A, B, alpha: float):
-    """TVaR(alpha) of max_t(a_t + b_t . x) on atoms Xt (dim, n) with masses w."""
+    """TVaR(alpha) of max_t(a_t + b_t . x) on atoms Xt (dim, n) with masses w
+    (nonnegative, summing to one; atoms of zero mass are allowed)."""
     _need()
     out = np.empty(A.shape[0])
     _tvar_atoms_all(Xt, np.ascontiguousarray(w, dtype=float), A, B,

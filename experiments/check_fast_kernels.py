@@ -7,6 +7,11 @@ K3  validity: lower <= exact <= upper for every candidate, measure, rank and
     partition size, with both upper bounds; and two controls that must fail
     (quantised bound without its C^q term; vertex bound with product weights
     evaluated at the cell centroid, on a built instance).
+K4  compiled partition and cell statistics against the NumPy reference.
+K5  regressions for the defects of the code audit of 15 December 2026: atoms of
+    zero mass in the weighted TVaR kernel; cell constants requested with
+    temporary distortion objects; the tail count at integer tail masses;
+    lp_norm by quadrature against the closed forms; the allocation guard.
 Prints only; writes nothing.  Run from experiments/:
     python3 check_fast_kernels.py --casdatasets ../CASdatasets
 """
@@ -100,5 +105,28 @@ for mname, _ in MEAS:
     c3 += int(prod < ex - 1e-9)
 print(f"    same control on a built instance (comonotone coordinates in one cell): {c3} violations in {len(MEAS)} measures (must be > 0); "
       f"scenario-averaged weights stay valid")
-assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0
+# K5: regressions
+from certproj import tail_count, lp_norm, tvar, dual_power, proportional_hazard, wang
+rng = np.random.default_rng(5); k5 = n5 = 0
+for n in (3, 12, 13, 200):                                            # atoms of zero mass
+    for _ in range(25):
+        X = rng.normal(size=(n, 2)); p = rng.random(n); p[rng.random(n) < 0.3] = 0.0; p[-1] += 1e-3; p /= p.sum()
+        cs = [Candidate(rng.normal(size=3), rng.normal(size=(3, 2))) for _ in range(4)]; Aa, Ba = fast.stack(cs)
+        V = np.stack([c.evaluate(X) for c in cs])
+        for al in (0.5, 0.9, 0.99):
+            n5 += 1; k5 += int(not np.allclose(fast.tvar_atoms_all(np.ascontiguousarray(X.T), p, Aa, Ba, al), rho_atoms(V, p, tvar(al)), rtol=1e-11, atol=1e-11))
+for _ in range(20):                                                   # constants of temporary distortions (last tier of the loop above)
+    tier.constants(tvar(0.5)); n5 += 1
+    k5 += int(abs(tier.constants(tvar(0.99))[0] - rho(proj.enorm, weights(proj.N, tvar(0.99)))) > 1e-12)
+n5 += 1; k5 += int([tail_count(n, 0.99) for n in (20_000, 40_000, 100_000, 1_000_000)] != [200, 400, 1000, 10_000])
+for g, k in ((tvar(0.99), 2.0), (tvar(0.999), 2.0), (dual_power(6), 2.0), (proportional_hazard(3), 4.0), (proportional_hazard(3), 3.1), (wang(0.5), 2.0)):
+    n5 += 1; k5 += int(not abs(lp_norm(g, k / (k - 1), closed=False) / lp_norm(g, k / (k - 1)) - 1) < 1e-6)
+n5 += 1; k5 += int(np.isfinite(lp_norm(proportional_hazard(3), 1.5, closed=False)))      # k = gamma: divergent
+n5 += 1
+try:
+    CellTier(Projection(rng.normal(size=(500, 24)), 20), 4096); k5 += 1
+except ValueError:
+    pass
+print(f"K5  regressions (zero-mass atoms, constants of temporary distortions, tail count, lp_norm by quadrature, allocation guard): {k5} failures in {n5} checks")
+assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0 and k5 == 0
 print("all checks passed")

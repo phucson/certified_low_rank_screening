@@ -22,11 +22,11 @@ if __name__ == "__main__":
              (3 ** -1 * (3 * (k - 1) / (k - 3)) ** ((k - 1) / k)) if k > 3 else np.inf),
             ("Wang 0.5", wang(0.5), np.exp(0.5 ** 2 / (2 * (k - 1)))),
         ]:
-            num = lp_norm(g, p)
+            num = lp_norm(g, p, closed=False)     # quadrature, not the formula
             print(f"{name:<18}{k:>4.0f}{num:>12.4f}"
                   f"{('inf' if not np.isfinite(cf) else f'{cf:.4f}'):>14}")
         print()
-    print("The numerical column uses adaptive quadrature with an explicit")
-    print("divergence test, so PH(gamma) is reported as infinite for every")
+    print("The numerical column uses adaptive quadrature (closed=False) with an")
+    print("explicit divergence test, so PH(gamma) is reported as infinite for every")
     print("k <= gamma, including the logarithmically divergent boundary k = gamma,")
     print("and matches the closed form to four decimals for k > gamma.")

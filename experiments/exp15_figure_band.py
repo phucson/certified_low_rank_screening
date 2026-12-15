@@ -11,7 +11,7 @@ same code as the numbers.
 import argparse, sys
 import numpy as np
 sys.path.insert(0, "..")
-from certproj import Projection, certified_band, assert_version
+from certproj import Projection, certified_band, tail_count, assert_version
 from certproj.data import synthetic_catalogue
 from certproj.populations import bond_books
 
@@ -29,7 +29,7 @@ if __name__ == "__main__":
     F = synthetic_catalogue(a.N, seed=a.seed)
     c = bond_books(1, m=4, K=a.K, seed=a.seed)[0]
     proj = Projection(F, 1)
-    m = int(np.ceil((1 - a.alpha) * a.N))
+    m = tail_count(a.N, a.alpha)
 
     z = proj.z.ravel()
     o = np.argsort(z)

@@ -14,7 +14,7 @@ import argparse, sys
 import numpy as np
 sys.path.insert(0, "..")
 from certproj import (Projection, FAMILIES, weights, rho, certified_band,
-                      screen, robust_bracket, speedups, iota,
+                      screen, robust_bracket, speedups, iota, tail_count,
                       assert_version, dump)
 from certproj.data import catastrophe_catalogue, PERILS
 from certproj.populations import treaties
@@ -26,7 +26,7 @@ RADII = (0.01, 0.1)
 def run(F, cands, r, g, iota_val, alpha=ALPHA):
     proj = Projection(F, r)
     w = weights(len(F), g)
-    m = int(np.ceil((1 - alpha) * len(F)))
+    m = tail_count(len(F), alpha)
     Ce = proj.constant(g)
     true, surr, half, band, ok, rob_ok = [], [], [], [], True, True
     for c in cands:

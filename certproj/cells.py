@@ -33,7 +33,15 @@ from .spectral import rho, weights
 from .certificate import Candidate, Projection
 from . import fast
 
-__all__ = ["rho_atoms", "box_partition", "CellTier"]
+__all__ = ["rho_atoms", "box_partition", "CellTier", "vertex_memory_gb"]
+
+
+def vertex_memory_gb(cells: int, r: int) -> float:
+    """Approximate peak memory, in GB, of the vertex arrays of a
+    :class:`CellTier` with ``cells`` cells at rank ``r``: the (cells, 2^r)
+    weight sums, and the vertex coordinates held as a list, as (nV, r) and
+    as its transpose."""
+    return 8.0 * cells * 2.0 ** r * (2 + 4 * r) / 1e9
 
 
 def rho_atoms(v: np.ndarray, p: np.ndarray, g) -> np.ndarray:
@@ -109,11 +117,21 @@ class CellTier:
 
     def __init__(self, proj: Projection, M: int, a: float = 0.5,
                  label: np.ndarray | None = None,
-                 compiled: bool | None = None):
+                 compiled: bool | None = None, max_gb: float = 4.0):
         z, N, r = proj.z, proj.N, proj.r
         if compiled is None:
             compiled = fast.HAVE_NUMBA
         self.proj = proj
+        # Every cell carries 2^r box vertices, so the vertex arrays grow as
+        # M 2^r (r + 1): refuse a size that cannot be meant before allocating.
+        cells = int(M) if label is None else int(np.max(label)) + 1
+        need_gb = vertex_memory_gb(cells, r)
+        if need_gb > max_gb:
+            raise ValueError(
+                f"CellTier with {cells} cells at rank {r} has {cells} x 2^{r} "
+                f"box vertices and needs about {need_gb:.1f} GB; the limit is "
+                f"max_gb={max_gb:g}.  Use a lower rank or fewer cells, or "
+                f"raise max_gb if this is intended")
         self.label = (box_partition(z, M, a, compiled) if label is None
                       else np.ascontiguousarray(label, dtype=np.int64))
         lab = self.label
@@ -161,12 +179,16 @@ class CellTier:
 
     # ----- constants ------------------------------------------------------
     def constants(self, g) -> tuple[float, float]:
-        """(C^e, C^q) for the distortion ``g``; cached per distortion object."""
-        key = id(g)
-        if key not in self._const:
+        """(C^e, C^q) for the distortion ``g``; cached per distortion object.
+
+        The cache is keyed by the object itself, which it therefore keeps
+        alive.  Keying by ``id(g)`` would hand the constants of a distortion
+        that has been freed to the next one allocated at the same address.
+        """
+        if g not in self._const:
             w = weights(self.proj.N, g)
-            self._const[key] = (rho(self.proj.enorm, w), rho(self._qnorm, w))
-        return self._const[key]
+            self._const[g] = (rho(self.proj.enorm, w), rho(self._qnorm, w))
+        return self._const[g]
 
     # ----- one candidate, NumPy reference -----------------------------------
     def _surrogate_data(self, c: Candidate):
