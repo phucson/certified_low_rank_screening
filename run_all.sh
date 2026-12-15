@@ -50,6 +50,7 @@ CASDATASETS="${CASDATASETS:-$ROOT/CASdatasets}"
 RESULTS="$ROOT/results"
 PY="${PYTHON:-python3}"
 LOG="${LOG:-$RESULTS/run_all.log}"     # set LOG= to keep the log of a partial run apart
+[[ "$LOG" = /* ]] || LOG="$ROOT/$LOG"   # a relative LOG is taken from ROOT, not from EXPDIR
 
 # ---------------------------------------------------------------- stages ----
 # name | script | extra arguments.  @CAS@ stands for "--casdatasets <path>" and
