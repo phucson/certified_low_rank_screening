@@ -1,0 +1,215 @@
+certproj 1.2.1 @ 7b8e22c
+started  2026-12-15T16:01:43Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== kernel_checks              revision: compiled kernels and cell bounds against the NumPy reference
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury (smoothed)    N=60,000 d=8 B=120: done
+Catastrophe            N=60,000 d=5 B=120: done
+Synthetic d=8          N=60,000 d=8 B=120: done
+K1  compiled exact against NumPy reference: largest relative difference 9.0e-15
+K2  compiled cell bounds against NumPy reference: largest relative difference 1.9e-15
+K4  compiled partition and cell statistics against NumPy reference: 0 of 18 partitions differ (labels, masses, means, corners, weights compared bit for bit)
+K3  bound violations: 0 in 32,400 checks
+    control, quantised bound without the C^q term: 93 violations in 10,800 (must be > 0)
+    control, vertex bound with product weights at the centroid, on the catalogues: 0 violations in 1,440 (informative)
+    same control on a built instance (comonotone coordinates in one cell): 4 violations in 5 measures (must be > 0); scenario-averaged weights stay valid
+K5  regressions (zero-mass atoms, constants of temporary distortions, tail count, lp_norm by quadrature, allocation guard): 0 failures in 329 checks
+all checks passed
+    (13s)
+=== table2_treasury            main text, Table 2 (Treasury block)
+  books  r      var       f     beta   tight      dir      env  band ok  rob ok
+    m=4  1   0.8589   0.228   0.1043   0.068     5.6x     8.0x     True    True
+    m=4  2   0.9752   0.532   0.0285   0.084     7.7x    24.7x     True    True
+    m=4  3   0.9905   0.752   0.0169   0.094    10.3x    53.9x     True    True
+    m=4  4   0.9963   0.905   0.0130   0.040    20.5x   148.2x     True    True
+    m=8  1   0.8589   0.110   0.0668   0.110     5.9x     9.0x     True    True
+    m=8  2   0.9752   0.477   0.0224   0.099     7.0x    23.8x     True    True
+    m=8  3   0.9905   0.698   0.0147   0.098     8.5x    45.5x     True    True
+    m=8  4   0.9963   0.863   0.0121   0.038    14.2x   103.6x     True    True
+    (13s)
+=== table2_catastrophe         main text, Table 2 (catastrophe block)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+catastrophe catalogue: N=40000, d=5 perils, B=300
+log-correlation range: [-0.263, +0.182]
+
+  r      var       f     beta   tight      dir      env  band ok  rob ok
+  1   0.6597   0.250   0.1019   0.246     4.4x     6.6x     True    True
+  2   0.8178   0.367   0.0318   0.112     3.7x    12.0x     True    True
+  3   0.9395   0.663   0.0132   0.058     4.8x    26.3x     True    True
+  4   0.9743   0.820   0.0107   0.017     6.9x    50.2x     True    True
+    (5s)
+=== share_map                  revision: certified share by measure, threshold and rank; corrected band column; gamma-diagnostic on real data
+
+=== Treasury, m=4: N=40,000, d=8, J=400, 512 cells
+A  threshold at the median: certified share, bracket / cell bounds  (tightness of the bracket)
+       measure                       r=1                       r=2                       r=3                       r=4
+    TVaR(0.99)     0.228 / 0.698 (0.068)     0.532 / 0.853 (0.084)     0.752 / 0.905 (0.094)     0.905 / 0.953 (0.040)
+    TVaR(0.95)     0.230 / 0.700 (0.027)     0.555 / 0.853 (0.040)     0.772 / 0.910 (0.026)     0.887 / 0.938 (0.017)
+  dual-power 2     0.177 / 0.637 (0.045)     0.375 / 0.802 (0.019)     0.620 / 0.870 (0.007)     0.777 / 0.915 (0.010)
+  dual-power 6     0.218 / 0.693 (0.029)     0.515 / 0.835 (0.018)     0.752 / 0.907 (0.011)     0.863 / 0.930 (0.010)
+        PH 1.5     0.165 / 0.640 (0.024)     0.348 / 0.767 (0.013)     0.605 / 0.828 (0.013)     0.765 / 0.880 (0.008)
+      Wang 0.5     0.175 / 0.643 (0.034)     0.373 / 0.792 (0.018)     0.610 / 0.867 (0.012)     0.777 / 0.912 (0.009)
+B  TVaR(0.99) by threshold quantile: certified share, bracket / cell bounds
+      quantile               r=1               r=2               r=3               r=4
+           0.1     0.350 / 0.927     0.890 / 0.958     0.943 / 0.970     0.978 / 0.988
+           0.2     0.195 / 0.890     0.792 / 0.940     0.890 / 0.960     0.960 / 0.975
+           0.3     0.170 / 0.825     0.660 / 0.907     0.825 / 0.938     0.927 / 0.965
+           0.4     0.190 / 0.762     0.590 / 0.858     0.780 / 0.895     0.900 / 0.948
+           0.5     0.228 / 0.698     0.532 / 0.853     0.752 / 0.905     0.905 / 0.953
+           0.6     0.270 / 0.635     0.547 / 0.840     0.720 / 0.873     0.863 / 0.930
+           0.7     0.307 / 0.573     0.535 / 0.785     0.732 / 0.860     0.873 / 0.907
+           0.8     0.415 / 0.568     0.647 / 0.810     0.772 / 0.883     0.892 / 0.930
+           0.9     0.485 / 0.547     0.752 / 0.848     0.830 / 0.902     0.932 / 0.950
+C  TVaR(0.99) at the median: band fraction and gamma-diagnostic
+  r   share  band med  band mean  unresolved |          pilot 10          pilot 30         pilot 100
+  1   0.228    0.1043     0.1226      0.1322 |     0.291 +-0.075     0.289 +-0.038     0.283 +-0.020
+  2   0.532    0.0285     0.0316      0.0353 |     0.587 +-0.106     0.591 +-0.059     0.582 +-0.031
+  3   0.752    0.0169     0.0173      0.0187 |     0.758 +-0.092     0.752 +-0.057     0.757 +-0.029
+  4   0.905    0.0130     0.0131      0.0139 |     0.910 +-0.070     0.901 +-0.043     0.902 +-0.021
+
+=== Treasury, m=8: N=40,000, d=8, J=400, 512 cells
+A  threshold at the median: certified share, bracket / cell bounds  (tightness of the bracket)
+       measure                       r=1                       r=2                       r=3                       r=4
+    TVaR(0.99)     0.110 / 0.573 (0.110)     0.478 / 0.802 (0.099)     0.698 / 0.855 (0.098)     0.863 / 0.917 (0.038)
+    TVaR(0.95)     0.127 / 0.575 (0.025)     0.500 / 0.805 (0.058)     0.730 / 0.870 (0.030)     0.840 / 0.900 (0.014)
+  dual-power 2     0.060 / 0.512 (0.059)     0.302 / 0.715 (0.021)     0.562 / 0.792 (0.008)     0.725 / 0.853 (0.011)
+  dual-power 6     0.115 / 0.570 (0.035)     0.453 / 0.772 (0.023)     0.695 / 0.848 (0.008)     0.800 / 0.883 (0.007)
+        PH 1.5     0.042 / 0.475 (0.028)     0.260 / 0.695 (0.024)     0.545 / 0.780 (0.017)     0.732 / 0.860 (0.011)
+      Wang 0.5     0.052 / 0.498 (0.043)     0.282 / 0.698 (0.025)     0.570 / 0.787 (0.012)     0.735 / 0.858 (0.011)
+B  TVaR(0.99) by threshold quantile: certified share, bracket / cell bounds
+      quantile               r=1               r=2               r=3               r=4
+           0.1     0.155 / 0.900     0.722 / 0.927     0.860 / 0.953     0.938 / 0.973
+           0.2     0.060 / 0.797     0.650 / 0.883     0.800 / 0.915     0.915 / 0.950
+           0.3     0.050 / 0.703     0.545 / 0.865     0.762 / 0.905     0.900 / 0.953
+           0.4     0.073 / 0.637     0.502 / 0.828     0.705 / 0.870     0.873 / 0.925
+           0.5     0.110 / 0.573     0.478 / 0.802     0.698 / 0.855     0.863 / 0.917
+           0.6     0.157 / 0.498     0.495 / 0.775     0.700 / 0.853     0.858 / 0.905
+           0.7     0.205 / 0.468     0.540 / 0.782     0.735 / 0.853     0.890 / 0.920
+           0.8     0.307 / 0.450     0.662 / 0.845     0.795 / 0.900     0.890 / 0.935
+           0.9     0.415 / 0.473     0.735 / 0.833     0.818 / 0.885     0.905 / 0.927
+C  TVaR(0.99) at the median: band fraction and gamma-diagnostic
+  r   share  band med  band mean  unresolved |          pilot 10          pilot 30         pilot 100
+  1   0.110    0.0668     0.0747      0.0780 |     0.161 +-0.068     0.164 +-0.037     0.161 +-0.021
+  2   0.478    0.0224     0.0240      0.0253 |     0.515 +-0.125     0.491 +-0.066     0.495 +-0.032
+  3   0.698    0.0147     0.0149      0.0152 |     0.680 +-0.130     0.688 +-0.070     0.685 +-0.032
+  4   0.863    0.0121     0.0122      0.0124 |     0.873 +-0.090     0.859 +-0.053     0.858 +-0.026
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=40,000, d=5, J=300, 512 cells
+A  threshold at the median: certified share, bracket / cell bounds  (tightness of the bracket)
+       measure                       r=1                       r=2                       r=3                       r=4
+    TVaR(0.99)     0.250 / 0.653 (0.246)     0.367 / 0.740 (0.112)     0.663 / 0.840 (0.058)     0.820 / 0.910 (0.017)
+    TVaR(0.95)     0.187 / 0.530 (0.280)     0.290 / 0.670 (0.221)     0.590 / 0.823 (0.128)     0.810 / 0.933 (0.102)
+  dual-power 2     0.057 / 0.353 (0.243)     0.147 / 0.497 (0.219)     0.453 / 0.777 (0.197)     0.740 / 0.897 (0.185)
+  dual-power 6     0.133 / 0.450 (0.333)     0.250 / 0.603 (0.273)     0.540 / 0.827 (0.206)     0.807 / 0.930 (0.188)
+        PH 1.5     0.110 / 0.477 (0.201)     0.217 / 0.607 (0.160)     0.517 / 0.803 (0.108)     0.797 / 0.910 (0.081)
+      Wang 0.5     0.077 / 0.413 (0.232)     0.170 / 0.560 (0.193)     0.490 / 0.797 (0.151)     0.777 / 0.897 (0.128)
+B  TVaR(0.99) by threshold quantile: certified share, bracket / cell bounds
+      quantile               r=1               r=2               r=3               r=4
+           0.1     0.163 / 0.753     0.447 / 0.807     0.793 / 0.923     0.910 / 0.980
+           0.2     0.137 / 0.710     0.423 / 0.797     0.773 / 0.920     0.903 / 0.950
+           0.3     0.167 / 0.680     0.380 / 0.803     0.703 / 0.923     0.857 / 0.967
+           0.4     0.200 / 0.650     0.377 / 0.767     0.670 / 0.860     0.817 / 0.917
+           0.5     0.250 / 0.653     0.367 / 0.740     0.663 / 0.840     0.820 / 0.910
+           0.6     0.323 / 0.650     0.407 / 0.713     0.620 / 0.807     0.823 / 0.903
+           0.7     0.387 / 0.633     0.427 / 0.673     0.617 / 0.813     0.810 / 0.910
+           0.8     0.447 / 0.603     0.487 / 0.650     0.633 / 0.803     0.820 / 0.910
+           0.9     0.483 / 0.547     0.547 / 0.623     0.723 / 0.800     0.843 / 0.913
+C  TVaR(0.99) at the median: band fraction and gamma-diagnostic
+  r   share  band med  band mean  unresolved |          pilot 10          pilot 30         pilot 100
+  1   0.250    0.1019     0.4558      0.3404 |     0.192 +-0.046     0.195 +-0.028     0.194 +-0.012
+  2   0.367    0.0318     0.2445      0.0860 |     0.349 +-0.086     0.347 +-0.044     0.345 +-0.022
+  3   0.663    0.0132     0.1231      0.0163 |     0.648 +-0.092     0.635 +-0.053     0.641 +-0.025
+  4   0.820    0.0107     0.0381      0.0123 |     0.838 +-0.069     0.840 +-0.039     0.838 +-0.019
+    (15s)
+=== tableS6_sensitivity        supplement, Table S.6
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+real annual aggregates: 48 years x 5 perils
+reference log-correlation range: [-0.263, +0.182]
+
+  r   ref f    mean   s.d.      5%     95%    min          beta 5-95%
+  1   0.305   0.308  0.179   0.130   0.710  0.115   [0.0268, 0.3050]
+  2   0.415   0.470  0.191   0.219   0.836  0.140   [0.0134, 0.0481]
+  3   0.735   0.665  0.186   0.354   0.930  0.295   [0.0106, 0.0237]
+  4   0.845   0.874  0.103   0.685   0.990  0.560   [0.0101, 0.0114]
+
+bracket violations across 60 x 4 x 200 = 48000 candidate evaluations: 0
+    (79s)
+=== wk_closed_forms            supplement S.2.15, W_k closed forms
+family               k   numerical   closed form
+TVaR(0.99)           2     10.0000       10.0000
+dual-power 6         2      1.8091        1.8091
+PH 3                 2         inf           inf
+Wang 0.5             2      1.1331        1.1331
+
+TVaR(0.99)           3      4.6416        4.6416
+dual-power 6         3      1.4406        1.4406
+PH 3                 3         inf           inf
+Wang 0.5             3      1.0645        1.0645
+
+TVaR(0.99)           4      3.1623        3.1623
+dual-power 6         4      1.3023        1.3023
+PH 3                 4      1.7321        1.7321
+Wang 0.5             4      1.0425        1.0425
+
+The numerical column uses adaptive quadrature (closed=False) with an
+explicit divergence test, so PH(gamma) is reported as infinite for every
+k <= gamma, including the logarithmically divergent boundary k = gamma,
+and matches the closed form to four decimals for k > gamma.
+    (0s)
+=== wk_attainment              supplement S.5, attainment of the W_k constant
+loss l(x) = max(0,x) + 0.3*max(0,x-1), L = 1.3; reference supported on (1, inf)
+grid M=200000, radius rho=0.25
+
+family               k   achieved/(rho L)   ||phi||_p    rel.err
+TVaR(0.99)           2            10.0000     10.0000   5.33e-16
+dual-power 6         2             1.8091      1.8091   3.18e-11
+Wang 0.5             2             1.1331      1.1331   2.01e-06
+
+TVaR(0.99)           3             4.6416      4.6416   5.74e-16
+dual-power 6         3             1.4406      1.4406   1.70e-11
+Wang 0.5             3             1.0645      1.0645   3.81e-07
+
+TVaR(0.99)           4             3.1623      3.1623   1.40e-16
+dual-power 6         4             1.3023      1.3023   1.17e-11
+Wang 0.5             4             1.0425      1.0425   1.81e-07
+
+worst relative error 2.01e-06
+The achieved increment divided by rho*L equals ||phi_sigma||_{k/(k-1)},
+so the constant of the W_k theorem is attained, not merely an upper bound.
+    (1s)
+=== figure_band                main text, Figure 1 (certified band)
+N=260, alpha=0.9, K=4, m=26
+tau_j = 60.0261
+band  = 149 of 260 scenarios (57.3%)
+provably excluded = 111 (42.7%)
+band contains the true tail set: True
+
+wrote ../results/figure_band.tex
+    (0s)
+=== tableS6_sensitivity_1000   revision: supplement Table S.6 with 1,000 resamples (long)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+real annual aggregates: 48 years x 5 perils
+reference log-correlation range: [-0.263, +0.182]
+
+  r   ref f    mean   s.d.      5%     95%    min          beta 5-95%
+  1   0.305   0.300  0.181   0.125   0.695  0.085   [0.0263, 0.3900]
+  2   0.415   0.463  0.191   0.215   0.815  0.140   [0.0135, 0.0605]
+  3   0.735   0.663  0.177   0.355   0.925  0.240   [0.0108, 0.0210]
+  4   0.845   0.877  0.093   0.690   0.985  0.420   [0.0101, 0.0115]
+
+bracket violations across 1000 x 4 x 200 = 800000 candidate evaluations: 0
+    (1236s)
+
+finished 2026-12-15T16:24:25Z in 1362s
+passed   9/9
