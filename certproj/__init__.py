@@ -8,6 +8,7 @@ from .spectral import (weights, rho, spectrum, iota, lp_norm,
 from .certificate import (Candidate, Projection, bracket, robust_bracket,
                           tight_envelope, certified_band, screen)
 from .cost import surrogate_cost, saving_factor, speedup, speedups
+from .cells import CellTier, box_partition, rho_atoms
 from .provenance import assert_version, git_commit, dump
 
 __version__ = "1.2.1"

@@ -1,0 +1,50 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "6d3ca90f8b36a92ff0cc1d1ff04ba98f657365ac",
+ "python": "3.13.13",
+ "config": {
+  "population": "synthetic (S.4)",
+  "N": 40000,
+  "B": 1000,
+  "seed": 0,
+  "pilot": 30,
+  "sigma": "TVaR(0.99)",
+  "threshold": "population median",
+  "ranks": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "results": [
+  {
+   "r": 1,
+   "realised": 0.229,
+   "predicted": 0.2667333333333333,
+   "error": 0.03773333333333331,
+   "gamma_max_over_median": 4.343434753921319
+  },
+  {
+   "r": 2,
+   "realised": 0.697,
+   "predicted": 0.6963000000000001,
+   "error": -0.0006999999999998119,
+   "gamma_max_over_median": 4.166736200705642
+  },
+  {
+   "r": 3,
+   "realised": 0.813,
+   "predicted": 0.8098,
+   "error": -0.0031999999999999806,
+   "gamma_max_over_median": 3.5374905506990717
+  },
+  {
+   "r": 4,
+   "realised": 0.894,
+   "predicted": 0.9056333333333332,
+   "error": 0.011633333333333162,
+   "gamma_max_over_median": 3.482987978360108
+  }
+ ]
+}

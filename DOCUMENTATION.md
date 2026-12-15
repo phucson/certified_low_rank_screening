@@ -1,0 +1,491 @@
+# Code Documentation — Certified Dimension Reduction for Spectral Risk Measures
+
+Reference implementation for *Certified Dimension Reduction for Spectral Risk
+Measures of Max-Affine Exposures* (Nguyen, Vu & Dang).
+
+---
+
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Repository layout](#repository-layout)
+3. [Package `certproj`](#package-certproj)
+   - [spectral.py](#certprojspectralpy)
+   - [certificate.py](#certprojcertificatepy)
+   - [data.py](#certprojdatapy)
+   - [populations.py](#certprojpopulationspy)
+4. [Experiments](#experiments)
+5. [Running the experiments](#running-the-experiments)
+6. [Data requirements](#data-requirements)
+7. [Dependencies](#dependencies)
+
+---
+
+## Overview
+
+The library projects a `d`-dimensional scenario factor onto a rank-`r` subspace
+and returns a **deterministic two-sided certificate** on the resulting
+approximation error in any spectral risk measure.
+
+**Key cost property.** Per-candidate work is `O(K d)` and touches no scenario
+data after the one-time projection setup. The exact baseline cost is
+`O(N K d)` per candidate; the surrogate reduces this to `O(N K r)` with `r ≪ d`.
+
+**Correctness guarantee.** The certified bracket is never violated regardless of
+how the catalogue was obtained (simulated, bootstrapped, resampled). Misspecification
+degrades the certified fraction, never correctness.
+
+### Mathematical objects
+
+| Symbol | Meaning |
+|--------|---------|
+| `F` | N × d scenario catalogue |
+| `U` | d × r orthonormal subspace matrix |
+| `P_j(F) = max_t(a_jt + b_jt' F)` | Max-affine loss for candidate j |
+| `Ptil_j` | Surrogate loss evaluated in the retained subspace |
+| `gamma_j(U)` | Orthogonal slope radius: `max_t ‖Π_U⊥ b_jt‖` |
+| `e` | Residual: component of `F - mu` orthogonal to `U` |
+| `C^e_sigma` | Candidate-independent constant `rho_sigma(‖e‖)` |
+| `h_j` | Certified half-width: `gamma_j * C^e_sigma` |
+
+**Certified bracket:**
+```
+|rho(P_j) - rho(Ptil_j)| <= gamma_j(U) * rho_sigma(||e||)
+```
+
+**Wasserstein-robust bracket:**
+```
+|R^rho(P_j) - R^rho(Ptil_j)| <= gamma_j(U) * (rho_sigma(||e||) + radius * iota)
+```
+
+---
+
+## Repository layout
+
+```
+certproj/
+  spectral.py       Spectral risk measures: distortions, weights, rho, iota,
+                    L^p norms, effective tail support
+  certificate.py    Projection, bracket, robust_bracket, tight_envelope,
+                    certified_band, screen
+  data.py           Loaders for FedYieldCurve and auscathist catalogues
+  populations.py    Bond-book and treaty candidate generators
+experiments/
+  exp1_rank_ladder.py           Table 1 (main text)
+  exp2_sharpness.py             Table S.2 (supplementary)
+  exp3_localisation_boundary.py Localisation-boundary proposition §5.2
+  exp4_sensitivity.py           Table S.6 (supplementary)
+  exp5_wk_constants.py          Corollary on finite robust capital §4.1
+results/            Output files written by the experiments
+run_all.sh          Runs all five experiments in order
+requirements.txt    Python dependencies
+```
+
+---
+
+## Package `certproj`
+
+### `certproj/spectral.py`
+
+Spectral (distortion) risk measures on empirical laws. A spectral risk measure
+is fully determined by its concave distortion `g : [0,1] → [0,1]` of the
+survival function. On an equally-weighted empirical law with `N` atoms:
+
+```
+rho_sigma(X) = sum_i w_i X_(i),   X_(1) <= ... <= X_(N)
+w_i = g((N-i+1)/N) - g((N-i)/N)
+```
+
+#### Distortion functions
+
+| Function | Signature | Description |
+|----------|-----------|-------------|
+| `tvar(alpha)` | `float → callable` | Tail Value-at-Risk. Spectrum vanishes on `[0, alpha)`. |
+| `dual_power(nu)` | `float → callable` | `g(s) = 1 - (1-s)^nu`. Spectrum `nu u^(nu-1)`. |
+| `proportional_hazard(gamma)` | `float → callable` | `g(s) = s^(1/gamma)`. `iota = ∞`. |
+| `wang(lam)` | `float → callable` | `g(s) = Φ(Φ⁻¹(s) + λ)`. `iota = ∞`. |
+
+#### Pre-built family catalogue
+
+```python
+FAMILIES = {
+    "TVaR(0.95)": tvar(0.95),
+    "TVaR(0.99)": tvar(0.99),
+    "dual-power 2": dual_power(2.0),
+    "dual-power 6": dual_power(6.0),
+    "PH 1.5":       proportional_hazard(1.5),
+    "PH 3":         proportional_hazard(3.0),
+    "Wang 0.5":     wang(0.5),
+}
+```
+
+#### Functions
+
+**`weights(n, g) → np.ndarray`**
+Returns order-statistic weights `w_1 … w_n` (ascending order, sums to 1).
+
+**`rho(x, w) → float`**
+Spectral risk measure of sample `x` given precomputed weights. Works for
+signed `x`; the order-statistic form handles the negative part.
+
+**`spectrum(g, n) → np.ndarray`**
+Risk spectrum `phi_sigma` on an equal-mass grid of `n` cells.
+
+**`iota(g, n=200_000) → float`**
+Tail-weight functional `iota(sigma) = ‖phi‖_∞ = g'(0+)`. Returns a finite
+grid estimate; diverges (grows with `n`) for PH (`gamma > 1`) and Wang.
+
+**`lp_norm(g, p, n=200_000, exact=True) → float`**
+`‖phi_sigma‖_p`, the `W_k` inflation constant with `p = k/(k-1)`.
+With `exact=True` (default) uses adaptive quadrature with singularity
+declaration; returns `+inf` when the integral diverges (PH at `k ≤ gamma`).
+
+Closed forms:
+- TVaR(α): `(1-α)^(-1/k)`
+- dual-power ν: `ν · ((k-1)/(kν-1))^((k-1)/k)`
+- PH γ: `γ^-1 · (Γ(k-1)/(k-γ))^((k-1)/k)` for `k > γ`, else `+inf`
+- Wang λ: `exp(λ²/(2(k-1)))`
+
+**`effective_tail_support(g, n=200_000, eta=0.99) → float`**
+`s_eta(sigma)`: smallest upper-tail fraction carrying weight ≥ `eta`.
+Small values indicate that the certified band / banded fallback will be
+inexpensive. Degenerates (approaches 1) for full-support distortions.
+
+---
+
+### `certproj/certificate.py`
+
+Core objects for the certified projection.
+
+#### `Candidate`
+
+```python
+@dataclass(frozen=True)
+class Candidate:
+    a: np.ndarray   # intercepts, shape (K,)
+    b: np.ndarray   # slopes,     shape (K, d)
+```
+
+A max-affine exposure `P_j(F) = max_t(a_jt + b_jt' F)`.
+
+| Method | Cost | Description |
+|--------|------|-------------|
+| `evaluate(F)` | O(N K d) | True losses at every scenario — the baseline being avoided |
+| `lipschitz()` | O(K d) | Global Lipschitz constant `max_t ‖b_jt‖` |
+| `.K` | — | Number of affine pieces |
+
+#### `Projection`
+
+Rank-`r` projection data shared across the whole candidate population.
+Computed once per catalogue and subspace.
+
+```python
+proj = Projection(F, r)          # default: PCA of the covariance of F (U_F rule)
+proj = Projection(F, r, U=U)     # custom subspace matrix U (d × r, orthonormal)
+```
+
+**Attributes:**
+
+| Attribute | Shape | Description |
+|-----------|-------|-------------|
+| `F` | (N, d) | Original scenario catalogue |
+| `mu` | (d,) | Sample mean of F |
+| `U` | (d, r) | Retained subspace (column-orthonormal) |
+| `z` | (N, r) | Retained coordinates `(F - mu) @ U` |
+| `E` | (N, d) | Residual `(F - mu) - z @ U.T` |
+| `enorm` | (N,) | Per-scenario residual norm `‖e_i‖` |
+| `N` | int | Number of scenarios |
+| `r` | int | Subspace rank |
+
+**Methods:**
+
+| Method | Cost | Description |
+|--------|------|-------------|
+| `constant(g)` | O(N log N) | `C^e_sigma = rho_sigma(‖e‖)`. Candidate-independent; call once per measure. |
+| `gamma(c)` | O(K d) | Orthogonal slope radius `gamma_j(U)`. No catalogue access. |
+| `surrogate(c)` | O(N K r) | Surrogate losses `Ptil_j` at every scenario. |
+| `surrogate_lipschitz(c)` | O(K r) | Lipschitz constant of the surrogate. |
+
+#### Certificate functions
+
+**`bracket(proj, c, g) → float`**
+Nominal certified half-width `gamma_j(U) * C^e_sigma(U)`.
+
+**`robust_bracket(proj, c, g, radius, iota_val) → float`**
+Wasserstein-robust half-width `gamma_j * (C^e + radius * iota)`.
+For a `W_k` ball with `k > 1`, pass `lp_norm(g, k/(k-1))` as `iota_val`.
+
+**`tight_envelope(proj, c, g) → (float, np.ndarray)`**
+Tight-envelope certificate. Uses `D_j(F_i) = max_t |(Π_U⊥ b_jt)' e_i|`
+(the first bound of the pointwise sandwich, before Cauchy-Schwarz).
+Returns `(rho_sigma(D_j), D_j)`. Cost `O(N K (d-r))`.
+
+**`certified_band(surrogate, delta, m) → np.ndarray`**
+Boolean mask of `B_j = {i : Ptil_ji + delta_ji >= tau_j}`, where `tau_j`
+is the `m`-th largest of `Ptil_ji - delta_ji`. `B_j` provably contains
+the true tail set. `m = ceil((1-alpha) N)` for TVaR(alpha).
+
+```python
+# delta is the per-scenario half-width: gamma_j * enorm
+B = certified_band(proj.surrogate(c), proj.gamma(c) * proj.enorm, m)
+```
+
+**`screen(surrogate_value, half_width, threshold) → str`**
+Certified accept/reject screening rule. Returns one of:
+- `"below"` — surrogate + half_width < threshold (exact reject)
+- `"above"` — surrogate - half_width > threshold (exact accept)
+- `"undecided"` — band overlaps the threshold; resolve on the certified band
+
+The label is **exact** even though the value is approximate.
+
+---
+
+### `certproj/data.py`
+
+Loaders for the two public catalogues from the `CASdatasets` R package.
+
+**Constants:**
+
+```python
+MATURITIES = ["R_3M", "R_6M", "R_1Y", "R_2Y", "R_3Y", "R_5Y", "R_7Y", "R_10Y"]
+KEY_RATE_DURATIONS = np.array([0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0])
+PERILS = ["Storm", "Cyclone", "Hailstorm", "Bushfire", "Flood"]
+```
+
+**`yield_changes(casdatasets_dir) → np.ndarray`**
+371 monthly first-differences of US Treasury constant-maturity yields across
+8 maturities. Shape `(370, 8)` after differencing and NaN removal.
+
+**`block_bootstrap(x, n, seed, block=6) → np.ndarray`**
+Centred moving-block bootstrap preserving short-range dependence. Returns
+`n` rows, mean-centred. Used in `exp1` to construct the scenario catalogue.
+
+**`smoothed_block_bootstrap(x, n, seed, block=6, h=None) → np.ndarray`**
+Block bootstrap smoothed with a Gaussian kernel and variance-corrected: each
+row is a resampled observation plus `N(0, h²S)` noise, divided by `√(1+h²)`,
+where `S` is the sample covariance. Rows are distinct with probability one and
+the covariance (hence every principal subspace) of the data is preserved.
+`h=None` uses `silverman_bandwidth`. For a given seed the resampled
+observations are the ones `block_bootstrap` returns. Added in the revision
+because `block_bootstrap` yields only 371 distinct rows at every `n`.
+
+**`treasury_catalogue(casdatasets_dir, n, seed, generator="smoothed", h=None) → np.ndarray`**
+The Treasury catalogue used by `exp1`, `exp10` and `exp16`. `generator="block"`
+reproduces the first submission. The smoothed generator asserts that at least
+99.9% of the rows are distinct.
+
+**`count_distinct_rows(F)`, `assert_distinct_rows(F, min_fraction=0.999)`**
+Guard against resampled catalogues with few distinct rows.
+
+**`annual_peril_aggregates(casdatasets_dir) → np.ndarray`**
+48 × 5 array of annual aggregate normalised losses by peril (AUD 2014),
+covering 1967–2014. Used in `exp4` for the dependence-fit bootstrap.
+
+---
+
+### `certproj/populations.py`
+
+Generators for the two candidate populations used in the experiments.
+
+**`bond_books(n_candidates, m, K, seed, d=8, live_prob=0.75) → list[Candidate]`**
+
+Bond books holding `m` of `d` maturities, with `K` embedded-floor regimes.
+Slopes are key-rate duration vectors supported on the held maturities.
+Each candidate picks `m` maturities at random, assigns exponential weights,
+and randomly drops positions across regimes with probability `1 - live_prob`.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `n_candidates` | — | Number of candidates |
+| `m` | — | Number of maturities held |
+| `K` | — | Number of affine pieces (regimes) |
+| `seed` | — | RNG seed |
+| `d` | 8 | Factor dimension (matches FedYieldCurve) |
+| `live_prob` | 0.75 | Probability a position survives in each regime |
+
+**`treaties(n_candidates, K, seed, d=5, live_prob=0.7) → list[Candidate]`**
+
+Excess-of-loss treaties over peril subsets with quota shares. Each candidate
+covers a random subset of `d=5` perils with uniform quota shares in `[0.3, 1]`
+and randomly drops perils per regime.
+
+---
+
+## Experiments
+
+Each script in `experiments/` corresponds to one result in the paper.
+All random draws are seeded via `numpy.random.default_rng`; seeds are
+command-line arguments with the paper's values as defaults.
+
+### `exp1_rank_ladder.py` → `results/table1.txt`, `results/table1_treasury.json`
+
+**Paper result:** Table 1 (main text) — rank ladder.
+
+Builds a moving-block bootstrap catalogue from `FedYieldCurve` (N=40 000).
+For each combination of books-held `m ∈ {4, 8}` and rank `r ∈ {1,2,3,4}`:
+
+- computes the certified fraction `f` (fraction screened without exact eval),
+- median band fraction `beta` (fraction of scenarios in the certified band),
+- median tightness (ratio of actual error to certified half-width),
+- variance captured by the rank-`r` subspace.
+
+**Correctness assertions (run on every execution):**
+- The certified bracket is never violated (`BRACKET VIOLATED` aborts the run).
+- The certified band contains the true top-`m` tail set on every candidate.
+
+```
+python exp1_rank_ladder.py --casdatasets /path/to/CASdatasets [-N 40000] [-B 400] [--seed 1]
+```
+
+### `exp2_sharpness.py` → `results/table5.txt`
+
+**Paper result:** Table S.2 (supplementary) — sharpness constant `R*_sigma`.
+
+Verifies `R*_sigma = sup{rho(e)/rho(|e|) : E[e]=0}` for three families:
+- TVaR: attains 1 exactly (symmetric two-point distribution).
+- Dual-power: attains `max(1/2, 1-2^(1-nu))` (symmetric + diluted distributions).
+- PH: approaches 1 as the tail-mass fraction vanishes.
+
+No command-line arguments.
+
+### `exp3_localisation_boundary.py` → `results/prop58.txt`
+
+**Paper result:** Localisation-boundary proposition, §5.2.
+
+Prints `s_0.99(sigma)` — the effective tail support — for each family in
+`FAMILIES`. Small values confirm that localisation (the banded fallback) is
+cheap; the result for PH and Wang near 1 confirms it is expensive there.
+
+No command-line arguments.
+
+### `exp4_sensitivity.py` → `results/table4.txt`
+
+**Paper result:** Table S.6 (supplementary) — bootstrap sensitivity.
+
+Fits a zero-inflated lognormal marginal / Gaussian copula model to the 48
+annual catastrophe aggregates, then bootstraps the *fitting step* 60 times
+(resample year-rows, refit, regenerate catalogue). Reports, across replicates
+and ranks `r ∈ {1,2,3,4}`:
+- certified fraction `f`: mean, s.d., 5th/95th percentiles, minimum.
+- band fraction `beta`: 5th/95th percentile range.
+- total bracket violations (expected: 0).
+
+```
+python exp4_sensitivity.py --casdatasets /path/to/CASdatasets [-N 20000] [-B 200] [--reps 60]
+```
+
+### `exp5_wk_constants.py` → `results/cor410.txt`
+
+**Paper result:** Corollary on finite robust capital, §4.1.
+
+Checks the four closed-form `W_k` inflation constants `‖phi‖_{k/(k-1)}`
+against adaptive quadrature for `k ∈ {2, 3, 4}`:
+- TVaR, dual-power 6, PH 3, Wang 0.5.
+- PH 3 is reported as `inf` for `k ≤ 3` (integral diverges), matching
+  the closed form.
+
+No command-line arguments.
+
+---
+
+## Running the experiments
+
+From the repository root:
+
+```bash
+# All experiments at once (writes to results/)
+bash run_all.sh /path/to/CASdatasets
+
+# Individual experiments (from experiments/)
+cd experiments
+python exp1_rank_ladder.py --casdatasets /path/to/CASdatasets
+python exp2_sharpness.py
+python exp3_localisation_boundary.py
+python exp4_sensitivity.py --casdatasets /path/to/CASdatasets
+python exp5_wk_constants.py
+```
+
+Pass an **absolute path** to `run_all.sh` because the script `cd`s into
+`experiments/` before running each script, making relative paths invalid.
+
+---
+
+## Data requirements
+
+The `CASdatasets` R package must be cloned separately (≈530 MB):
+
+```bash
+git clone --depth 1 https://github.com/dutangc/CASdatasets.git
+```
+
+Files used:
+
+| File | Used by | Content |
+|------|---------|---------|
+| `data/FedYieldCurve.rda` | exp1, exp4 | Monthly US Treasury yields, 8 maturities |
+| `data/auscathist.rda` | exp4 | Australian catastrophe losses, 1967–2014 |
+
+---
+
+## Dependencies
+
+```
+numpy
+scipy
+pyreadr      # reads .rda files from CASdatasets
+pandas       # used internally by pyreadr / auscathist loader
+```
+
+Install with:
+
+```bash
+pip install -r requirements.txt
+pip install pyreadr   # if not already included
+```
+
+
+---
+
+## Added in the revision: `certproj.cells` and `certproj.fast`
+
+### `certproj.cells` — scenario-free cell bounds
+
+**`box_partition(z, M, a=0.5) → labels`**
+Greedy box partition of the retained coordinates into at most `M` cells,
+splitting the cell with the largest (box diameter) × (count)^a at the midpoint
+of its longest side. Refines tail cells faster than an equal-mass partition.
+
+**`CellTier(proj, M)`**
+Cell statistics for one projection: cell masses, cell means `Fbar` in R^d,
+centroids `zbar` in R^r, box vertices `V` with scenario-averaged multilinear
+weights `W`. Built once per catalogue; per candidate no scenario is touched.
+
+- `lower(c, g)`: spectral risk of the exact loss at the cell means (lower
+  bound, no residual term).
+- `upper_quantised(c, g)`: surrogate at the centroids + γ C^e + L̃ C^q.
+- `upper_vertex(c, g)`: surrogate on the box vertices + γ C^e.
+- `bounds(cands, g, alpha=None, upper="vertex"|"quantised"|"best")`: both
+  sides for a whole population; compiled when Numba is installed. Pass
+  `alpha` for TVaR to use weighted selection instead of a sort.
+- `constants(g)`: `(C^e, C^q)`.
+
+**`rho_atoms(v, p, g)`**
+Spectral risk of a discrete law with atoms `v` and masses `p`.
+
+### `certproj.fast` — compiled evaluators (optional, needs Numba)
+
+`exact_tvar_all(Ft, A, B, alpha)`, `exact_spectral_all(Ft, A, B, w)`: exact
+risk of every candidate; the strong baseline for all timings.
+`tvar_atoms_all`, `sorted_atoms_all`: the kernels behind `CellTier.bounds`.
+`stack(cands)` gives the `(A, B)` arrays; `set_threads(n)` sets the thread
+count. `Ft` is `F.T`, C-contiguous.
+
+### New scripts in `experiments/`
+
+- `check_fast_kernels.py`: compiled kernels against the NumPy reference, bound
+  validity on three catalogues and five measures, two controls that must fail.
+  Prints only.
+- `exp17_tiered_wallclock.py`: end-to-end wall-clock of exact threshold
+  labelling by four routes (exact only; pass-based certificate; cell bounds;
+  three tiers), with preprocessing and break-even population size. Writes
+  `results/tiered_wallclock.json`.

@@ -1,0 +1,84 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "6d3ca90f8b36a92ff0cc1d1ff04ba98f657365ac",
+ "python": "3.13.13",
+ "config": {
+  "dataset": "Australian multi-peril catalogue (auscathist)",
+  "sigma": "TVaR(0.99)",
+  "threshold": "median of true values",
+  "N": 40000,
+  "B": 300,
+  "seed": 1,
+  "d": 5,
+  "K": 4,
+  "ranks": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "robust_radii": [
+   0.01,
+   0.1
+  ],
+  "beta_reported": "median across candidates"
+ },
+ "results": [
+  {
+   "r": 1,
+   "certified": 0.25,
+   "band": 0.10221250000000001,
+   "band_mean": 0.45592625,
+   "band_correct": true,
+   "robust_bracket_ok": true,
+   "var_captured": 0.6597259619507622,
+   "tightness": 0.24649732117366713,
+   "speedup_direct": 4.411906633025879,
+   "speedup_envelope": 6.59372359934887,
+   "K": 4,
+   "d": 5
+  },
+  {
+   "r": 2,
+   "certified": 0.36666666666666664,
+   "band": 0.031925,
+   "band_mean": 0.24462250000000002,
+   "band_correct": true,
+   "robust_bracket_ok": true,
+   "var_captured": 0.8178489440026713,
+   "tightness": 0.11181375067809005,
+   "speedup_direct": 3.655605413951618,
+   "speedup_envelope": 11.968522785075253,
+   "K": 4,
+   "d": 5
+  },
+  {
+   "r": 3,
+   "certified": 0.6633333333333333,
+   "band": 0.013175,
+   "band_mean": 0.12314058333333336,
+   "band_correct": true,
+   "robust_bracket_ok": true,
+   "var_captured": 0.9394546603569208,
+   "tightness": 0.05820584006079173,
+   "speedup_direct": 4.8441261135939495,
+   "speedup_envelope": 26.24516924853519,
+   "K": 4,
+   "d": 5
+  },
+  {
+   "r": 4,
+   "certified": 0.82,
+   "band": 0.0107375,
+   "band_mean": 0.038163166666666665,
+   "band_correct": true,
+   "robust_bracket_ok": true,
+   "var_captured": 0.9742672609159486,
+   "tightness": 0.01749642931621223,
+   "speedup_direct": 6.852471429476932,
+   "speedup_envelope": 50.16869222761534,
+   "K": 4,
+   "d": 5
+  }
+ ]
+}

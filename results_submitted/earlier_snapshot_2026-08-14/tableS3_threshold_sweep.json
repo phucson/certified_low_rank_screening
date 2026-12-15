@@ -1,0 +1,61 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "6d3ca90f8b36a92ff0cc1d1ff04ba98f657365ac",
+ "python": "3.13.13",
+ "config": {
+  "population": "synthetic (S.4)",
+  "N": 40000,
+  "B": 1000,
+  "r": 2,
+  "seed": 0,
+  "sigma": "TVaR(0.99)",
+  "m_holdings": 4,
+  "K": 5,
+  "quantiles": [
+   0.05,
+   0.1,
+   0.25,
+   0.5,
+   0.75,
+   0.9,
+   0.95
+  ]
+ },
+ "results": [
+  {
+   "quantile": 0.05,
+   "threshold": 108.9557404113444,
+   "certified": 0.925
+  },
+  {
+   "quantile": 0.1,
+   "threshold": 143.071192507685,
+   "certified": 0.836
+  },
+  {
+   "quantile": 0.25,
+   "threshold": 203.77932188700345,
+   "certified": 0.756
+  },
+  {
+   "quantile": 0.5,
+   "threshold": 324.55450479171327,
+   "certified": 0.697
+  },
+  {
+   "quantile": 0.75,
+   "threshold": 481.3627814381129,
+   "certified": 0.715
+  },
+  {
+   "quantile": 0.9,
+   "threshold": 636.9093940682773,
+   "certified": 0.794
+  },
+  {
+   "quantile": 0.95,
+   "threshold": 715.2428297384677,
+   "certified": 0.858
+  }
+ ]
+}

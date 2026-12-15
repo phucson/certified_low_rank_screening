@@ -53,6 +53,94 @@ def block_bootstrap(x: np.ndarray, n: int, seed: int, block: int = 6
     return out - out.mean(axis=0)
 
 
+def silverman_bandwidth(n_obs: int, d: int) -> float:
+    """Silverman's rule-of-thumb bandwidth for a d-variate Gaussian kernel,
+    in units of the sample covariance: (4 / (d + 2))^(1/(d+4)) n^(-1/(d+4))."""
+    return (4.0 / (d + 2.0)) ** (1.0 / (d + 4.0)) * n_obs ** (-1.0 / (d + 4.0))
+
+
+def smoothed_block_bootstrap(x: np.ndarray, n: int, seed: int, block: int = 6,
+                             h: float | None = None, chunk: int = 1_000_000
+                             ) -> np.ndarray:
+    """Moving-block bootstrap smoothed with a Gaussian kernel.
+
+    Each row is a resampled observation plus N(0, h^2 S) noise, where S is the
+    sample covariance of ``x``, rescaled by 1 / sqrt(1 + h^2) so that the
+    covariance of the catalogue equals S (variance-corrected smoothed
+    bootstrap, Silverman 1986, Section 6.4.1).  The catalogue is therefore a
+    sample from a Gaussian kernel density estimate of the law of ``x`` with the
+    same mean, covariance and principal subspaces as the data.
+
+    Unlike :func:`block_bootstrap`, whose output contains only ``len(x)``
+    distinct rows whatever ``n`` is, the rows here are distinct with
+    probability one, so the catalogue size ``n`` is meaningful.
+
+    The block starts are drawn first and with the same call as in
+    :func:`block_bootstrap`, so for a given seed the resampled observations are
+    the ones that function returns; only the noise and the rescaling differ.
+    ``h=None`` uses :func:`silverman_bandwidth`.
+    """
+    rng = np.random.default_rng(seed)
+    m, d = x.shape
+    if h is None:
+        h = silverman_bandwidth(m, d)
+    if not h > 0:
+        raise ValueError("bandwidth h must be positive; h = 0 reproduces the "
+                         "defect of block_bootstrap (len(x) distinct rows)")
+    xc = x - x.mean(axis=0)
+    starts = rng.integers(0, m - block + 1, size=n // block + 1)
+    L = np.linalg.cholesky(np.cov(xc.T, bias=True))
+    out = np.empty((n, d))
+    offs = np.arange(block)
+    for lo in range(0, n, chunk):
+        hi = min(lo + chunk, n)
+        pos = np.arange(lo, hi)
+        idx = starts[pos // block] + offs[pos % block]
+        out[lo:hi] = xc[idx] + h * (rng.standard_normal((hi - lo, d)) @ L.T)
+    out /= np.sqrt(1.0 + h * h)
+    return out - out.mean(axis=0)
+
+
+def count_distinct_rows(F: np.ndarray) -> int:
+    """Number of distinct rows of a catalogue."""
+    Fc = np.ascontiguousarray(F)
+    return int(np.unique(Fc.view([("", Fc.dtype)] * Fc.shape[1])).shape[0])
+
+
+def assert_distinct_rows(F: np.ndarray, min_fraction: float = 0.999) -> int:
+    """Raise if fewer than ``min_fraction`` of the rows are distinct.
+
+    A resampled catalogue with few distinct rows makes every statement about
+    scaling in the number of scenarios meaningless: the risk measure can be
+    evaluated on the distinct rows with their multiplicities.  Every driver that
+    reports timings or scenario counts calls this.
+    """
+    k = count_distinct_rows(F)
+    if k < min_fraction * len(F):
+        raise ValueError(f"catalogue has {k} distinct rows among {len(F)}; "
+                         "timings and N-scaling on it are not meaningful")
+    return k
+
+
+def treasury_catalogue(casdatasets_dir: str, n: int = 40_000, seed: int = 1,
+                       generator: str = "smoothed", block: int = 6,
+                       h: float | None = None) -> np.ndarray:
+    """Treasury key-rate catalogue of ``n`` scenarios.
+
+    ``generator="smoothed"`` (default) is :func:`smoothed_block_bootstrap`;
+    ``generator="block"`` is the plain block bootstrap of the first submission,
+    kept only to reproduce its tables (371 distinct rows at every ``n``).
+    """
+    x = yield_changes(casdatasets_dir)
+    if generator == "smoothed":
+        F = smoothed_block_bootstrap(x, n, seed, block=block, h=h)
+        assert_distinct_rows(F)
+        return F
+    if generator == "block":
+        return block_bootstrap(x, n, seed, block=block)
+    raise ValueError(f"unknown generator {generator!r}")
+
+
 def annual_peril_aggregates(casdatasets_dir: str) -> np.ndarray:
     """48 annual aggregate losses per peril (5 perils), 1967-2014."""
     import pandas as pd  # noqa: F401  (pyreadr returns a DataFrame)

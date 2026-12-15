@@ -13,6 +13,9 @@
 # another's output, and any stage may be rerun alone.
 #
 # Exit status is 0 only if every requested stage succeeded.
+#
+# Outputs go to results/ (the runs of the revision).  The outputs behind the
+# first submission are frozen in results_submitted/ and are never written.
 
 set -uo pipefail
 
@@ -67,6 +70,8 @@ STAGES=(
   "sharpness_constants|check_sharpness_extremisers.py|"
   "wk_closed_forms|check_wk_closed_forms.py|"
   "figure_band|exp15_figure_band.py|"
+  "kernel_checks|check_fast_kernels.py|--casdatasets $CASDATASETS"
+  "tiered_wallclock|exp17_tiered_wallclock.py|--casdatasets $CASDATASETS"
 )
 
 # What each stage feeds, printed as a banner so the log maps onto the paper.
@@ -87,6 +92,8 @@ declare -A CAPTION=(
   [sharpness_constants]="supplement, Table S.2 (sharpness constants)"
   [wk_closed_forms]="supplement S.2.15, W_k closed forms"
   [figure_band]="main text, Figure 1 (certified band)"
+  [kernel_checks]="revision: compiled kernels and cell bounds against the NumPy reference"
+  [tiered_wallclock]="revision: end-to-end wall-clock of tiered screening (long: N = 10^6)"
 )
 
 stage_names() { for s in "${STAGES[@]}"; do echo "${s%%|*}"; done; }
@@ -184,7 +191,7 @@ for name in "${REQUESTED[@]}"; do
     printf '=== %-26s %s\n' "$name" "${CAPTION[$name]:-}" | tee -a "$LOG"
     t0=$SECONDS
     # shellcheck disable=SC2086
-    if "$PY" "$script" $args 2>&1 | tee -a "$LOG"; then
+    if PYTHONUNBUFFERED=1 "$PY" "$script" $args 2>&1 | tee "$RESULTS/$name.txt" | tee -a "$LOG"; then
       PASSED+=("$name")
     else
       FAILED+=("$name")                       # pipefail propagates the status

@@ -1,0 +1,99 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "b0e50daa551f6d635048a669802958cb7b048b67",
+ "python": "3.13.13",
+ "config": {
+  "nominal_coverage": 0.99,
+  "N": 40000,
+  "seed": 1,
+  "sigma": "TVaR(0.99)",
+  "calibration": "Gaussian",
+  "note": "reconstruction of rejected refinement (2); confirm the estimator against the original before quoting"
+ },
+ "results": [
+  {
+   "r": 1,
+   "coverage_candidate": 0.9975,
+   "coverage_scenario": 0.9853264375,
+   "median_narrowing": 0.1491160369147054,
+   "dataset": "Treasury m=4"
+  },
+  {
+   "r": 2,
+   "coverage_candidate": 0.8125,
+   "coverage_scenario": 0.985850125,
+   "median_narrowing": 0.20512103705429208,
+   "dataset": "Treasury m=4"
+  },
+  {
+   "r": 3,
+   "coverage_candidate": 0.8325,
+   "coverage_scenario": 0.9867431875,
+   "median_narrowing": 0.16282352750418264,
+   "dataset": "Treasury m=4"
+  },
+  {
+   "r": 4,
+   "coverage_candidate": 1.0,
+   "coverage_scenario": 0.9856143125,
+   "median_narrowing": 0.3740049587817531,
+   "dataset": "Treasury m=4"
+  },
+  {
+   "r": 1,
+   "coverage_candidate": 1.0,
+   "coverage_scenario": 0.9844886875,
+   "median_narrowing": 0.19700235234501903,
+   "dataset": "Treasury m=8"
+  },
+  {
+   "r": 2,
+   "coverage_candidate": 0.855,
+   "coverage_scenario": 0.98746525,
+   "median_narrowing": 0.2336606756502715,
+   "dataset": "Treasury m=8"
+  },
+  {
+   "r": 3,
+   "coverage_candidate": 0.8925,
+   "coverage_scenario": 0.9894564375,
+   "median_narrowing": 0.163154330113424,
+   "dataset": "Treasury m=8"
+  },
+  {
+   "r": 4,
+   "coverage_candidate": 1.0,
+   "coverage_scenario": 0.988596125,
+   "median_narrowing": 0.3775651129745807,
+   "dataset": "Treasury m=8"
+  },
+  {
+   "r": 1,
+   "coverage_candidate": 0.44333333333333336,
+   "coverage_scenario": 0.9828806666666666,
+   "median_narrowing": 0.033452286200197925,
+   "dataset": "Catastrophe"
+  },
+  {
+   "r": 2,
+   "coverage_candidate": 0.7066666666666667,
+   "coverage_scenario": 0.9825569166666667,
+   "median_narrowing": 0.02959724725675509,
+   "dataset": "Catastrophe"
+  },
+  {
+   "r": 3,
+   "coverage_candidate": 0.87,
+   "coverage_scenario": 0.986719,
+   "median_narrowing": 0.022391628349705567,
+   "dataset": "Catastrophe"
+  },
+  {
+   "r": 4,
+   "coverage_candidate": 0.95,
+   "coverage_scenario": 0.9859665833333333,
+   "median_narrowing": 0.07381341468763694,
+   "dataset": "Catastrophe"
+  }
+ ]
+}

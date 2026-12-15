@@ -21,7 +21,7 @@ import numpy as np
 sys.path.insert(0, "..")
 from certproj import (Projection, FAMILIES, weights, rho, screen,
                       assert_version, dump)
-from certproj.data import yield_changes, block_bootstrap
+from certproj.data import treasury_catalogue
 from certproj.populations import bond_books
 
 ALPHA = 0.99
@@ -58,10 +58,19 @@ if __name__ == "__main__":
     ap.add_argument("-B", type=int, default=300)
     ap.add_argument("--perms", type=int, default=20)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--treasury-generator", choices=("smoothed", "block"),
+                    default="smoothed",
+                    help="smoothed: kernel-smoothed block bootstrap (distinct "
+                         "rows); block: generator of the first submission "
+                         "(371 distinct rows at every N)")
+    ap.add_argument("--treasury-h", type=float, default=None,
+                    help="kernel bandwidth in units of the sample covariance "
+                         "(default: Silverman's rule)")
     a = ap.parse_args()
     assert_version()
 
-    F = block_bootstrap(yield_changes(a.casdatasets), a.N, a.seed, block=6)
+    F = treasury_catalogue(a.casdatasets, a.N, a.seed,
+                           generator=a.treasury_generator, h=a.treasury_h)
     cands = bond_books(a.B, m=4, K=5, seed=104)
     g = FAMILIES["TVaR(0.99)"]
     rng = np.random.default_rng(a.seed)

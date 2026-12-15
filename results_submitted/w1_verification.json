@@ -1,0 +1,82 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "b0e50daa551f6d635048a669802958cb7b048b67",
+ "python": "3.13.13",
+ "config": {
+  "M": 2000,
+  "radius": 0.1,
+  "seed": 0,
+  "d": 8,
+  "r": 2,
+  "n_lift": 5000,
+  "references": [
+   "Gaussian",
+   "Student-t3",
+   "Pareto(2.5)",
+   "V-shaped"
+  ]
+ },
+ "results": [
+  {
+   "check": "lp",
+   "family": "TVaR(0.99)",
+   "lp": 9.999999999999986,
+   "closed_form": 10.00000000000334,
+   "rel_err": 3.353761712786553e-13
+  },
+  {
+   "check": "lp",
+   "family": "dual-power 6",
+   "lp": 0.5992504998124648,
+   "closed_form": 0.5999925000543804,
+   "rel_err": 0.0012366825282788831
+  },
+  {
+   "check": "grid_decay",
+   "M": 500,
+   "rel_err": 0.004974248918968435
+  },
+  {
+   "check": "grid_decay",
+   "M": 1000,
+   "rel_err": 0.0024842003085791655
+  },
+  {
+   "check": "grid_decay",
+   "M": 2000,
+   "rel_err": 0.0012366825282788831
+  },
+  {
+   "check": "grid_decay",
+   "M": 4000,
+   "rel_err": 0.0006122994501374321
+  },
+  {
+   "check": "invariance",
+   "reference": "Gaussian",
+   "increment": 9.999999999999991
+  },
+  {
+   "check": "invariance",
+   "reference": "Student-t3",
+   "increment": 9.999999999999993
+  },
+  {
+   "check": "invariance",
+   "reference": "Pareto(2.5)",
+   "increment": 9.999999999999991
+  },
+  {
+   "check": "invariance",
+   "reference": "V-shaped",
+   "increment": 9.99999999999999
+  },
+  {
+   "check": "lift",
+   "cost_Rd": 1.239424448869808,
+   "cost_retained": 1.2394244488698078,
+   "rel_err": 1.791513836341592e-16,
+   "significant_figures": 16
+  }
+ ]
+}

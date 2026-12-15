@@ -1,0 +1,252 @@
+certproj 1.2.1 @ b0e50da-dirty
+started  2026-08-15T02:24:52Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Vinh_Q_Dang/Futher_fast/code/CASdatasets
+root     /home/ad/Documents/Research/Vinh_Q_Dang/Futher_fast/code
+scripts  /home/ad/Documents/Research/Vinh_Q_Dang/Futher_fast/code/experiments
+results  /home/ad/Documents/Research/Vinh_Q_Dang/Futher_fast/code/results
+
+=== table2_treasury            main text, Table 2 (Treasury block)
+  books  r      var       f     beta   tight      dir      env  band ok  rob ok
+    m=4  1   0.8601   0.228   0.0921   0.080     6.0x     8.6x     True    True
+    m=4  2   0.9750   0.497   0.0316   0.113     7.1x    22.2x     True    True
+    m=4  3   0.9904   0.740   0.0157   0.112     9.8x    52.2x     True    True
+    m=4  4   0.9963   0.890   0.0105   0.079    17.8x   132.6x     True    True
+    m=8  1   0.8601   0.110   0.0711   0.130     5.7x     8.7x     True    True
+    m=8  2   0.9750   0.450   0.0212   0.139     6.7x    22.9x     True    True
+    m=8  3   0.9904   0.698   0.0132   0.120     8.5x    46.4x     True    True
+    m=8  4   0.9963   0.863   0.0103   0.066    14.3x   106.4x     True    True
+    (12s)
+=== table2_catastrophe         main text, Table 2 (catastrophe block)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+catastrophe catalogue: N=40000, d=5 perils, B=300
+log-correlation range: [-0.263, +0.182]
+
+  r      var       f     beta   tight      dir      env  band ok  rob ok
+  1   0.6597   0.250   0.1022   0.246     4.4x     6.6x     True    True
+  2   0.8178   0.367   0.0319   0.112     3.7x    12.0x     True    True
+  3   0.9395   0.663   0.0132   0.058     4.8x    26.2x     True    True
+  4   0.9743   0.820   0.0107   0.017     6.9x    50.2x     True    True
+    (6s)
+=== table3_selection_loop      main text, Table 3
+B=300 Treasury books, N=20000, TVaR(0.99), 20 permutations
+  r    random  best-first   reverse  fixed thr.  min exact
+  1     0.665       0.727     0.000       0.247       True
+  2     0.955       0.993     0.000       0.510       True
+  3     0.973       0.993     0.000       0.767       True
+  4     0.976       0.997     0.000       0.913       True
+    (2s)
+=== tableS6_sensitivity        supplement, Table S.6
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+real annual aggregates: 48 years x 5 perils
+reference log-correlation range: [-0.263, +0.182]
+
+  r   ref f    mean   s.d.      5%     95%    min          beta 5-95%
+  1   0.305   0.308  0.179   0.130   0.710  0.115   [0.0270, 0.3066]
+  2   0.415   0.470  0.191   0.219   0.836  0.140   [0.0135, 0.0483]
+  3   0.735   0.665  0.186   0.354   0.930  0.295   [0.0107, 0.0239]
+  4   0.845   0.874  0.103   0.685   0.990  0.560   [0.0101, 0.0115]
+
+bracket violations across 60 x 4 x 200 = 48000 candidate evaluations: 0
+    (74s)
+=== prop_tail_support          main text, tail supports of Proposition 5.5
+sigma               s_0.99
+TVaR(0.95)           0.050
+TVaR(0.99)           0.010
+dual-power 2         0.900
+dual-power 6         0.536
+PH 1.5               0.985
+PH 3                 0.970
+Wang 0.5             0.966
+    (1s)
+=== tableS3_threshold_sweep    supplement, Table S.3
+synthetic population, r=2, B=1000, N=40000, TVaR(0.99)
+  Q quantile     threshold   certified f
+        0.05      108.9557         0.925
+        0.10      143.0712         0.836
+        0.25      203.7793         0.756
+        0.50      324.5545         0.697
+        0.75      481.3628         0.715
+        0.90      636.9094         0.794
+        0.95      715.2428         0.858
+    (3s)
+=== tableS5_gamma_diagnostic   supplement, Table S.5
+synthetic population, B=1000, N=40000, pilot=30, TVaR(0.99)
+  r   realised f   predicted f    error
+  1        0.229         0.267   +0.038
+  2        0.697         0.696   -0.001
+  3        0.813         0.810   -0.003
+  4        0.894         0.906   +0.012
+
+max error 0.038
+    (12s)
+=== tableS4_wallclock          supplement, Table S.4 (wall-clock)
+N=40000, d=8, best of 7
+
+    K  r  exact(ms)  direct(ms)  envelope(ms)  exact/direct  direct/env
+    5  1       1.17        1.28          0.34         0.92x       3.81x
+    5  2       1.17        1.20          1.20         0.98x       1.00x
+    5  3       1.17        1.22          1.22         0.97x       1.00x
+  125  1       9.79       12.05          0.49         0.81x      24.79x
+  125  2       9.79       10.13         10.13         0.97x       1.00x
+  125  3       9.79        9.90          9.90         0.99x       1.00x
+  625  1      37.74       46.69          0.68         0.81x      68.94x
+  625  2      37.74       37.44         37.44         1.01x       1.00x
+  625  3      37.74       37.55         37.55         1.01x       1.00x
+    (2s)
+=== rejected_refinements       main text, section 8, refinements (1) and (3)
+synthetic population, r=2, B=1000, N=40000
+nominal certified fraction f = 0.697, 303 unresolved
+
+(1) coherence-free: recovers a factor 2.25-2.48 (median 2.36)
+(3) tight envelope: re-certifies 161 of 303 (53.1%), lifting f from 0.697 to 0.858; mean tightening 2.43x
+    pilot certificate: valid on 303/303 at 99% simultaneous confidence; median ratio to the deterministic tight envelope 1.14
+    (5s)
+=== second_moment              main text, section 8, refinement (2)  [RECONSTRUCTED]
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Gaussian-calibrated second-moment envelope, nominal coverage 99%, N=40000
+dataset         r  cand cover  scen cover  vs worst case
+Treasury m=4    1       0.998       0.985         0.149x
+Treasury m=4    2       0.812       0.986         0.205x
+Treasury m=4    3       0.833       0.987         0.163x
+Treasury m=4    4       1.000       0.986         0.374x
+Treasury m=8    1       1.000       0.984         0.197x
+Treasury m=8    2       0.855       0.987         0.234x
+Treasury m=8    3       0.892       0.989         0.163x
+Treasury m=8    4       1.000       0.989         0.378x
+Catastrophe     1       0.443       0.983         0.033x
+Catastrophe     2       0.707       0.983         0.030x
+Catastrophe     3       0.870       0.987         0.022x
+Catastrophe     4       0.950       0.986         0.074x
+
+realised candidate coverage ranges over [0.443, 1.000] against a nominal 0.99
+    (14s)
+=== subspace_and_population    supplement, Table S.9; main text, Remarks 6.2 and 6.4
+subspace choice at fixed rank (synthetic population)
+  r       U_M       U_F       U_G   best
+  1     0.205     0.225     0.133   U_F
+  2     0.305     0.705     0.170   U_F
+  3     0.445     0.810     0.203   U_F
+  4     0.632     0.902     0.260   U_F
+
+gamma_j(U) over the median orthogonal slope norm: [1.09, 1.24]
+
+population features at r=2, d=10
+  dense (8 of 10 loaded)       f = 0.630
+  sparse (2 of 10 loaded)      f = 0.728
+  homogeneous alignment        f = 0.698
+  heterogeneous alignment      f = 0.723
+    (19s)
+=== w1_verification            supplement S.5, W_1 closed form, invariance, lift lemma
+(a) W_1 increment, LP in quantile space, M=2000, radius=0.1
+    TVaR(0.99)     LP    10.000000   rho*iota    10.000000   rel.err 3.35e-13
+    dual-power 6   LP     0.599250   rho*iota     0.599993   rel.err 1.24e-03
+
+    dual-power residual against grid size
+      M=500    rel.err 4.974e-03
+      M=1000   rel.err 2.484e-03   halving ratio 2.00
+      M=2000   rel.err 1.237e-03   halving ratio 2.01
+      M=4000   rel.err 6.123e-04   halving ratio 2.02
+
+(b) invariance of the increment across reference laws
+    Gaussian       increment 10.0000000000   deviation 0.00e+00
+    Student-t3     increment 10.0000000000   deviation 1.78e-15
+    Pareto(2.5)    increment 10.0000000000   deviation 0.00e+00
+    V-shaped       increment 10.0000000000   deviation 1.78e-15
+
+(c) pushforward lemma: cost in R^d vs cost along the retained axis
+    R^d cost 1.239424448870   retained cost 1.239424448870
+    agree to 16 significant figures
+    (1s)
+=== wk_attainment              supplement S.5, attainment of the W_k constant
+loss l(x) = max(0,x) + 0.3*max(0,x-1), L = 1.3; reference supported on (1, inf)
+grid M=200000, radius rho=0.25
+
+family               k   achieved/(rho L)   ||phi||_p    rel.err
+TVaR(0.99)           2            10.0000     10.0000   1.67e-06
+dual-power 6         2             1.8091      1.8091   8.96e-11
+Wang 0.5             2             1.1331      1.1331   1.98e-06
+
+TVaR(0.99)           3             4.6416      4.6416   1.33e-06
+dual-power 6         3             1.4406      1.4406   8.26e-11
+Wang 0.5             3             1.0645      1.0645   3.83e-07
+
+TVaR(0.99)           4             3.1623      3.1623   1.07e-06
+dual-power 6         4             1.3023      1.3023   8.25e-11
+Wang 0.5             4             1.0425      1.0425   1.84e-07
+
+worst relative error 1.98e-06
+The achieved increment divided by rho*L equals ||phi_sigma||_{k/(k-1)},
+so the constant of the W_k theorem is attained, not merely an upper bound.
+    (1s)
+=== sharpness_constants        supplement, Table S.2 (sharpness constants)
+TVaR -- symmetric two-point, should be exactly 1
+  alpha=0.5: 1.000000
+  alpha=0.9: 1.000000
+  alpha=0.95: 1.000000
+  alpha=0.99: 1.000000
+
+dual-power -- R* = max(1/2, 1-2^(1-nu))
+  nu=1.25 : attained=0.460005  claimed=0.500000
+  nu=1.5  : attained=0.496679  claimed=0.500000
+  nu=2.0  : attained=0.500000  claimed=0.500000
+  nu=3.0  : attained=0.750000  claimed=0.750000
+  nu=4.0  : attained=0.875000  claimed=0.875000
+  nu=6.0  : attained=0.968750  claimed=0.968750
+
+PH -- vanishing mass approaches 1
+  gamma=1.5: 0.6563 -> 0.8197 -> 0.9115 -> 0.9578
+  gamma=3.0: 0.9290 -> 0.9821 -> 0.9959 -> 0.9991
+
+bounded, everywhere-positive and two-step spectra -- R* < 1
+  TVaR(0.3)                     : 0.6364   exact 0.6364
+  phi(u)=(1+2u)/2               : 0.3333   < 1
+  phi(u) propto exp(2u)         : 0.4621   < 1
+  blind [0,0.6] + 5% floor      : 0.9596   exact 0.9596
+
+TVaR sweep below the phase boundary -- R* = (1-alpha)/(2-3alpha)
+  alpha=0.1  : attained=0.5294  exact=0.5294
+  alpha=0.2  : attained=0.5714  exact=0.5714
+  alpha=0.3  : attained=0.6364  exact=0.6364
+  alpha=0.4  : attained=0.7500  exact=0.7500
+  alpha=0.45 : attained=0.8462  exact=0.8462
+  alpha=0.49 : attained=0.9623  exact=0.9623
+  alpha=0.5  : attained=1.0000  exact=1.0000
+    (8s)
+=== wk_closed_forms            supplement S.2.15, W_k closed forms
+family               k   numerical   closed form
+TVaR(0.99)           2     10.0000       10.0000
+dual-power 6         2      1.8091        1.8091
+PH 3                 2         inf           inf
+Wang 0.5             2      1.1331        1.1331
+
+TVaR(0.99)           3      4.6416        4.6416
+dual-power 6         3      1.4406        1.4406
+PH 3                 3         inf           inf
+Wang 0.5             3      1.0645        1.0645
+
+TVaR(0.99)           4      3.1623        3.1623
+dual-power 6         4      1.3023        1.3023
+PH 3                 4      1.7321        1.7321
+Wang 0.5             4      1.0425        1.0425
+
+The numerical column uses adaptive quadrature with an explicit
+divergence test, so PH(gamma) is reported as infinite for every
+k <= gamma, including the logarithmically divergent boundary k = gamma,
+and matches the closed form to four decimals for k > gamma.
+    (1s)
+=== figure_band                main text, Figure 1 (certified band)
+N=260, alpha=0.9, K=4, m=26
+tau_j = 60.0261
+band  = 149 of 260 scenarios (57.3%)
+provably excluded = 111 (42.7%)
+band contains the true tail set: True
+
+wrote ../results/figure_band.tex
+    (0s)
+
+finished 2026-08-15T02:27:33Z in 161s
+passed   16/16

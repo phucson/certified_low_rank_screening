@@ -1,0 +1,60 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "b0e50daa551f6d635048a669802958cb7b048b67",
+ "python": "3.13.13",
+ "config": {
+  "dataset": "US Treasury key rates",
+  "sigma": "TVaR(0.99)",
+  "N": 20000,
+  "B": 300,
+  "seed": 1,
+  "permutations": 20,
+  "m_holdings": 4,
+  "K": 5,
+  "ranks": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "fixed_threshold": "population median"
+ },
+ "results": [
+  {
+   "r": 1,
+   "random": 0.6645000000000001,
+   "random_sd": 0.03909070648291398,
+   "best_first": 0.7266666666666667,
+   "reverse": 0.0,
+   "fixed_threshold": 0.24666666666666667,
+   "minimiser_exact": true
+  },
+  {
+   "r": 2,
+   "random": 0.9545000000000001,
+   "random_sd": 0.01650841536240768,
+   "best_first": 0.9933333333333333,
+   "reverse": 0.0,
+   "fixed_threshold": 0.51,
+   "minimiser_exact": true
+  },
+  {
+   "r": 3,
+   "random": 0.9725000000000001,
+   "random_sd": 0.009711104754638156,
+   "best_first": 0.9933333333333333,
+   "reverse": 0.0,
+   "fixed_threshold": 0.7666666666666667,
+   "minimiser_exact": true
+  },
+  {
+   "r": 4,
+   "random": 0.9761666666666668,
+   "random_sd": 0.007765665171481151,
+   "best_first": 0.9966666666666667,
+   "reverse": 0.0,
+   "fixed_threshold": 0.9133333333333333,
+   "minimiser_exact": true
+  }
+ ]
+}

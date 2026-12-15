@@ -1,0 +1,8 @@
+certproj_version: 1.2.1
+git_commit: 6d3ca90
+python: 3.13.13
+casdatasets: supplied
+started: 2026-08-14T04:20:49Z
+finished: 2026-08-14T04:23:06Z
+ran: table2_treasury table2_catastrophe table3_selection_loop tableS6_sensitivity prop55_tail_support tableS3_threshold_sweep tableS5_gamma_diagnostic tableS4_wallclock rejected_refinements subspace_and_population w1_verification figure_band wk_attainment check_sharpness check_wk_closed_forms
+skipped: <none>

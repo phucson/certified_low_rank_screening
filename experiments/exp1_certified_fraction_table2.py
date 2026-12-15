@@ -15,7 +15,8 @@ sys.path.insert(0, "..")
 from certproj import (Projection, FAMILIES, weights, rho, certified_band,
                       screen, robust_bracket, speedups, iota,
                       assert_version, dump)
-from certproj.data import yield_changes, block_bootstrap
+from certproj.data import (yield_changes, treasury_catalogue,
+                           count_distinct_rows, silverman_bandwidth)
 from certproj.populations import bond_books
 
 ALPHA = 0.99
@@ -71,11 +72,20 @@ if __name__ == "__main__":
     ap.add_argument("-N", type=int, default=40_000)
     ap.add_argument("-B", type=int, default=400)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--treasury-generator", choices=("smoothed", "block"),
+                    default="smoothed",
+                    help="smoothed: kernel-smoothed block bootstrap (distinct "
+                         "rows); block: generator of the first submission "
+                         "(371 distinct rows at every N)")
+    ap.add_argument("--treasury-h", type=float, default=None,
+                    help="kernel bandwidth in units of the sample covariance "
+                         "(default: Silverman's rule)")
     a = ap.parse_args()
 
     assert_version()
     F_src = yield_changes(a.casdatasets)     # 371 monthly changes, 8 key rates
-    F = block_bootstrap(F_src, a.N, a.seed, block=6)
+    F = treasury_catalogue(a.casdatasets, a.N, a.seed,
+                           generator=a.treasury_generator, h=a.treasury_h)
     g = FAMILIES["TVaR(0.99)"]
     iota_val = iota(g)                       # finite for TVaR: (1-alpha)^-1
     rows = []
@@ -95,6 +105,11 @@ if __name__ == "__main__":
          dict(dataset="US Treasury key rates (FedYieldCurve)",
               sigma="TVaR(0.99)", threshold="median of true values",
               N=a.N, B=a.B, seed=a.seed, block_length=6,
+              generator=a.treasury_generator,
+              bandwidth=(None if a.treasury_generator == "block" else
+                         (a.treasury_h if a.treasury_h is not None else
+                          silverman_bandwidth(*F_src.shape))),
+              distinct_rows=count_distinct_rows(F),
               n_changes=len(F_src), d=F.shape[1], K=5,
               holdings=[4, 8], ranks=[1, 2, 3, 4],
               robust_radii=list(RADII),

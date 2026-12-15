@@ -1,0 +1,29 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "b0e50daa551f6d635048a669802958cb7b048b67",
+ "python": "3.13.13",
+ "config": {
+  "population": "synthetic (S.4)",
+  "N": 40000,
+  "B": 1000,
+  "r": 2,
+  "seed": 0,
+  "pilot": 200,
+  "confidence": 0.99,
+  "sigma": "TVaR(0.99)",
+  "threshold": "population median"
+ },
+ "results": {
+  "f_nominal": 0.697,
+  "unresolved": 303,
+  "coherence_free_factor": [
+   2.2456741140776346,
+   2.4840669288247077
+  ],
+  "tight_recertified": 161,
+  "f_after_tight": 0.858,
+  "tight_mean_gain": 2.4289644254779805,
+  "pilot_valid": 303,
+  "pilot_median_ratio": 1.1362139368786606
+ }
+}

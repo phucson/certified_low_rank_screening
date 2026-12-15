@@ -1,0 +1,96 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "b0e50daa551f6d635048a669802958cb7b048b67",
+ "python": "3.13.13",
+ "config": {
+  "population": "synthetic (S.4)",
+  "N": 40000,
+  "d": 8,
+  "repeat": 7,
+  "seed": 0,
+  "note": "envelope available at r=1 only; r>=2 reuses the direct pass"
+ },
+ "results": [
+  {
+   "K": 5,
+   "r": 1,
+   "exact_ms": 1.1743090581148863,
+   "direct_ms": 1.2782029807567596,
+   "envelope_ms": 0.33512001391500235,
+   "exact_over_direct": 0.9187187604738936,
+   "direct_over_envelope": 3.8141648594015476
+  },
+  {
+   "K": 5,
+   "r": 2,
+   "exact_ms": 1.1743090581148863,
+   "direct_ms": 1.1963200522586703,
+   "envelope_ms": 1.1963200522586703,
+   "exact_over_direct": 0.9816010823339232,
+   "direct_over_envelope": 1.0
+  },
+  {
+   "K": 5,
+   "r": 3,
+   "exact_ms": 1.1743090581148863,
+   "direct_ms": 1.2158360332250595,
+   "envelope_ms": 1.2158360332250595,
+   "exact_over_direct": 0.9658449215392794,
+   "direct_over_envelope": 1.0
+  },
+  {
+   "K": 125,
+   "r": 1,
+   "exact_ms": 9.791190037503839,
+   "direct_ms": 12.051098980009556,
+   "envelope_ms": 0.4861539928242564,
+   "exact_over_direct": 0.8124727922113602,
+   "direct_over_envelope": 24.788645486587622
+  },
+  {
+   "K": 125,
+   "r": 2,
+   "exact_ms": 9.791190037503839,
+   "direct_ms": 10.134535026736557,
+   "envelope_ms": 10.134535026736557,
+   "exact_over_direct": 0.9661212884136353,
+   "direct_over_envelope": 1.0
+  },
+  {
+   "K": 125,
+   "r": 3,
+   "exact_ms": 9.791190037503839,
+   "direct_ms": 9.898452088236809,
+   "envelope_ms": 9.898452088236809,
+   "exact_over_direct": 0.9891637551228399,
+   "direct_over_envelope": 1.0
+  },
+  {
+   "K": 625,
+   "r": 1,
+   "exact_ms": 37.74144500494003,
+   "direct_ms": 46.694107935763896,
+   "envelope_ms": 0.6773329805582762,
+   "exact_over_direct": 0.8082699653853576,
+   "direct_over_envelope": 68.93818738499542
+  },
+  {
+   "K": 625,
+   "r": 2,
+   "exact_ms": 37.74144500494003,
+   "direct_ms": 37.442853092215955,
+   "envelope_ms": 37.442853092215955,
+   "exact_over_direct": 1.0079746036443509,
+   "direct_over_envelope": 1.0
+  },
+  {
+   "K": 625,
+   "r": 3,
+   "exact_ms": 37.74144500494003,
+   "direct_ms": 37.552598980255425,
+   "envelope_ms": 37.552598980255425,
+   "exact_over_direct": 1.0050288403416205,
+   "direct_over_envelope": 1.0
+  }
+ ]
+}

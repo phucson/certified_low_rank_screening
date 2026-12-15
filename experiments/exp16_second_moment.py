@@ -33,8 +33,7 @@ import argparse, sys
 import numpy as np
 sys.path.insert(0, "..")
 from certproj import (Projection, FAMILIES, weights, rho, assert_version, dump)
-from certproj.data import (yield_changes, block_bootstrap,
-                           catastrophe_catalogue)
+from certproj.data import treasury_catalogue, catastrophe_catalogue
 from certproj.populations import bond_books, treaties
 
 ALPHA = 0.99
@@ -85,12 +84,22 @@ if __name__ == "__main__":
     ap.add_argument("--casdatasets", required=True)
     ap.add_argument("-N", type=int, default=40_000)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--treasury-generator", choices=("smoothed", "block"),
+                    default="smoothed",
+                    help="smoothed: kernel-smoothed block bootstrap (distinct "
+                         "rows); block: generator of the first submission "
+                         "(371 distinct rows at every N)")
+    ap.add_argument("--treasury-h", type=float, default=None,
+                    help="kernel bandwidth in units of the sample covariance "
+                         "(default: Silverman's rule)")
     a = ap.parse_args()
     assert_version()
     g = FAMILIES["TVaR(0.99)"]
 
     datasets = []
-    F_tr = block_bootstrap(yield_changes(a.casdatasets), a.N, a.seed, block=6)
+    F_tr = treasury_catalogue(a.casdatasets, a.N, a.seed,
+                              generator=a.treasury_generator,
+                              h=a.treasury_h)
     datasets.append(("Treasury m=4", F_tr, bond_books(400, 4, K=5, seed=104)))
     datasets.append(("Treasury m=8", F_tr, bond_books(400, 8, K=5, seed=108)))
     F_cat, _ = catastrophe_catalogue(a.casdatasets, a.N, a.seed)

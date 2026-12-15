@@ -1,0 +1,55 @@
+{
+ "certproj_version": "1.2.1",
+ "git_commit": "6d3ca90f8b36a92ff0cc1d1ff04ba98f657365ac",
+ "python": "3.13.13",
+ "config": {
+  "population": "synthetic (S.4)",
+  "N": 40000,
+  "B": 400,
+  "seed": 0,
+  "sigma": "TVaR(0.99)",
+  "threshold": "population median"
+ },
+ "results": {
+  "subspace_by_rank": [
+   {
+    "r": 1,
+    "U_M": 0.205,
+    "U_F": 0.225,
+    "U_G": 0.1325,
+    "best": "U_F"
+   },
+   {
+    "r": 2,
+    "U_M": 0.305,
+    "U_F": 0.705,
+    "U_G": 0.17,
+    "best": "U_F"
+   },
+   {
+    "r": 3,
+    "U_M": 0.445,
+    "U_F": 0.81,
+    "U_G": 0.2025,
+    "best": "U_F"
+   },
+   {
+    "r": 4,
+    "U_M": 0.6325,
+    "U_F": 0.9025,
+    "U_G": 0.26,
+    "best": "U_F"
+   }
+  ],
+  "gamma_ratio_range": [
+   1.0893626800943945,
+   1.237075281707845
+  ],
+  "population_features": {
+   "dense (8 of 10 loaded)": 0.63,
+   "sparse (2 of 10 loaded)": 0.7275,
+   "homogeneous alignment": 0.6975,
+   "heterogeneous alignment": 0.7225
+  }
+ }
+}
