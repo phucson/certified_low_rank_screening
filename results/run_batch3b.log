@@ -1,0 +1,25 @@
+certproj 1.2.1 @ d508d91-dirty
+started  2026-12-15T12:48:20Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== tableS6_sensitivity_1000   revision: supplement Table S.6 with 1,000 resamples (long)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+real annual aggregates: 48 years x 5 perils
+reference log-correlation range: [-0.263, +0.182]
+
+  r   ref f    mean   s.d.      5%     95%    min          beta 5-95%
+  1   0.305   0.300  0.181   0.125   0.695  0.085   [0.0263, 0.3900]
+  2   0.415   0.463  0.191   0.215   0.815  0.140   [0.0135, 0.0605]
+  3   0.735   0.663  0.177   0.355   0.925  0.240   [0.0108, 0.0210]
+  4   0.845   0.877  0.093   0.690   0.985  0.420   [0.0101, 0.0115]
+
+bracket violations across 1000 x 4 x 200 = 800000 candidate evaluations: 0
+    (1321s)
+
+finished 2026-12-15T13:10:21Z in 1321s
+passed   1/1
