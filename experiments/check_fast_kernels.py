@@ -119,6 +119,14 @@ for _ in range(20):                                                   # constant
     tier.constants(tvar(0.5)); n5 += 1
     k5 += int(abs(tier.constants(tvar(0.99))[0] - rho(proj.enorm, weights(proj.N, tvar(0.99)))) > 1e-12)
 n5 += 1; k5 += int([tail_count(n, 0.99) for n in (20_000, 40_000, 100_000, 1_000_000)] != [200, 400, 1000, 10_000])
+from fractions import Fraction; import math                            # tail count against exact arithmetic, up to n = 10^9
+for al in ("0.3", "0.5", "0.85", "0.9", "0.95", "0.97", "0.975", "0.99", "0.995", "0.999"):
+    for n in (1, 7, 48, 260, 12_345, 400_001, 10 ** 7, 5 * 10 ** 7, 10 ** 8, 10 ** 9):
+        n5 += 1; k5 += int(tail_count(n, float(al)) != max(math.ceil((1 - Fraction(al)) * n), 1))
+class _Unhashable:                                                    # a distortion that cannot be a dictionary key
+    __hash__ = None
+    def __call__(self, s): return np.minimum(s / 0.01, 1.0)
+n5 += 1; k5 += int(abs(tier.constants(_Unhashable())[0] - rho(proj.enorm, weights(proj.N, tvar(0.99)))) > 1e-12)
 for g, k in ((tvar(0.99), 2.0), (tvar(0.999), 2.0), (dual_power(6), 2.0), (proportional_hazard(3), 4.0), (proportional_hazard(3), 3.1), (wang(0.5), 2.0)):
     n5 += 1; k5 += int(not abs(lp_norm(g, k / (k - 1), closed=False) / lp_norm(g, k / (k - 1)) - 1) < 1e-6)
 n5 += 1; k5 += int(np.isfinite(lp_norm(proportional_hazard(3), 1.5, closed=False)))      # k = gamma: divergent
@@ -127,6 +135,11 @@ try:
     CellTier(Projection(rng.normal(size=(500, 24)), 20), 4096); k5 += 1
 except ValueError:
     pass
-print(f"K5  regressions (zero-mass atoms, constants of temporary distortions, tail count, lp_norm by quadrature, allocation guard): {k5} failures in {n5} checks")
+small = CellTier(proj, 1024, max_gb=0.002)                            # sorted route in chunks of a few candidates: same values
+for mname, alpha in MEAS:
+    if alpha is None:
+        n5 += 1; k5 += int(not all(np.array_equal(x, y) for x, y in zip(small.bounds(cands, FAMILIES[mname], upper="best"),
+                                                                        tier.bounds(cands, FAMILIES[mname], upper="best"))))
+print(f"K5  regressions (zero-mass atoms, constants of temporary distortions, tail count up to n = 10^9, unhashable distortion, lp_norm by quadrature, allocation guard, chunked sorted route): {k5} failures in {n5} checks")
 assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0 and k5 == 0
 print("all checks passed")

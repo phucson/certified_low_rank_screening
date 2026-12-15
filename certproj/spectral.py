@@ -92,9 +92,14 @@ def tail_count(n: int, alpha: float) -> int:
     This is ceil((1 - alpha) n), at least 1, computed so that a tail mass
     that is an integer up to rounding is not pushed to the next integer: in
     floating point (1 - 0.99) * 40000 is 400.00000000000034, whose ceiling is
-    401.  The compiled kernels in :mod:`certproj.fast` use the same rule.
+    401.  The allowance grows with `n`, because the rounding error of the
+    product does: it is bounded by 2e-16 n, and 4e-16 n is allowed, so the
+    count stays right beyond n = 5e7, where a fixed 1e-9 no longer covers it.
+    The compiled kernels in :mod:`certproj.fast` take the ceiling with a
+    fixed 1e-9 and weight the last atom by the remainder, so their value does
+    not depend on this count.
     """
-    return max(int(np.ceil((1.0 - alpha) * n - 1e-9)), 1)
+    return max(int(np.ceil((1.0 - alpha) * n - (1e-9 + 4e-16 * n))), 1)
 
 
 def rho(x: np.ndarray, w: np.ndarray) -> float:

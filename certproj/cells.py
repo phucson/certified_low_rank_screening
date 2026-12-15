@@ -122,6 +122,7 @@ class CellTier:
         if compiled is None:
             compiled = fast.HAVE_NUMBA
         self.proj = proj
+        self.max_gb = float(max_gb)
         # Every cell carries 2^r box vertices, so the vertex arrays grow as
         # M 2^r (r + 1): refuse a size that cannot be meant before allocating.
         cells = int(M) if label is None else int(np.max(label)) + 1
@@ -185,9 +186,14 @@ class CellTier:
         alive.  Keying by ``id(g)`` would hand the constants of a distortion
         that has been freed to the next one allocated at the same address.
         """
-        if g not in self._const:
+        try:
+            if g in self._const:
+                return self._const[g]
+        except TypeError:                  # unhashable distortion: no caching
             w = weights(self.proj.N, g)
-            self._const[g] = (rho(self.proj.enorm, w), rho(self._qnorm, w))
+            return rho(self.proj.enorm, w), rho(self._qnorm, w)
+        w = weights(self.proj.N, g)
+        self._const[g] = (rho(self.proj.enorm, w), rho(self._qnorm, w))
         return self._const[g]
 
     # ----- one candidate, NumPy reference -----------------------------------
@@ -222,7 +228,9 @@ class CellTier:
         If ``alpha`` is given the measure is TVaR(alpha) and the compiled
         weighted-selection path is used; ``g`` must then be ``tvar(alpha)``.
         Without Numba, or for candidates with unequal K, falls back to the
-        per-candidate NumPy reference.
+        per-candidate NumPy reference.  ``chunk`` is the largest number of
+        candidates sorted at once; it is reduced when the working arrays
+        would otherwise exceed the ``max_gb`` given to the constructor.
         """
         if upper not in ("vertex", "quantised", "best"):
             raise ValueError(upper)
@@ -250,11 +258,17 @@ class CellTier:
         def risk(Xt, w, a_, b_):
             if alpha is not None:
                 return fast.tvar_atoms_all(Xt, w, a_, b_, alpha)
+            # The sorted route holds about seven (candidates, atoms) arrays
+            # at its peak, far more than the vertex arrays themselves when
+            # there are many cells: shrink the chunk so that it stays inside
+            # max_gb.  The values do not depend on the chunk.
+            step = max(1, min(int(chunk),
+                              int(self.max_gb * 1e9 / (56.0 * Xt.shape[1]))))
             out = np.empty(len(a_))
-            for i in range(0, len(a_), chunk):
-                vs, cs = fast.sorted_atoms_all(Xt, w, a_[i:i + chunk],
-                                               b_[i:i + chunk])
-                out[i:i + chunk] = _rho_sorted(vs, cs, g)
+            for i in range(0, len(a_), step):
+                vs, cs = fast.sorted_atoms_all(Xt, w, a_[i:i + step],
+                                               b_[i:i + step])
+                out[i:i + step] = _rho_sorted(vs, cs, g)
             return out
 
         lb = risk(self._T["Fbar"], self.mass, A, B)

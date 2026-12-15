@@ -157,8 +157,9 @@ Closed forms:
 **`tail_count(n, alpha) → int`**
 Number of order statistics TVaR(α) touches on `n` equal atoms:
 `ceil((1-α)n)`, protected against rounding (`(1-0.99)·40000` is
-`400.00000000000034` in floating point, whose plain ceiling is 401). Use it
-for the `m` argument of `certified_band`.
+`400.00000000000034` in floating point, whose plain ceiling is 401; the
+allowance grows with `n`, and the count agrees with exact arithmetic up to
+`n = 10^9`). Use it for the `m` argument of `certified_band`.
 Small values indicate that the certified band / banded fallback will be
 inexpensive. Degenerates (approaches 1) for full-support distortions.
 
@@ -472,7 +473,9 @@ centroids `zbar` in R^r, box vertices `V` with scenario-averaged multilinear
 weights `W`. Built once per catalogue; per candidate no scenario is touched.
 Each cell has `2^r` vertices, so memory grows as `M · 2^r · (r+1)`; the
 constructor raises `ValueError` when `vertex_memory_gb(M, r)` exceeds
-`max_gb`, before allocating anything.
+`max_gb`, before allocating anything. For measures other than TVaR,
+`bounds` sorts the atoms of several candidates at once; the number sorted
+together is reduced so that these working arrays also stay inside `max_gb`.
 
 - `lower(c, g)`: spectral risk of the exact loss at the cell means (lower
   bound, no residual term).
@@ -481,7 +484,8 @@ constructor raises `ValueError` when `vertex_memory_gb(M, r)` exceeds
 - `bounds(cands, g, alpha=None, upper="vertex"|"quantised"|"best")`: both
   sides for a whole population; compiled when Numba is installed. Pass
   `alpha` for TVaR to use weighted selection instead of a sort.
-- `constants(g)`: `(C^e, C^q)`, cached per distortion object.
+- `constants(g)`: `(C^e, C^q)`, cached per distortion object (not cached if
+  the object cannot be hashed).
 
 **`rho_atoms(v, p, g)`**
 Spectral risk of a discrete law with atoms `v` and masses `p`.
