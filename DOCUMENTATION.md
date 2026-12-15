@@ -489,3 +489,12 @@ count. `Ft` is `F.T`, C-contiguous.
   labelling by four routes (exact only; pass-based certificate; cell bounds;
   three tiers), with preprocessing and break-even population size. Writes
   `results/tiered_wallclock.json`.
+
+### Added on 15 December 2026 (second batch)
+
+- `certproj.fast.box_partition`, `cell_sums`, `cell_weights`: compiled preprocessing of the cell bounds. `cells.box_partition(z, M, a, compiled=None)` and `CellTier(..., compiled=None)` use them when Numba is present; `compiled=False` is the NumPy reference. Cells are numbered by first appearance in row order, so both paths give identical arrays (checked bit for bit by `check_fast_kernels.py`, K4).
+- `experiments/exp17_tiered_wallclock.py`: options `--measures` (names in `FAMILIES`, underscore for space) and `--datasets`; the partition and cell statistics are timed as a median.
+- `experiments/exp18_share_map.py`: certified share on the Table 2 populations by measure (six), threshold quantile (nine) and rank (four), for the bracket and for the cell bounds; band fraction as median, mean and mean over unresolved candidates; gamma-diagnostic with pilots of 10, 30, 100.
+- `experiments/exp19_factor_structure.py`: dimension, variance shares, effective ranks, residual constant ratio and tail index per catalogue.
+- `experiments/exp20_spectral_decay.py`: certified share against power-law spectral decay (exponent 4 to 0.5), dimension (20, 50, 200) and rank, for a sparse and a diversified population.
+- `run_all.sh`: stages `share_map`, `factor_structure`, `spectral_decay`, `tableS6_sensitivity_1000`, `tiered_wallclock_N4e4`, `_N1e5`, `_N1e7`, `tiered_wallclock_measures`; `LOG=` keeps the log of a partial run apart from `results/run_all.log`.

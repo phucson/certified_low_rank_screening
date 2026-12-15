@@ -14,6 +14,11 @@ callers whether the compiled path is available.
                         weighted quickselect.  O(n K dim) per candidate.
     sorted_atoms_all    values on weighted atoms sorted in decreasing order with
                         cumulative masses, for a general distortion.
+    box_partition       the greedy box partition of :mod:`certproj.cells`,
+                        in place on a permutation; same cells as the NumPy
+                        reference.
+    cell_sums, cell_weights   the two passes over the scenarios that build the
+                        cell statistics (means, boxes, vertex weights).
 """
 from __future__ import annotations
 
@@ -29,7 +34,8 @@ except Exception:                                   # pragma: no cover
     HAVE_NUMBA = False
 
 __all__ = ["HAVE_NUMBA", "stack", "set_threads", "exact_tvar_all",
-           "exact_spectral_all", "tvar_atoms_all", "sorted_atoms_all"]
+           "exact_spectral_all", "tvar_atoms_all", "sorted_atoms_all",
+           "box_partition", "cell_sums", "cell_weights"]
 
 BLK = 1024
 
@@ -234,6 +240,133 @@ if HAVE_NUMBA:
                 c += w[o[i]]
                 cs[j, i] = c
 
+    @njit(fastmath=False, cache=True)
+    def _box_partition(z, M, a, label):
+        """Greedy box partition; cells are segments of a permutation.  Splits
+        the cell of largest priority (first created wins a tie) at the midpoint
+        of its longest side; stops at M cells or when nothing can be split.
+        Labels are numbered by first appearance in row order."""
+        N, r = z.shape
+        perm = np.arange(N)
+        start = np.zeros(M, np.int64)
+        end = np.zeros(M, np.int64)
+        born = np.zeros(M, np.int64)
+        prio = np.zeros(M)
+        lo = np.empty((M, r))
+        hi = np.empty((M, r))
+        end[0] = N
+        for k in range(r):
+            lo[0, k] = np.inf
+            hi[0, k] = -np.inf
+        for i in range(N):
+            for k in range(r):
+                v = z[i, k]
+                if v < lo[0, k]:
+                    lo[0, k] = v
+                if v > hi[0, k]:
+                    hi[0, k] = v
+        s2 = 0.0
+        for k in range(r):
+            s2 += (hi[0, k] - lo[0, k]) ** 2
+        prio[0] = math.sqrt(s2) * N ** a if N > 1 else 0.0
+        ncell, nborn = 1, 1
+        while ncell < M:
+            c = 0
+            for q in range(1, ncell):
+                if prio[q] > prio[c] or (prio[q] == prio[c] and born[q] < born[c]):
+                    c = q
+            if prio[c] <= 0.0:
+                break
+            k = 0
+            for q in range(1, r):
+                if hi[c, q] - lo[c, q] > hi[c, k] - lo[c, k]:
+                    k = q
+            mid = 0.5 * (lo[c, k] + hi[c, k])
+            i, j = start[c], end[c] - 1
+            while i <= j:                      # left part: z <= mid
+                if z[perm[i], k] <= mid:
+                    i += 1
+                else:
+                    t = perm[i]
+                    perm[i] = perm[j]
+                    perm[j] = t
+                    j -= 1
+            if i == end[c]:                    # midpoint rounded to the top
+                prio[c] = 0.0
+                continue
+            d = ncell
+            start[d], end[d] = i, end[c]
+            end[c] = i
+            born[c], born[d] = nborn, nborn + 1
+            nborn += 2
+            ncell += 1
+            for q in (c, d):
+                for kk in range(r):
+                    lo[q, kk] = np.inf
+                    hi[q, kk] = -np.inf
+                for m in range(start[q], end[q]):
+                    row = perm[m]
+                    for kk in range(r):
+                        v = z[row, kk]
+                        if v < lo[q, kk]:
+                            lo[q, kk] = v
+                        if v > hi[q, kk]:
+                            hi[q, kk] = v
+                n = end[q] - start[q]
+                s2 = 0.0
+                for kk in range(r):
+                    s2 += (hi[q, kk] - lo[q, kk]) ** 2
+                prio[q] = math.sqrt(s2) * n ** a if n > 1 else 0.0
+        for q in range(ncell):
+            for m in range(start[q], end[q]):
+                label[perm[m]] = q
+        new = np.full(ncell, -1, np.int64)
+        nxt = 0
+        for i in range(N):
+            q = label[i]
+            if new[q] < 0:
+                new[q] = nxt
+                nxt += 1
+            label[i] = new[q]
+        return ncell
+
+    @njit(fastmath=False, cache=True)
+    def _cell_sums(F, z, label, cnt, Fsum, lo, hi):
+        N, d = F.shape
+        r = z.shape[1]
+        for i in range(N):
+            q = label[i]
+            cnt[q] += 1.0
+            for k in range(d):
+                Fsum[q, k] += F[i, k]
+            for k in range(r):
+                v = z[i, k]
+                if v < lo[q, k]:
+                    lo[q, k] = v
+                if v > hi[q, k]:
+                    hi[q, k] = v
+
+    @njit(fastmath=False, cache=True)
+    def _cell_weights(z, label, lo, hi, zbar, Wsum, qnorm):
+        N, r = z.shape
+        nV = Wsum.shape[1]
+        t = np.empty(r)
+        for i in range(N):
+            q = label[i]
+            s2 = 0.0
+            for k in range(r):
+                span = hi[q, k] - lo[q, k]
+                if not span > 0.0:
+                    span = 1.0
+                t[k] = (z[i, k] - lo[q, k]) / span
+                s2 += (z[i, k] - zbar[q, k]) ** 2
+            qnorm[i] = math.sqrt(s2)
+            for code in range(nV):
+                w = 1.0
+                for k in range(r):
+                    w *= t[k] if (code >> k) & 1 else 1.0 - t[k]
+                Wsum[q, code] += w
+
 
 def _need():
     if not HAVE_NUMBA:
@@ -283,3 +416,37 @@ def sorted_atoms_all(Xt, w, A, B):
     cs = np.empty((J, n))
     _sorted_atoms_all(Xt, np.ascontiguousarray(w, dtype=float), A, B, vs, cs)
     return vs, cs
+
+
+def box_partition(z, M: int, a: float = 0.5):
+    """Compiled greedy box partition of the rows of ``z``; returns labels
+    numbered by first appearance.  Same cells as ``cells.box_partition`` with
+    ``compiled=False``."""
+    _need()
+    z = np.ascontiguousarray(z, dtype=float)
+    label = np.empty(len(z), dtype=np.int64)
+    _box_partition(z, int(M), float(a), label)
+    return label
+
+
+def cell_sums(F, z, label, M: int):
+    """(count, sum of F, box lower corner, box upper corner) of every cell."""
+    _need()
+    cnt = np.zeros(M)
+    Fsum = np.zeros((M, F.shape[1]))
+    lo = np.full((M, z.shape[1]), np.inf)
+    hi = np.full((M, z.shape[1]), -np.inf)
+    _cell_sums(np.ascontiguousarray(F, dtype=float),
+               np.ascontiguousarray(z, dtype=float), label, cnt, Fsum, lo, hi)
+    return cnt, Fsum, lo, hi
+
+
+def cell_weights(z, label, lo, hi, zbar):
+    """(sum over the scenarios of each cell of the multilinear weight of each
+    box corner, shape (M, 2^r); distance of every scenario to its centroid)."""
+    _need()
+    Wsum = np.zeros((len(lo), 2 ** z.shape[1]))
+    qnorm = np.empty(len(z))
+    _cell_weights(np.ascontiguousarray(z, dtype=float), label, lo, hi,
+                  np.ascontiguousarray(zbar, dtype=float), Wsum, qnorm)
+    return Wsum, qnorm

@@ -28,7 +28,7 @@ SETS = [("Treasury (smoothed)", treasury_catalogue(a.casdatasets, a.N, 1), bond_
         ("Catastrophe", catastrophe_catalogue(a.casdatasets, a.N, 1)[0], treaties(a.B, K=4, seed=0)),
         ("Synthetic d=8", synthetic_catalogue(a.N, 0, d=8), bond_books(a.B, 8, K=5, seed=108))]
 MEAS = [("TVaR(0.99)", 0.99), ("TVaR(0.95)", 0.95), ("dual-power 2", None), ("PH 1.5", None), ("Wang 0.5", None)]
-worst = dict(k1=0.0, k2=0.0); viol = 0; checks = 0; c1 = c2 = n1 = n2 = 0
+worst = dict(k1=0.0, k2=0.0); viol = 0; checks = 0; c1 = c2 = n1 = n2 = 0; k4 = n4 = 0
 
 for name, F, cands in SETS:
     N = len(F); Ft = np.ascontiguousarray(F.T); A, B = fast.stack(cands)
@@ -47,6 +47,11 @@ for name, F, cands in SETS:
         for M in (64, 1024):
             tier = CellTier(proj, M)
             assert abs(tier.mass.sum() - 1) < 1e-12 and abs(tier.W.sum() - 1) < 1e-9
+            # K4: compiled partition and cell statistics against the NumPy reference
+            ref = CellTier(proj, M, compiled=False); n4 += 1
+            k4 += int(not (np.array_equal(ref.label, tier.label) and np.array_equal(ref.mass, tier.mass)
+                           and np.array_equal(ref.Fbar, tier.Fbar) and np.array_equal(ref.V, tier.V)
+                           and np.array_equal(ref.W, tier.W) and np.array_equal(ref._qnorm, tier._qnorm)))
             for mname, alpha in MEAS:
                 g = FAMILIES[mname]; ex = exact[mname]; sc = 1e-9 * (1 + np.abs(ex))
                 lb, uv = tier.bounds(cands, g, alpha=alpha, upper="vertex")
@@ -78,6 +83,7 @@ for name, F, cands in SETS:
 
 print(f"K1  compiled exact against NumPy reference: largest relative difference {worst['k1']:.1e}")
 print(f"K2  compiled cell bounds against NumPy reference: largest relative difference {worst['k2']:.1e}")
+print(f"K4  compiled partition and cell statistics against NumPy reference: {k4} of {n4} partitions differ (labels, masses, means, corners, weights compared bit for bit)")
 print(f"K3  bound violations: {viol} in {checks:,} checks")
 print(f"    control, quantised bound without the C^q term: {c1} violations in {n1:,} (must be > 0)")
 print(f"    control, vertex bound with product weights at the centroid, on the catalogues: {c2} violations in {n2:,} (informative)")
@@ -94,5 +100,5 @@ for mname, _ in MEAS:
     c3 += int(prod < ex - 1e-9)
 print(f"    same control on a built instance (comonotone coordinates in one cell): {c3} violations in {len(MEAS)} measures (must be > 0); "
       f"scenario-averaged weights stay valid")
-assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0
+assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0
 print("all checks passed")

@@ -14,7 +14,8 @@ actually running them:
   3-tier     cell bounds, then the pass-based certificate on the survivors,
              then exact evaluation of what is still unresolved
 
-Reported per configuration: preprocessing time (once per catalogue), time of
+Reported per configuration: preprocessing time (once per catalogue: projection
+and constant, measured once; partition and cell statistics, median), time of
 every stage, certified shares, speed-up over `exact` without and with the
 preprocessing, and the population size at which preprocessing is recovered.
 Every certified label is checked against the exact value.
@@ -31,7 +32,11 @@ from certproj.data import (treasury_catalogue, catastrophe_catalogue,
                            synthetic_catalogue, count_distinct_rows)
 from certproj.populations import bond_books, treaties
 
-MEASURES = {"TVaR(0.99)": 0.99, "dual-power 2": None}
+
+
+def alpha_of(name):
+    """TVaR level if the measure is a TVaR (compiled selection path), else None."""
+    return float(name[5:-1]) if name.startswith("TVaR(") else None
 
 
 def med(fn, repeat):
@@ -60,7 +65,8 @@ def run(name, F, cands, a, rows):
     distinct = count_distinct_rows(F)
     print(f"\n=== {name}: N={N:,} (distinct rows {distinct:,}), d={d}, K={K}, "
           f"J={J}; seconds, median of {a.repeat}")
-    for mname, alpha in MEASURES.items():
+    for mname in a.measures:
+        alpha = alpha_of(mname)
         g = FAMILIES[mname]; w = weights(N, g)
         for threads in a.threads:
             fast.set_threads(threads)
@@ -103,8 +109,11 @@ def run(name, F, cands, a, rows):
                 f_pass = 1.0 - und_p.mean()
 
                 for M in a.cells:
-                    t0 = time.perf_counter(); tier = CellTier(proj, M); tier.constants(g)
-                    t_prep = t_proj + time.perf_counter() - t0
+                    def build():
+                        tr = CellTier(proj, M); tr.constants(g)
+                        return tr
+                    t_tier, tier = med(build, a.repeat)
+                    t_prep = t_proj + t_tier
 
                     def cells_all():
                         lb, ub = tier.bounds(cands, g, alpha=alpha, upper="best")
@@ -153,22 +162,31 @@ if __name__ == "__main__":
     ap.add_argument("--single-thread-sample", type=int, default=64,
                     help="with one thread, stages are timed on this many "
                          "candidates and scaled to J")
+    ap.add_argument("--measures", nargs="+", default=["TVaR(0.99)", "dual-power 2"],
+                    help="names in certproj.FAMILIES; an underscore stands for a space")
+    ap.add_argument("--datasets", nargs="+", default=["treasury", "catastrophe", "synthetic"],
+                    choices=["treasury", "catastrophe", "synthetic"])
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default="../results/tiered_wallclock.json")
     a = ap.parse_args()
+    a.measures = [m.replace("_", " ") for m in a.measures]
     assert_version()
     if not fast.HAVE_NUMBA:
         sys.exit("this experiment needs Numba")
     rows = []
-    run("Treasury (smoothed bootstrap)", treasury_catalogue(a.casdatasets, a.N, a.seed),
-        bond_books(a.J, 4, K=5, seed=104), a, rows)
-    run("Catastrophe", catastrophe_catalogue(a.casdatasets, a.N, a.seed)[0],
-        treaties(a.J, K=4, seed=0), a, rows)
-    run("Synthetic Student-t, d=8", synthetic_catalogue(a.N, 0, d=8),
-        bond_books(a.J, 8, K=5, seed=108), a, rows)
+    if "treasury" in a.datasets:
+        run("Treasury (smoothed bootstrap)", treasury_catalogue(a.casdatasets, a.N, a.seed),
+            bond_books(a.J, 4, K=5, seed=104), a, rows)
+    if "catastrophe" in a.datasets:
+        run("Catastrophe", catastrophe_catalogue(a.casdatasets, a.N, a.seed)[0],
+            treaties(a.J, K=4, seed=0), a, rows)
+    if "synthetic" in a.datasets:
+        run("Synthetic Student-t, d=8", synthetic_catalogue(a.N, 0, d=8),
+            bond_books(a.J, 8, K=5, seed=108), a, rows)
     dump(a.out, rows,
          dict(task="exact threshold labels at the population median", N=a.N, J=a.J,
               repeat=a.repeat, ranks=a.ranks, cells=a.cells, threads=a.threads,
+              measures=a.measures, datasets=a.datasets,
               single_thread_sample=a.single_thread_sample, seed=a.seed,
               baseline="compiled (Numba) exact evaluation; see certproj.fast",
               note="single-thread stage times are measured on a candidate "

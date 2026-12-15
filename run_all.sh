@@ -49,7 +49,7 @@ cd "$EXPDIR"
 CASDATASETS="${CASDATASETS:-$ROOT/CASdatasets}"
 RESULTS="$ROOT/results"
 PY="${PYTHON:-python3}"
-LOG="$RESULTS/run_all.log"
+LOG="${LOG:-$RESULTS/run_all.log}"     # set LOG= to keep the log of a partial run apart
 
 # ---------------------------------------------------------------- stages ----
 # name | script | extra arguments.  @CAS@ stands for "--casdatasets <path>" and
@@ -72,7 +72,15 @@ STAGES=(
   "wk_closed_forms|check_wk_closed_forms.py|"
   "figure_band|exp15_figure_band.py|"
   "kernel_checks|check_fast_kernels.py|@CAS@"
+  "share_map|exp18_share_map.py|@CAS@"
+  "factor_structure|exp19_factor_structure.py|@CAS@"
+  "spectral_decay|exp20_spectral_decay.py|"
+  "tableS6_sensitivity_1000|exp4_sensitivity.py|@CAS@ --reps 1000"
   "tiered_wallclock|exp17_tiered_wallclock.py|@CAS@"
+  "tiered_wallclock_N4e4|exp17_tiered_wallclock.py|@CAS@ -N 40000 --cells 512 --out ../results/tiered_wallclock_N4e4.json"
+  "tiered_wallclock_N1e5|exp17_tiered_wallclock.py|@CAS@ -N 100000 --cells 512 --out ../results/tiered_wallclock_N1e5.json"
+  "tiered_wallclock_N1e7|exp17_tiered_wallclock.py|@CAS@ -N 10000000 -J 512 --repeat 3 --threads 32 --cells 512 --out ../results/tiered_wallclock_N1e7.json"
+  "tiered_wallclock_measures|exp17_tiered_wallclock.py|@CAS@ --measures Wang_0.5 PH_1.5 dual-power_6 --repeat 3 --threads 32 --cells 512 --out ../results/tiered_wallclock_measures.json"
 )
 
 # What each stage feeds, printed as a banner so the log maps onto the paper.
@@ -94,7 +102,15 @@ declare -A CAPTION=(
   [wk_closed_forms]="supplement S.2.15, W_k closed forms"
   [figure_band]="main text, Figure 1 (certified band)"
   [kernel_checks]="revision: compiled kernels and cell bounds against the NumPy reference"
+  [share_map]="revision: certified share by measure, threshold and rank; corrected band column; gamma-diagnostic on real data"
+  [factor_structure]="revision: factor structure of every catalogue"
+  [spectral_decay]="revision: certified share against spectral decay and dimension"
+  [tableS6_sensitivity_1000]="revision: supplement Table S.6 with 1,000 resamples (long)"
   [tiered_wallclock]="revision: end-to-end wall-clock of tiered screening (long: N = 10^6)"
+  [tiered_wallclock_N4e4]="revision: the same at N = 4 x 10^4"
+  [tiered_wallclock_N1e5]="revision: the same at N = 10^5"
+  [tiered_wallclock_N1e7]="revision: the same at N = 10^7, 512 candidates, 32 threads (long)"
+  [tiered_wallclock_measures]="revision: the same for Wang, proportional hazard and dual-power 6 (long)"
 )
 
 stage_names() { for s in "${STAGES[@]}"; do echo "${s%%|*}"; done; }

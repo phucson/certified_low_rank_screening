@@ -54,14 +54,22 @@ def _rho_sorted(vs: np.ndarray, cs: np.ndarray, g) -> np.ndarray:
     return (vs * w).sum(axis=1)
 
 
-def box_partition(z: np.ndarray, M: int, a: float = 0.5) -> np.ndarray:
+def box_partition(z: np.ndarray, M: int, a: float = 0.5,
+                  compiled: bool | None = None) -> np.ndarray:
     """Greedy box partition of the rows of ``z`` into at most ``M`` cells.
 
     Repeatedly splits, at the midpoint of its longest side, the cell with the
     largest (diameter of bounding box) x (count)^a.  With a < 1 this refines
     sparse tail cells faster than an equal-mass partition would.  Returns the
-    cell label of every row.
+    cell label of every row; cells are numbered by first appearance in row
+    order.  ``compiled`` selects the Numba kernel (default: when available);
+    ``compiled=False`` is the NumPy reference, which gives the same cells.
     """
+    if compiled is None:
+        compiled = fast.HAVE_NUMBA
+    if compiled:
+        return fast.box_partition(z, M, a)
+
     def prio(idx):
         if len(idx) < 2:
             return 0.0
@@ -83,9 +91,12 @@ def box_partition(z: np.ndarray, M: int, a: float = 0.5) -> np.ndarray:
             heapq.heappush(heap, (-prio(sub), cnt, sub))
             cnt += 1
     label = np.empty(len(z), dtype=np.int64)
-    for q, idx in enumerate(done + [h[2] for h in heap]):
+    for q, idx in enumerate(c for c in done + [h[2] for h in heap] if len(c)):
         label[idx] = q
-    return label
+    _, first, inv = np.unique(label, return_index=True, return_inverse=True)
+    rank = np.empty(len(first), dtype=np.int64)
+    rank[np.argsort(first)] = np.arange(len(first))
+    return rank[inv]
 
 
 class CellTier:
@@ -97,37 +108,52 @@ class CellTier:
     """
 
     def __init__(self, proj: Projection, M: int, a: float = 0.5,
-                 label: np.ndarray | None = None):
+                 label: np.ndarray | None = None,
+                 compiled: bool | None = None):
         z, N, r = proj.z, proj.N, proj.r
+        if compiled is None:
+            compiled = fast.HAVE_NUMBA
         self.proj = proj
-        self.label = box_partition(z, M, a) if label is None else label
+        self.label = (box_partition(z, M, a, compiled) if label is None
+                      else np.ascontiguousarray(label, dtype=np.int64))
         lab = self.label
         self.M = int(lab.max()) + 1
-        cnt = np.bincount(lab, minlength=self.M).astype(float)
-        self.mass = cnt / N
-        self.Fbar = np.column_stack(
-            [np.bincount(lab, weights=proj.F[:, k], minlength=self.M)
-             for k in range(proj.F.shape[1])]) / cnt[:, None]
-        self.zbar = (self.Fbar - proj.mu) @ proj.U
 
-        # bounding box of every cell, then scenario-averaged multilinear weights
-        order = np.argsort(lab, kind="stable")
-        starts = np.concatenate([[0], np.cumsum(cnt[:-1]).astype(np.int64)])
-        lo = np.minimum.reduceat(z[order], starts, axis=0)
-        hi = np.maximum.reduceat(z[order], starts, axis=0)
-        span = np.where(hi > lo, hi - lo, 1.0)
-        t = (z - lo[lab]) / span[lab]                       # in [0, 1]
+        # two passes over the scenarios: cell means and boxes, then the
+        # scenario-averaged multilinear weights of the box corners
+        if compiled:
+            cnt, Fsum, lo, hi = fast.cell_sums(proj.F, z, lab, self.M)
+            self.Fbar = Fsum / cnt[:, None]
+            self.zbar = (self.Fbar - proj.mu) @ proj.U
+            Wsum, self._qnorm = fast.cell_weights(z, lab, lo, hi, self.zbar)
+        else:
+            cnt = np.bincount(lab, minlength=self.M).astype(float)
+            self.Fbar = np.column_stack(
+                [np.bincount(lab, weights=proj.F[:, k], minlength=self.M)
+                 for k in range(proj.F.shape[1])]) / cnt[:, None]
+            self.zbar = (self.Fbar - proj.mu) @ proj.U
+            order = np.argsort(lab, kind="stable")
+            starts = np.concatenate([[0], np.cumsum(cnt[:-1]).astype(np.int64)])
+            lo = np.minimum.reduceat(z[order], starts, axis=0)
+            hi = np.maximum.reduceat(z[order], starts, axis=0)
+            span = np.where(hi > lo, hi - lo, 1.0)
+            t = (z - lo[lab]) / span[lab]                   # in [0, 1]
+            Wsum = np.empty((self.M, 2 ** r))
+            for code in range(2 ** r):
+                eta = np.array([(code >> k) & 1 for k in range(r)])
+                wi = np.prod(np.where(eta[None, :] == 1, t, 1.0 - t), axis=1)
+                Wsum[:, code] = np.bincount(lab, weights=wi, minlength=self.M)
+            self._qnorm = np.linalg.norm(z - self.zbar[lab], axis=1)
+        self.mass = cnt / N
         V, W = [], []
         for code in range(2 ** r):
             eta = np.array([(code >> k) & 1 for k in range(r)])
-            wi = np.prod(np.where(eta[None, :] == 1, t, 1.0 - t), axis=1)
-            wc = np.bincount(lab, weights=wi, minlength=self.M) / N
+            wc = Wsum[:, code] / N
             keep = wc > 0
             V.append((lo + eta * (hi - lo))[keep])
             W.append(wc[keep])
         self.V = np.concatenate(V)
         self.W = np.concatenate(W)
-        self._qnorm = np.linalg.norm(z - self.zbar[lab], axis=1)
         self._const = {}
         self._T = dict(Fbar=np.ascontiguousarray(self.Fbar.T),
                        zbar=np.ascontiguousarray(self.zbar.T),
