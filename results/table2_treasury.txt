@@ -1,0 +1,9 @@
+  books  r      var       f     beta   tight      dir      env  band ok  rob ok
+    m=4  1   0.8589   0.228   0.1045   0.068     5.6x     8.0x     True    True
+    m=4  2   0.9752   0.532   0.0286   0.084     7.7x    24.7x     True    True
+    m=4  3   0.9905   0.752   0.0170   0.094    10.3x    53.8x     True    True
+    m=4  4   0.9963   0.905   0.0130   0.040    20.5x   148.1x     True    True
+    m=8  1   0.8589   0.110   0.0669   0.110     5.9x     9.0x     True    True
+    m=8  2   0.9752   0.477   0.0224   0.099     7.0x    23.8x     True    True
+    m=8  3   0.9905   0.698   0.0147   0.098     8.5x    45.4x     True    True
+    m=8  4   0.9963   0.863   0.0121   0.038    14.2x   103.6x     True    True

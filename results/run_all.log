@@ -1,0 +1,372 @@
+certproj 1.2.1 @ 677bf9b
+started  2026-12-15T01:55:34Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== table2_treasury            main text, Table 2 (Treasury block)
+  books  r      var       f     beta   tight      dir      env  band ok  rob ok
+    m=4  1   0.8589   0.228   0.1045   0.068     5.6x     8.0x     True    True
+    m=4  2   0.9752   0.532   0.0286   0.084     7.7x    24.7x     True    True
+    m=4  3   0.9905   0.752   0.0170   0.094    10.3x    53.8x     True    True
+    m=4  4   0.9963   0.905   0.0130   0.040    20.5x   148.1x     True    True
+    m=8  1   0.8589   0.110   0.0669   0.110     5.9x     9.0x     True    True
+    m=8  2   0.9752   0.477   0.0224   0.099     7.0x    23.8x     True    True
+    m=8  3   0.9905   0.698   0.0147   0.098     8.5x    45.4x     True    True
+    m=8  4   0.9963   0.863   0.0121   0.038    14.2x   103.6x     True    True
+    (14s)
+=== table2_catastrophe         main text, Table 2 (catastrophe block)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+catastrophe catalogue: N=40000, d=5 perils, B=300
+log-correlation range: [-0.263, +0.182]
+
+  r      var       f     beta   tight      dir      env  band ok  rob ok
+  1   0.6597   0.250   0.1022   0.246     4.4x     6.6x     True    True
+  2   0.8178   0.367   0.0319   0.112     3.7x    12.0x     True    True
+  3   0.9395   0.663   0.0132   0.058     4.8x    26.2x     True    True
+  4   0.9743   0.820   0.0107   0.017     6.9x    50.2x     True    True
+    (5s)
+=== table3_selection_loop      main text, Table 3
+B=300 Treasury books, N=20000, TVaR(0.99), 20 permutations
+  r    random  best-first   reverse  fixed thr.  min exact
+  1     0.662       0.723     0.000       0.250       True
+  2     0.956       0.993     0.000       0.537       True
+  3     0.974       0.993     0.000       0.773       True
+  4     0.977       0.997     0.000       0.900       True
+    (3s)
+=== tableS6_sensitivity        supplement, Table S.6
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+real annual aggregates: 48 years x 5 perils
+reference log-correlation range: [-0.263, +0.182]
+
+  r   ref f    mean   s.d.      5%     95%    min          beta 5-95%
+  1   0.305   0.308  0.179   0.130   0.710  0.115   [0.0270, 0.3066]
+  2   0.415   0.470  0.191   0.219   0.836  0.140   [0.0135, 0.0483]
+  3   0.735   0.665  0.186   0.354   0.930  0.295   [0.0107, 0.0239]
+  4   0.845   0.874  0.103   0.685   0.990  0.560   [0.0101, 0.0115]
+
+bracket violations across 60 x 4 x 200 = 48000 candidate evaluations: 0
+    (76s)
+=== prop_tail_support          main text, tail supports of Proposition 5.5
+sigma               s_0.99
+TVaR(0.95)           0.050
+TVaR(0.99)           0.010
+dual-power 2         0.900
+dual-power 6         0.536
+PH 1.5               0.985
+PH 3                 0.970
+Wang 0.5             0.966
+    (1s)
+=== tableS3_threshold_sweep    supplement, Table S.3
+synthetic population, r=2, B=1000, N=40000, TVaR(0.99)
+  Q quantile     threshold   certified f
+        0.05      108.9557         0.925
+        0.10      143.0712         0.836
+        0.25      203.7793         0.756
+        0.50      324.5545         0.697
+        0.75      481.3628         0.715
+        0.90      636.9094         0.794
+        0.95      715.2428         0.858
+    (3s)
+=== tableS5_gamma_diagnostic   supplement, Table S.5
+synthetic population, B=1000, N=40000, pilot=30, TVaR(0.99)
+  r   realised f   predicted f    error
+  1        0.229         0.267   +0.038
+  2        0.697         0.696   -0.001
+  3        0.813         0.810   -0.003
+  4        0.894         0.906   +0.012
+
+max error 0.038
+    (12s)
+=== tableS4_wallclock          supplement, Table S.4 (wall-clock)
+N=40000, d=8, best of 7
+
+    K  r  exact(ms)  direct(ms)  envelope(ms)  exact/direct  direct/env
+    5  1       1.17        1.28          0.34         0.92x       3.75x
+    5  2       1.17        1.21          1.21         0.97x       1.00x
+    5  3       1.17        1.23          1.23         0.96x       1.00x
+  125  1      11.65       12.87          0.50         0.91x      25.94x
+  125  2      11.65       10.51         10.51         1.11x       1.00x
+  125  3      11.65       10.33         10.33         1.13x       1.00x
+  625  1      38.48       46.57          0.68         0.83x      68.17x
+  625  2      38.48       38.28         38.28         1.01x       1.00x
+  625  3      38.48       38.27         38.27         1.01x       1.00x
+    (3s)
+=== rejected_refinements       main text, section 8, refinements (1) and (3)
+synthetic population, r=2, B=1000, N=40000
+nominal certified fraction f = 0.697, 303 unresolved
+
+(1) coherence-free: recovers a factor 2.25-2.48 (median 2.36)
+(3) tight envelope: re-certifies 161 of 303 (53.1%), lifting f from 0.697 to 0.858; mean tightening 2.43x
+    pilot certificate: valid on 303/303 at 99% simultaneous confidence; median ratio to the deterministic tight envelope 1.14
+    (4s)
+=== second_moment              main text, section 8, refinement (2)  [RECONSTRUCTED]
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Gaussian-calibrated second-moment envelope, nominal coverage 99%, N=40000
+dataset         r  cand cover  scen cover  vs worst case
+Treasury m=4    1       1.000       0.989         0.142x
+Treasury m=4    2       1.000       0.988         0.202x
+Treasury m=4    3       1.000       0.989         0.162x
+Treasury m=4    4       1.000       0.989         0.340x
+Treasury m=8    1       1.000       0.989         0.188x
+Treasury m=8    2       1.000       0.990         0.231x
+Treasury m=8    3       1.000       0.992         0.162x
+Treasury m=8    4       1.000       0.992         0.343x
+Catastrophe     1       0.443       0.983         0.033x
+Catastrophe     2       0.707       0.983         0.030x
+Catastrophe     3       0.870       0.987         0.022x
+Catastrophe     4       0.950       0.986         0.074x
+
+realised candidate coverage ranges over [0.443, 1.000] against a nominal 0.99
+    (14s)
+=== subspace_and_population    supplement, Table S.9; main text, Remarks 6.2 and 6.4
+subspace choice at fixed rank (synthetic population)
+  r       U_M       U_F       U_G   best
+  1     0.205     0.225     0.133   U_F
+  2     0.305     0.705     0.170   U_F
+  3     0.445     0.810     0.203   U_F
+  4     0.632     0.902     0.260   U_F
+
+gamma_j(U) over the median orthogonal slope norm: [1.09, 1.24]
+
+population features at r=2, d=10
+  dense (8 of 10 loaded)       f = 0.630
+  sparse (2 of 10 loaded)      f = 0.728
+  homogeneous alignment        f = 0.698
+  heterogeneous alignment      f = 0.723
+    (19s)
+=== w1_verification            supplement S.5, W_1 closed form, invariance, lift lemma
+(a) W_1 increment, LP in quantile space, M=2000, radius=0.1
+    TVaR(0.99)     LP    10.000000   rho*iota    10.000000   rel.err 3.35e-13
+    dual-power 6   LP     0.599250   rho*iota     0.599993   rel.err 1.24e-03
+
+    dual-power residual against grid size
+      M=500    rel.err 4.974e-03
+      M=1000   rel.err 2.484e-03   halving ratio 2.00
+      M=2000   rel.err 1.237e-03   halving ratio 2.01
+      M=4000   rel.err 6.123e-04   halving ratio 2.02
+
+(b) invariance of the increment across reference laws
+    Gaussian       increment 10.0000000000   deviation 0.00e+00
+    Student-t3     increment 10.0000000000   deviation 1.78e-15
+    Pareto(2.5)    increment 10.0000000000   deviation 0.00e+00
+    V-shaped       increment 10.0000000000   deviation 1.78e-15
+
+(c) pushforward lemma: cost in R^d vs cost along the retained axis
+    R^d cost 1.239424448870   retained cost 1.239424448870
+    agree to 16 significant figures
+    (1s)
+=== wk_attainment              supplement S.5, attainment of the W_k constant
+loss l(x) = max(0,x) + 0.3*max(0,x-1), L = 1.3; reference supported on (1, inf)
+grid M=200000, radius rho=0.25
+
+family               k   achieved/(rho L)   ||phi||_p    rel.err
+TVaR(0.99)           2            10.0000     10.0000   1.67e-06
+dual-power 6         2             1.8091      1.8091   8.96e-11
+Wang 0.5             2             1.1331      1.1331   1.98e-06
+
+TVaR(0.99)           3             4.6416      4.6416   1.33e-06
+dual-power 6         3             1.4406      1.4406   8.26e-11
+Wang 0.5             3             1.0645      1.0645   3.83e-07
+
+TVaR(0.99)           4             3.1623      3.1623   1.07e-06
+dual-power 6         4             1.3023      1.3023   8.25e-11
+Wang 0.5             4             1.0425      1.0425   1.84e-07
+
+worst relative error 1.98e-06
+The achieved increment divided by rho*L equals ||phi_sigma||_{k/(k-1)},
+so the constant of the W_k theorem is attained, not merely an upper bound.
+    (1s)
+=== sharpness_constants        supplement, Table S.2 (sharpness constants)
+TVaR -- symmetric two-point, should be exactly 1
+  alpha=0.5: 1.000000
+  alpha=0.9: 1.000000
+  alpha=0.95: 1.000000
+  alpha=0.99: 1.000000
+
+dual-power -- R* = max(1/2, 1-2^(1-nu))
+  nu=1.25 : attained=0.460005  claimed=0.500000
+  nu=1.5  : attained=0.496679  claimed=0.500000
+  nu=2.0  : attained=0.500000  claimed=0.500000
+  nu=3.0  : attained=0.750000  claimed=0.750000
+  nu=4.0  : attained=0.875000  claimed=0.875000
+  nu=6.0  : attained=0.968750  claimed=0.968750
+
+PH -- vanishing mass approaches 1
+  gamma=1.5: 0.6563 -> 0.8197 -> 0.9115 -> 0.9578
+  gamma=3.0: 0.9290 -> 0.9821 -> 0.9959 -> 0.9991
+
+bounded, everywhere-positive and two-step spectra -- R* < 1
+  TVaR(0.3)                     : 0.6364   exact 0.6364
+  phi(u)=(1+2u)/2               : 0.3333   < 1
+  phi(u) propto exp(2u)         : 0.4621   < 1
+  blind [0,0.6] + 5% floor      : 0.9596   exact 0.9596
+
+TVaR sweep below the phase boundary -- R* = (1-alpha)/(2-3alpha)
+  alpha=0.1  : attained=0.5294  exact=0.5294
+  alpha=0.2  : attained=0.5714  exact=0.5714
+  alpha=0.3  : attained=0.6364  exact=0.6364
+  alpha=0.4  : attained=0.7500  exact=0.7500
+  alpha=0.45 : attained=0.8462  exact=0.8462
+  alpha=0.49 : attained=0.9623  exact=0.9623
+  alpha=0.5  : attained=1.0000  exact=1.0000
+    (8s)
+=== wk_closed_forms            supplement S.2.15, W_k closed forms
+family               k   numerical   closed form
+TVaR(0.99)           2     10.0000       10.0000
+dual-power 6         2      1.8091        1.8091
+PH 3                 2         inf           inf
+Wang 0.5             2      1.1331        1.1331
+
+TVaR(0.99)           3      4.6416        4.6416
+dual-power 6         3      1.4406        1.4406
+PH 3                 3         inf           inf
+Wang 0.5             3      1.0645        1.0645
+
+TVaR(0.99)           4      3.1623        3.1623
+dual-power 6         4      1.3023        1.3023
+PH 3                 4      1.7321        1.7321
+Wang 0.5             4      1.0425        1.0425
+
+The numerical column uses adaptive quadrature with an explicit
+divergence test, so PH(gamma) is reported as infinite for every
+k <= gamma, including the logarithmically divergent boundary k = gamma,
+and matches the closed form to four decimals for k > gamma.
+    (1s)
+=== figure_band                main text, Figure 1 (certified band)
+N=260, alpha=0.9, K=4, m=26
+tau_j = 60.0261
+band  = 149 of 260 scenarios (57.3%)
+provably excluded = 111 (42.7%)
+band contains the true tail set: True
+
+wrote ../results/figure_band.tex
+    (1s)
+=== kernel_checks              revision: compiled kernels and cell bounds against the NumPy reference
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury (smoothed)    N=60,000 d=8 B=120: done
+Catastrophe            N=60,000 d=5 B=120: done
+Synthetic d=8          N=60,000 d=8 B=120: done
+K1  compiled exact against NumPy reference: largest relative difference 9.0e-15
+K2  compiled cell bounds against NumPy reference: largest relative difference 2.0e-15
+K3  bound violations: 0 in 32,400 checks
+    control, quantised bound without the C^q term: 93 violations in 10,800 (must be > 0)
+    control, vertex bound with product weights at the centroid, on the catalogues: 0 violations in 1,440 (informative)
+    same control on a built instance (comonotone coordinates in one cell): 4 violations in 5 measures (must be > 0); scenario-averaged weights stay valid
+all checks passed
+    (13s)
+=== tiered_wallclock           revision: end-to-end wall-clock of tiered screening (long: N = 10^6)
+
+=== Treasury (smoothed bootstrap): N=1,000,000 (distinct rows 1,000,000), d=8, K=5, J=2048; seconds, median of 5
+--- TVaR(0.99), 1 thread(s): exact pass 10.662 s (5205.9 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.25 |     13.017  0.194  0.82    0.81 |       3.534  0.672  3.02    2.82            73 |        4.984  0.672  2.14    2.04
+ 1  4096 |   0.33 |     13.017  0.194  0.82    0.81 |       3.754  0.672  2.84    2.61            98 |        5.204  0.672  2.05    1.93
+ 2   512 |   1.34 |     12.136  0.542  0.88    0.87 |       1.882  0.830  5.67    3.31           312 |        3.092  0.832  3.45    2.41
+ 2  4096 |   1.66 |     12.136  0.542  0.88    0.87 |       2.444  0.833  4.36    2.60           415 |        3.643  0.834  2.93    2.01
+ 3   512 |   1.57 |     12.740  0.746  0.84    0.83 |       1.374  0.880  7.76    3.63           345 |        2.522  0.885  4.23    2.61
+ 3  4096 |   1.94 |     12.740  0.746  0.84    0.83 |       2.195  0.891  4.86    2.58           469 |        3.283  0.892  3.25    2.04
+--- TVaR(0.99), 32 thread(s): exact pass 0.720 s (351.4 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.27 |      0.920  0.194  0.78    0.71 |       0.260  0.672  2.77    1.37         1,189 |        0.371  0.672  1.94    1.13
+ 1  4096 |   0.34 |      0.920  0.194  0.78    0.71 |       0.266  0.672  2.71    1.19         1,529 |        0.383  0.672  1.88    1.00
+ 2   512 |   1.36 |      0.845  0.542  0.85    0.78 |       0.139  0.830  5.19    0.48         4,780 |        0.238  0.832  3.03    0.45
+ 2  4096 |   1.69 |      0.845  0.542  0.85    0.78 |       0.175  0.833  4.11    0.39         6,364 |        0.263  0.834  2.73    0.37
+ 3   512 |   1.60 |      0.913  0.746  0.79    0.71 |       0.112  0.880  6.45    0.42         5,388 |        0.205  0.885  3.50    0.40
+ 3  4096 |   2.08 |      0.913  0.746  0.79    0.71 |       0.169  0.891  4.25    0.32         7,739 |        0.264  0.892  2.73    0.31
+--- dual-power 2, 1 thread(s): exact pass 131.432 s (64175.6 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.24 |    235.391  0.149  0.56    0.56 |      49.150  0.626  2.67    2.66             6 |       95.318  0.626  1.38    1.38
+ 1  4096 |   0.32 |    235.391  0.149  0.56    0.56 |      50.354  0.626  2.61    2.59             8 |       96.522  0.626  1.36    1.36
+ 2   512 |   1.32 |    210.723  0.364  0.62    0.62 |      28.814  0.783  4.56    4.36            26 |       56.367  0.783  2.33    2.28
+ 2  4096 |   1.65 |    210.723  0.364  0.62    0.62 |      31.151  0.784  4.22    4.01            34 |       58.644  0.784  2.24    2.18
+ 3   512 |   1.55 |    179.842  0.625  0.73    0.73 |      19.992  0.852  6.57    6.10            28 |       38.912  0.855  3.38    3.25
+ 3  4096 |   1.93 |    179.842  0.625  0.73    0.73 |      24.011  0.855  5.47    5.07            37 |       42.871  0.855  3.07    2.93
+--- dual-power 2, 32 thread(s): exact pass 5.925 s (2893.0 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.25 |     10.571  0.149  0.56    0.56 |       2.250  0.626  2.63    2.37           140 |        4.326  0.626  1.37    1.29
+ 1  4096 |   0.33 |     10.571  0.149  0.56    0.56 |       2.436  0.626  2.43    2.14           195 |        4.512  0.626  1.31    1.22
+ 2   512 |   1.34 |      9.524  0.364  0.62    0.62 |       1.371  0.783  4.32    2.18           603 |        2.615  0.783  2.27    1.50
+ 2  4096 |   1.69 |      9.524  0.364  0.62    0.62 |       1.638  0.784  3.62    1.78           806 |        2.901  0.784  2.04    1.29
+ 3   512 |   1.61 |      8.198  0.625  0.72    0.71 |       0.990  0.852  5.99    2.28           667 |        1.922  0.855  3.08    1.68
+ 3  4096 |   1.97 |      8.198  0.625  0.72    0.71 |       1.562  0.855  3.79    1.68           926 |        2.471  0.855  2.40    1.33
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=1,000,000 (distinct rows 952,747), d=5, K=4, J=2048; seconds, median of 5
+--- TVaR(0.99), 1 thread(s): exact pass 7.484 s (3654.4 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.24 |      9.938  0.208  0.75    0.75 |       3.035  0.600  2.47    2.29           110 |        4.639  0.600  1.61    1.53
+ 1  4096 |   0.32 |      9.938  0.208  0.75    0.75 |       3.342  0.603  2.24    2.04           158 |        4.936  0.603  1.52    1.42
+ 2   512 |   2.38 |     11.221  0.319  0.67    0.66 |       2.481  0.678  3.02    1.54           975 |        4.449  0.679  1.68    1.10
+ 2  4096 |   2.80 |     11.221  0.319  0.67    0.66 |       2.921  0.684  2.56    1.31         1,256 |        4.859  0.684  1.54    0.98
+ 3   512 |   3.02 |     11.121  0.605  0.67    0.67 |       1.494  0.819  5.01    1.66         1,032 |        2.970  0.819  2.52    1.25
+ 3  4096 |   3.54 |     11.121  0.605  0.67    0.67 |       2.115  0.823  3.54    1.32         1,351 |        3.558  0.823  2.10    1.05
+--- TVaR(0.99), 32 thread(s): exact pass 0.466 s (227.6 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.21 |      0.682  0.208  0.68    0.63 |       0.216  0.600  2.16    1.09         1,733 |        0.320  0.600  1.46    0.88
+ 1  4096 |   0.30 |      0.682  0.208  0.68    0.63 |       0.219  0.603  2.13    0.91         2,449 |        0.344  0.603  1.36    0.73
+ 2   512 |   2.38 |      0.779  0.319  0.60    0.56 |       0.183  0.678  2.55    0.18        17,229 |        0.322  0.679  1.45    0.17
+ 2  4096 |   2.80 |      0.779  0.319  0.60    0.56 |       0.207  0.684  2.25    0.16        22,108 |        0.353  0.684  1.32    0.15
+ 3   512 |   3.03 |      0.778  0.605  0.60    0.55 |       0.113  0.819  4.12    0.15        17,580 |        0.226  0.819  2.06    0.14
+ 3  4096 |   3.55 |      0.778  0.605  0.60    0.55 |       0.149  0.823  3.13    0.13        22,942 |        0.259  0.823  1.80    0.12
+--- dual-power 2, 1 thread(s): exact pass 97.814 s (47760.9 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.21 |    203.789  0.063  0.48    0.48 |      67.801  0.308  1.44    1.44            14 |      145.475  0.308  0.67    0.67
+ 1  4096 |   0.30 |    203.789  0.063  0.48    0.48 |      68.318  0.315  1.43    1.43            21 |      145.115  0.315  0.67    0.67
+ 2   512 |   2.36 |    197.374  0.148  0.50    0.50 |      55.399  0.436  1.77    1.69           114 |      119.709  0.436  0.82    0.80
+ 2  4096 |   2.77 |    197.374  0.148  0.50    0.50 |      52.404  0.489  1.87    1.77           125 |      110.645  0.489  0.88    0.86
+ 3   512 |   3.00 |    171.633  0.419  0.57    0.57 |      26.990  0.729  3.62    3.26            87 |       57.869  0.731  1.69    1.61
+ 3  4096 |   3.51 |    171.633  0.419  0.57    0.57 |      28.965  0.749  3.38    3.01           105 |       57.785  0.749  1.69    1.60
+--- dual-power 2, 32 thread(s): exact pass 4.462 s (2178.6 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.22 |      9.330  0.063  0.48    0.47 |       3.139  0.308  1.42    1.33           336 |        6.636  0.308  0.67    0.65
+ 1  4096 |   0.30 |      9.330  0.063  0.48    0.47 |       3.276  0.315  1.36    1.25           521 |        6.719  0.315  0.66    0.64
+ 2   512 |   2.38 |      9.125  0.148  0.49    0.49 |       2.618  0.436  1.70    0.89         2,642 |        5.645  0.436  0.79    0.56
+ 2  4096 |   2.81 |      9.125  0.148  0.49    0.49 |       2.625  0.489  1.70    0.82         3,136 |        5.397  0.489  0.83    0.54
+ 3   512 |   3.04 |      8.112  0.419  0.55    0.55 |       1.366  0.729  3.27    1.01         2,011 |        2.929  0.731  1.52    0.75
+ 3  4096 |   3.57 |      8.112  0.419  0.55    0.55 |       1.797  0.749  2.48    0.83         2,743 |        3.234  0.749  1.38    0.66
+
+=== Synthetic Student-t, d=8: N=1,000,000 (distinct rows 1,000,000), d=8, K=5, J=2048; seconds, median of 5
+--- TVaR(0.99), 1 thread(s): exact pass 19.563 s (9552.4 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.25 |     21.124  0.155  0.93    0.92 |       7.955  0.596  2.46    2.38            44 |        9.814  0.596  1.99    1.94
+ 1  4096 |   0.33 |     21.124  0.155  0.93    0.92 |       8.311  0.596  2.35    2.26            61 |       10.168  0.596  1.92    1.86
+ 2   512 |   1.46 |     14.552  0.613  1.34    1.34 |       3.430  0.828  5.70    4.00           186 |        4.547  0.832  4.30    3.25
+ 2  4096 |   1.80 |     14.552  0.613  1.34    1.34 |       3.879  0.834  5.04    3.44           236 |        5.018  0.835  3.90    2.87
+ 3   512 |   1.70 |     14.236  0.774  1.37    1.37 |       2.656  0.870  7.37    4.49           206 |        3.653  0.884  5.35    3.65
+ 3  4096 |   2.08 |     14.236  0.774  1.37    1.37 |       2.910  0.890  6.72    3.92           256 |        3.936  0.893  4.97    3.25
+--- TVaR(0.99), 32 thread(s): exact pass 1.332 s (650.4 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.26 |      1.449  0.155  0.92    0.87 |       0.570  0.596  2.34    1.61           687 |        0.686  0.596  1.94    1.41
+ 1  4096 |   0.34 |      1.449  0.155  0.92    0.87 |       0.579  0.596  2.30    1.45           919 |        0.722  0.596  1.84    1.26
+ 2   512 |   1.47 |      1.027  0.613  1.30    1.20 |       0.251  0.828  5.30    0.77         2,787 |        0.340  0.832  3.92    0.74
+ 2  4096 |   1.83 |      1.027  0.613  1.30    1.20 |       0.265  0.834  5.03    0.64         3,503 |        0.367  0.835  3.63    0.61
+ 3   512 |   1.72 |      1.049  0.774  1.27    1.18 |       0.193  0.870  6.91    0.70         3,095 |        0.277  0.884  4.81    0.67
+ 3  4096 |   2.10 |      1.049  0.774  1.27    1.18 |       0.222  0.890  6.01    0.57         3,881 |        0.301  0.893  4.43    0.55
+--- dual-power 2, 1 thread(s): exact pass 139.450 s (68090.8 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.26 |    255.050  0.075  0.55    0.55 |      67.737  0.515  2.06    2.05             7 |      128.900  0.515  1.08    1.08
+ 1  4096 |   0.33 |    255.050  0.075  0.55    0.55 |      68.896  0.515  2.02    2.01            10 |      129.998  0.515  1.07    1.07
+ 2   512 |   1.45 |    220.792  0.323  0.63    0.63 |      39.138  0.721  3.56    3.44            30 |       74.317  0.722  1.88    1.84
+ 2  4096 |   1.79 |    220.792  0.323  0.63    0.63 |      41.377  0.723  3.37    3.23            37 |       76.377  0.723  1.83    1.78
+ 3   512 |   1.69 |    186.958  0.592  0.75    0.75 |      26.425  0.814  5.28    4.96            31 |       49.867  0.819  2.80    2.70
+ 3  4096 |   2.06 |    186.958  0.592  0.75    0.75 |      29.776  0.822  4.68    4.38            39 |       52.820  0.823  2.64    2.54
+--- dual-power 2, 32 thread(s): exact pass 6.498 s (3173.0 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.25 |     11.597  0.075  0.56    0.56 |       3.202  0.515  2.03    1.88           157 |        5.920  0.515  1.10    1.05
+ 1  4096 |   0.34 |     11.597  0.075  0.56    0.56 |       3.335  0.515  1.95    1.77           218 |        6.072  0.515  1.07    1.01
+ 2   512 |   1.48 |     10.137  0.323  0.64    0.64 |       1.873  0.721  3.47    1.94           654 |        3.487  0.722  1.86    1.31
+ 2  4096 |   1.82 |     10.137  0.323  0.64    0.64 |       2.199  0.723  2.95    1.62           868 |        3.781  0.723  1.72    1.16
+ 3   512 |   1.73 |      8.603  0.592  0.76    0.75 |       1.294  0.814  5.02    2.15           680 |        2.427  0.819  2.68    1.56
+ 3  4096 |   2.10 |      8.603  0.592  0.76    0.75 |       1.815  0.822  3.58    1.66           920 |        2.904  0.823  2.24    1.30
+    (3205s)
+
+finished 2026-12-15T02:51:58Z in 3384s
+passed   18/18

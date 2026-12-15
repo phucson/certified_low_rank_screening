@@ -1,0 +1,18 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Gaussian-calibrated second-moment envelope, nominal coverage 99%, N=40000
+dataset         r  cand cover  scen cover  vs worst case
+Treasury m=4    1       1.000       0.989         0.142x
+Treasury m=4    2       1.000       0.988         0.202x
+Treasury m=4    3       1.000       0.989         0.162x
+Treasury m=4    4       1.000       0.989         0.340x
+Treasury m=8    1       1.000       0.989         0.188x
+Treasury m=8    2       1.000       0.990         0.231x
+Treasury m=8    3       1.000       0.992         0.162x
+Treasury m=8    4       1.000       0.992         0.343x
+Catastrophe     1       0.443       0.983         0.033x
+Catastrophe     2       0.707       0.983         0.030x
+Catastrophe     3       0.870       0.987         0.022x
+Catastrophe     4       0.950       0.986         0.074x
+
+realised candidate coverage ranges over [0.443, 1.000] against a nominal 0.99

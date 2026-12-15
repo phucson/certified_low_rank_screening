@@ -1,0 +1,12 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury (smoothed)    N=60,000 d=8 B=120: done
+Catastrophe            N=60,000 d=5 B=120: done
+Synthetic d=8          N=60,000 d=8 B=120: done
+K1  compiled exact against NumPy reference: largest relative difference 9.0e-15
+K2  compiled cell bounds against NumPy reference: largest relative difference 2.0e-15
+K3  bound violations: 0 in 32,400 checks
+    control, quantised bound without the C^q term: 93 violations in 10,800 (must be > 0)
+    control, vertex bound with product weights at the centroid, on the catalogues: 0 violations in 1,440 (informative)
+    same control on a built instance (comonotone coordinates in one cell): 4 violations in 5 measures (must be > 0); scenario-averaged weights stay valid
+all checks passed

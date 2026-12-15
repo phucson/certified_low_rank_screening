@@ -1,0 +1,6 @@
+B=300 Treasury books, N=20000, TVaR(0.99), 20 permutations
+  r    random  best-first   reverse  fixed thr.  min exact
+  1     0.662       0.723     0.000       0.250       True
+  2     0.956       0.993     0.000       0.537       True
+  3     0.974       0.993     0.000       0.773       True
+  4     0.977       0.997     0.000       0.900       True
