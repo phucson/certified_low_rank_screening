@@ -52,26 +52,27 @@ PY="${PYTHON:-python3}"
 LOG="$RESULTS/run_all.log"
 
 # ---------------------------------------------------------------- stages ----
-# name | script | extra arguments
+# name | script | extra arguments.  @CAS@ stands for "--casdatasets <path>" and
+# is expanded as two properly quoted arguments, so paths with spaces work.
 STAGES=(
-  "table2_treasury|exp1_certified_fraction_table2.py|--casdatasets $CASDATASETS"
-  "table2_catastrophe|exp9_catastrophe_table2.py|--casdatasets $CASDATASETS"
-  "table3_selection_loop|exp10_selection_loop.py|--casdatasets $CASDATASETS"
-  "tableS6_sensitivity|exp4_sensitivity.py|--casdatasets $CASDATASETS"
+  "table2_treasury|exp1_certified_fraction_table2.py|@CAS@"
+  "table2_catastrophe|exp9_catastrophe_table2.py|@CAS@"
+  "table3_selection_loop|exp10_selection_loop.py|@CAS@"
+  "tableS6_sensitivity|exp4_sensitivity.py|@CAS@"
   "prop_tail_support|exp3_localisation_boundary.py|"
   "tableS3_threshold_sweep|exp7_threshold_sweep.py|"
   "tableS5_gamma_diagnostic|exp8_gamma_diagnostic.py|"
   "tableS4_wallclock|exp12_wallclock.py|"
   "rejected_refinements|exp11_rejected_refinements.py|"
-  "second_moment|exp16_second_moment.py|--casdatasets $CASDATASETS"
+  "second_moment|exp16_second_moment.py|@CAS@"
   "subspace_and_population|exp13_subspace_choice.py|"
   "w1_verification|exp14_w1_verification.py|"
   "wk_attainment|exp6_wk_attainment.py|"
   "sharpness_constants|check_sharpness_extremisers.py|"
   "wk_closed_forms|check_wk_closed_forms.py|"
   "figure_band|exp15_figure_band.py|"
-  "kernel_checks|check_fast_kernels.py|--casdatasets $CASDATASETS"
-  "tiered_wallclock|exp17_tiered_wallclock.py|--casdatasets $CASDATASETS"
+  "kernel_checks|check_fast_kernels.py|@CAS@"
+  "tiered_wallclock|exp17_tiered_wallclock.py|@CAS@"
 )
 
 # What each stage feeds, printed as a banner so the log maps onto the paper.
@@ -147,7 +148,7 @@ REQUESTED=("$@")
 for name in "${REQUESTED[@]}"; do
   for s in "${STAGES[@]}"; do
     [[ "${s%%|*}" == "$name" ]] || continue
-    [[ "${s##*|}" == *casdatasets* ]] && NEEDS_CAS=1
+    [[ "${s##*|}" == *@CAS@* ]] && NEEDS_CAS=1
   done
 done
 if [[ $NEEDS_CAS -eq 1 ]]; then
@@ -190,8 +191,11 @@ for name in "${REQUESTED[@]}"; do
                             FAILED+=("$name"); continue; }
     printf '=== %-26s %s\n' "$name" "${CAPTION[$name]:-}" | tee -a "$LOG"
     t0=$SECONDS
-    # shellcheck disable=SC2086
-    if PYTHONUNBUFFERED=1 "$PY" "$script" $args 2>&1 | tee "$RESULTS/$name.txt" | tee -a "$LOG"; then
+    argv=()
+    for tok in $args; do
+      if [[ "$tok" == "@CAS@" ]]; then argv+=(--casdatasets "$CASDATASETS"); else argv+=("$tok"); fi
+    done
+    if PYTHONUNBUFFERED=1 "$PY" "$script" "${argv[@]}" 2>&1 | tee "$RESULTS/$name.txt" | tee -a "$LOG"; then
       PASSED+=("$name")
     else
       FAILED+=("$name")                       # pipefail propagates the status
