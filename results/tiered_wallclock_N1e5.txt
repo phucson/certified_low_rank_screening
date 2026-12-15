@@ -1,0 +1,68 @@
+
+=== Treasury (smoothed bootstrap): N=100,000 (distinct rows 100,000), d=8, K=5, J=2048; seconds, median of 5
+--- TVaR(0.99), 1 thread(s): exact pass 1.219 s (595.3 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.03 |      1.400  0.197  0.87    0.86 |       0.437  0.675  2.79    2.61            76 |        0.574  0.675  2.12    2.02
+ 2   512 |   0.02 |      1.448  0.539  0.84    0.84 |       0.290  0.830  4.20    3.92            46 |        0.438  0.833  2.78    2.66
+ 3   512 |   0.02 |      1.497  0.748  0.81    0.81 |       0.280  0.882  4.35    4.00            54 |        0.414  0.887  2.94    2.78
+--- TVaR(0.99), 32 thread(s): exact pass 0.082 s (39.9 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |      0.108  0.197  0.76    0.69 |       0.044  0.675  1.86    1.27         1,097 |        0.056  0.675  1.46    1.07
+ 2   512 |   0.02 |      0.106  0.539  0.77    0.72 |       0.032  0.830  2.55    1.49           936 |        0.046  0.833  1.78    1.19
+ 3   512 |   0.03 |      0.112  0.748  0.73    0.66 |       0.028  0.882  2.92    1.53           963 |        0.040  0.887  2.07    1.26
+--- dual-power 2, 1 thread(s): exact pass 11.129 s (5434.3 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |     20.057  0.149  0.55    0.55 |       4.230  0.626  2.63    2.62             6 |        8.191  0.626  1.36    1.36
+ 2   512 |   0.02 |     17.956  0.364  0.62    0.62 |       2.674  0.783  4.16    4.14             4 |        5.026  0.784  2.21    2.21
+ 3   512 |   0.02 |     15.313  0.625  0.73    0.73 |       2.146  0.852  5.19    5.13             5 |        3.761  0.855  2.96    2.94
+--- dual-power 2, 32 thread(s): exact pass 0.503 s (245.8 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.03 |      0.912  0.149  0.55    0.54 |       0.210  0.626  2.40    2.12           194 |        0.398  0.626  1.27    1.18
+ 2   512 |   0.02 |      0.818  0.364  0.62    0.61 |       0.176  0.783  2.86    2.52           150 |        0.308  0.784  1.64    1.52
+ 3   512 |   0.02 |      0.715  0.625  0.70    0.70 |       0.171  0.852  2.94    2.62           129 |        0.265  0.855  1.90    1.76
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=100,000 (distinct rows 95,330), d=5, K=4, J=2048; seconds, median of 5
+--- TVaR(0.99), 1 thread(s): exact pass 0.857 s (418.5 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.03 |      1.082  0.211  0.79    0.78 |       0.373  0.605  2.30    2.13           121 |        0.533  0.605  1.61    1.53
+ 2   512 |   0.02 |      1.342  0.324  0.64    0.63 |       0.332  0.686  2.58    2.41            94 |        0.572  0.686  1.50    1.44
+ 3   512 |   0.02 |      1.309  0.614  0.65    0.65 |       0.257  0.827  3.34    3.05            84 |        0.426  0.827  2.01    1.90
+--- TVaR(0.99), 32 thread(s): exact pass 0.058 s (28.4 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |      0.090  0.211  0.65    0.58 |       0.035  0.605  1.67    1.08         1,669 |        0.050  0.605  1.17    0.85
+ 2   512 |   0.02 |      0.103  0.324  0.57    0.54 |       0.035  0.686  1.65    1.05         1,782 |        0.056  0.686  1.03    0.76
+ 3   512 |   0.03 |      0.101  0.614  0.58    0.54 |       0.027  0.827  2.18    1.09         1,736 |        0.038  0.827  1.54    0.90
+--- dual-power 2, 1 thread(s): exact pass 8.435 s (4118.5 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |     17.519  0.063  0.48    0.48 |       5.899  0.310  1.43    1.43            15 |       12.541  0.310  0.67    0.67
+ 2   512 |   0.02 |     16.847  0.148  0.50    0.50 |       5.002  0.433  1.69    1.68            12 |       10.478  0.433  0.80    0.80
+ 3   512 |   0.03 |     14.653  0.418  0.58    0.58 |       2.607  0.741  3.24    3.20             9 |        5.118  0.743  1.65    1.64
+--- dual-power 2, 32 thread(s): exact pass 0.395 s (192.8 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |      0.813  0.063  0.49    0.48 |       0.298  0.310  1.33    1.24           456 |        0.602  0.310  0.66    0.63
+ 2   512 |   0.02 |      0.787  0.148  0.50    0.50 |       0.257  0.433  1.53    1.43           280 |        0.525  0.433  0.75    0.73
+ 3   512 |   0.03 |      0.729  0.418  0.54    0.54 |       0.192  0.741  2.06    1.82           256 |        0.336  0.743  1.17    1.09
+
+=== Synthetic Student-t, d=8: N=100,000 (distinct rows 100,000), d=8, K=5, J=2048; seconds, median of 5
+--- TVaR(0.99), 1 thread(s): exact pass 2.120 s (1035.0 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |      2.220  0.153  0.95    0.95 |       0.899  0.598  2.36    2.32            28 |        1.070  0.598  1.98    1.95
+ 2   512 |   0.02 |      1.698  0.614  1.25    1.24 |       0.434  0.826  4.88    4.65            26 |        0.579  0.830  3.66    3.53
+ 3   512 |   0.03 |      1.636  0.771  1.30    1.29 |       0.428  0.870  4.95    4.62            37 |        0.554  0.881  3.83    3.63
+--- TVaR(0.99), 32 thread(s): exact pass 0.157 s (76.6 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |      0.175  0.153  0.90    0.84 |       0.079  0.598  1.97    1.56           561 |        0.095  0.598  1.64    1.34
+ 2   512 |   0.02 |      0.130  0.614  1.21    1.15 |       0.045  0.826  3.51    2.50           328 |        0.055  0.830  2.86    2.15
+ 3   512 |   0.02 |      0.125  0.771  1.26    1.20 |       0.039  0.870  4.00    2.60           369 |        0.051  0.881  3.08    2.18
+--- dual-power 2, 1 thread(s): exact pass 12.073 s (5895.1 us per candidate, scaled from 64 candidates)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |     22.001  0.075  0.55    0.55 |       5.924  0.515  2.04    2.03             5 |       11.180  0.515  1.08    1.08
+ 2   512 |   0.02 |     19.038  0.324  0.63    0.63 |       3.611  0.722  3.34    3.33             4 |        6.620  0.723  1.82    1.82
+ 3   512 |   0.02 |     15.958  0.593  0.76    0.76 |       2.743  0.815  4.40    4.36             5 |        4.729  0.820  2.55    2.54
+--- dual-power 2, 32 thread(s): exact pass 0.555 s (271.2 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.02 |      0.998  0.075  0.56    0.55 |       0.308  0.515  1.80    1.68           187 |        0.563  0.515  0.99    0.95
+ 2   512 |   0.02 |      0.895  0.324  0.62    0.62 |       0.197  0.722  2.82    2.59           101 |        0.352  0.723  1.58    1.50
+ 3   512 |   0.02 |      0.762  0.593  0.73    0.72 |       0.201  0.815  2.77    2.51           121 |        0.310  0.820  1.79    1.68

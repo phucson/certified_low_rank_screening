@@ -1,0 +1,23 @@
+
+=== Treasury (smoothed bootstrap): N=1,000,000, d=8; effective rank 1.33 (participation), 1.65 (entropy); tail index of ||F - mu|| 3.14
+  r  var. share  C^e / C^0  tail index of ||e||
+  1      0.8587      0.381                 3.43
+  2      0.9751      0.159                 4.53
+  3      0.9904      0.102                 2.38
+  4      0.9964      0.047                11.32
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=1,000,000, d=5; effective rank 2.12 (participation), 2.79 (entropy); tail index of ||F - mu|| 1.91
+  r  var. share  C^e / C^0  tail index of ||e||
+  1      0.6523      0.585                 2.21
+  2      0.8269      0.428                 2.31
+  3      0.9495      0.234                 2.19
+  4      0.9753      0.159                 1.99
+
+=== Synthetic Student-t, d=8: N=1,000,000, d=8; effective rank 1.32 (participation), 1.64 (entropy); tail index of ||F - mu|| 5.45
+  r  var. share  C^e / C^0  tail index of ||e||
+  1      0.8613      0.334                 6.78
+  2      0.9750      0.131                 6.72
+  3      0.9900      0.082                 6.66
+  4      0.9960      0.051                 6.72

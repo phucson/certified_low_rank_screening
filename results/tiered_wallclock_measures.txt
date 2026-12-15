@@ -1,0 +1,53 @@
+
+=== Treasury (smoothed bootstrap): N=1,000,000 (distinct rows 1,000,000), d=8, K=5, J=2048; seconds, median of 3
+--- Wang 0.5, 32 thread(s): exact pass 5.932 s (2896.3 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.28 |     10.582  0.147  0.56    0.55 |       2.457  0.613  2.41    2.17           166 |        4.604  0.613  1.29    1.21
+ 2   512 |   0.30 |      9.593  0.354  0.62    0.61 |       1.583  0.773  3.75    3.14           143 |        2.931  0.773  2.02    1.83
+ 3   512 |   0.32 |      8.231  0.619  0.72    0.71 |       1.293  0.848  4.59    3.69           139 |        2.220  0.852  2.67    2.34
+--- PH 1.5, 32 thread(s): exact pass 5.938 s (2899.2 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.20 |     10.679  0.132  0.56    0.55 |       2.520  0.591  2.36    2.18           120 |        4.813  0.591  1.23    1.18
+ 2   512 |   0.21 |      9.636  0.347  0.62    0.61 |       1.526  0.764  3.89    3.42            96 |        2.965  0.764  2.00    1.87
+ 3   512 |   0.23 |      8.346  0.597  0.71    0.70 |       1.117  0.833  5.32    4.41            97 |        2.145  0.837  2.77    2.50
+--- dual-power 6, 32 thread(s): exact pass 5.963 s (2911.7 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.18 |     10.334  0.193  0.58    0.57 |       2.070  0.664  2.88    2.65            94 |        3.955  0.664  1.51    1.44
+ 2   512 |   0.19 |      8.617  0.520  0.69    0.69 |       1.090  0.828  5.47    4.67            78 |        2.090  0.830  2.85    2.62
+ 3   512 |   0.21 |      7.503  0.749  0.79    0.79 |       0.741  0.891  8.05    6.30            81 |        1.402  0.895  4.25    3.71
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=1,000,000 (distinct rows 952,747), d=5, K=4, J=2048; seconds, median of 3
+--- Wang 0.5, 32 thread(s): exact pass 4.549 s (2221.1 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.26 |      9.291  0.083  0.49    0.48 |       2.977  0.377  1.53    1.41           335 |        6.196  0.377  0.73    0.70
+ 2   512 |   0.29 |      9.135  0.174  0.50    0.49 |       2.577  0.493  1.77    1.58           305 |        5.384  0.493  0.84    0.80
+ 3   512 |   0.32 |      8.042  0.454  0.57    0.56 |       1.565  0.753  2.91    2.41           221 |        2.974  0.756  1.53    1.38
+--- PH 1.5, 32 thread(s): exact pass 4.523 s (2208.6 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.16 |      9.206  0.105  0.49    0.49 |       2.496  0.454  1.81    1.71           158 |        5.325  0.454  0.85    0.83
+ 2   512 |   0.18 |      9.032  0.209  0.50    0.50 |       2.118  0.562  2.14    1.97           153 |        4.480  0.562  1.01    0.97
+ 3   512 |   0.22 |      7.802  0.491  0.58    0.57 |       1.171  0.779  3.86    3.24           137 |        2.450  0.779  1.85    1.69
+--- dual-power 6, 32 thread(s): exact pass 4.504 s (2199.1 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.16 |      9.159  0.125  0.49    0.49 |       2.849  0.386  1.58    1.50           194 |        6.034  0.386  0.75    0.73
+ 2   512 |   0.19 |      8.884  0.233  0.51    0.50 |       2.253  0.532  2.00    1.84           171 |        4.800  0.533  0.94    0.90
+ 3   512 |   0.23 |      7.667  0.517  0.59    0.58 |       1.149  0.788  3.92    3.27           140 |        2.345  0.790  1.92    1.75
+
+=== Synthetic Student-t, d=8: N=1,000,000 (distinct rows 1,000,000), d=8, K=5, J=2048; seconds, median of 3
+--- Wang 0.5, 32 thread(s): exact pass 6.559 s (3202.7 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.27 |     11.684  0.069  0.56    0.56 |       3.401  0.507  1.93    1.79           177 |        6.214  0.507  1.06    1.01
+ 2   512 |   0.29 |     10.135  0.333  0.65    0.64 |       2.029  0.723  3.23    2.83           132 |        3.653  0.724  1.80    1.66
+ 3   512 |   0.32 |      8.578  0.596  0.76    0.75 |       1.530  0.817  4.29    3.55           129 |        2.647  0.823  2.48    2.21
+--- PH 1.5, 32 thread(s): exact pass 6.551 s (3198.8 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.18 |     11.755  0.057  0.56    0.55 |       3.368  0.499  1.94    1.85           115 |        6.158  0.499  1.06    1.03
+ 2   512 |   0.19 |     10.197  0.324  0.64    0.64 |       1.998  0.705  3.28    3.00            84 |        3.708  0.707  1.77    1.68
+ 3   512 |   0.21 |      8.711  0.580  0.75    0.75 |       1.474  0.794  4.45    3.89            86 |        2.670  0.807  2.45    2.27
+--- dual-power 6, 32 thread(s): exact pass 6.550 s (3198.2 us per candidate)
+ r     M |   prep | pass: time  share     x  x+prep | cells: time  share     x  x+prep  break-even J | 3-tier: time  share     x  x+prep
+ 1   512 |   0.18 |     11.255  0.134  0.58    0.58 |       2.797  0.582  2.34    2.20            99 |        5.148  0.582  1.27    1.23
+ 2   512 |   0.19 |      8.856  0.527  0.74    0.73 |       1.368  0.804  4.79    4.19            77 |        2.530  0.806  2.59    2.41
+ 3   512 |   0.21 |      7.811  0.719  0.84    0.83 |       1.056  0.859  6.20    5.16            79 |        1.887  0.868  3.47    3.12
