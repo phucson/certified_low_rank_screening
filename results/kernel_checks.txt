@@ -10,5 +10,5 @@ K3  bound violations: 0 in 32,400 checks
     control, quantised bound without the C^q term: 93 violations in 10,800 (must be > 0)
     control, vertex bound with product weights at the centroid, on the catalogues: 0 violations in 1,440 (informative)
     same control on a built instance (comonotone coordinates in one cell): 4 violations in 5 measures (must be > 0); scenario-averaged weights stay valid
-K5  regressions (zero-mass atoms, constants of temporary distortions, tail count, lp_norm by quadrature, allocation guard): 0 failures in 329 checks
+K5  regressions (zero-mass atoms, constants of temporary distortions, tail count up to n = 10^9, unhashable distortion, lp_norm by quadrature, allocation guard, chunked sorted route): 0 failures in 433 checks
 all checks passed

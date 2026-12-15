@@ -1,0 +1,27 @@
+certproj 1.2.1 @ 5d1bf0d
+started  2026-12-15T16:36:56Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== kernel_checks              revision: compiled kernels and cell bounds against the NumPy reference
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury (smoothed)    N=60,000 d=8 B=120: done
+Catastrophe            N=60,000 d=5 B=120: done
+Synthetic d=8          N=60,000 d=8 B=120: done
+K1  compiled exact against NumPy reference: largest relative difference 9.0e-15
+K2  compiled cell bounds against NumPy reference: largest relative difference 1.9e-15
+K4  compiled partition and cell statistics against NumPy reference: 0 of 18 partitions differ (labels, masses, means, corners, weights compared bit for bit)
+K3  bound violations: 0 in 32,400 checks
+    control, quantised bound without the C^q term: 93 violations in 10,800 (must be > 0)
+    control, vertex bound with product weights at the centroid, on the catalogues: 0 violations in 1,440 (informative)
+    same control on a built instance (comonotone coordinates in one cell): 4 violations in 5 measures (must be > 0); scenario-averaged weights stay valid
+K5  regressions (zero-mass atoms, constants of temporary distortions, tail count up to n = 10^9, unhashable distortion, lp_norm by quadrature, allocation guard, chunked sorted route): 0 failures in 433 checks
+all checks passed
+    (14s)
+
+finished 2026-12-15T16:37:10Z in 14s
+passed   1/1
