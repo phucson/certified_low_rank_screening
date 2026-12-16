@@ -1,0 +1,30 @@
+certproj 1.3.0 @ 47f2e4b-dirty
+started  2026-12-16T00:18:38Z
+python   Python 3.13.13
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== subspace_and_population    supplement, Table S.9; main text, Remarks 6.2 and 6.4
+subspace choice at fixed rank (synthetic population)
+  r       U_M       U_F       U_G   best
+  1     0.205     0.225     0.133   U_F
+  2     0.305     0.705     0.170   U_F
+  3     0.445     0.810     0.203   U_F
+  4     0.632     0.902     0.260   U_F
+
+gamma_j(U) over the median orthogonal slope norm: [1.09, 1.24]
+
+population features at r=2, d=10: 20 populations of 400 candidates on one catalogue
+                                 first    mean    s.d.   alignment gamma_j/L_j of the first: quartiles
+  dense (8 of 10 loaded)         0.630   0.634   0.024   0.684  0.733  0.789
+  sparse (2 of 10 loaded)        0.728   0.742   0.026   0.849  0.885  0.909
+  homogeneous alignment          0.698   0.703   0.021   0.786  0.821  0.867
+  heterogeneous alignment        0.708   0.701   0.022   0.695  0.823  0.890
+  paired differences in f over the populations: mean, standard error, populations with a positive difference
+  sparse - dense                +0.108  +-0.009   20 of 20   (first: +0.098)
+  heterogeneous - homogeneous   -0.002  +-0.003   7 of 20   (first: +0.010)
+    (116s)
+
+finished 2026-12-16T00:20:34Z in 116s
+passed   1/1

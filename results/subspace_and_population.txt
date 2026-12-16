@@ -7,8 +7,12 @@ subspace choice at fixed rank (synthetic population)
 
 gamma_j(U) over the median orthogonal slope norm: [1.09, 1.24]
 
-population features at r=2, d=10
-  dense (8 of 10 loaded)       f = 0.630
-  sparse (2 of 10 loaded)      f = 0.728
-  homogeneous alignment        f = 0.698
-  heterogeneous alignment      f = 0.723
+population features at r=2, d=10: 20 populations of 400 candidates on one catalogue
+                                 first    mean    s.d.   alignment gamma_j/L_j of the first: quartiles
+  dense (8 of 10 loaded)         0.630   0.634   0.024   0.684  0.733  0.789
+  sparse (2 of 10 loaded)        0.728   0.742   0.026   0.849  0.885  0.909
+  homogeneous alignment          0.698   0.703   0.021   0.786  0.821  0.867
+  heterogeneous alignment        0.708   0.701   0.022   0.695  0.823  0.890
+  paired differences in f over the populations: mean, standard error, populations with a positive difference
+  sparse - dense                +0.108  +-0.009   20 of 20   (first: +0.098)
+  heterogeneous - homogeneous   -0.002  +-0.003   7 of 20   (first: +0.010)

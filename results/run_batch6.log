@@ -1,0 +1,34 @@
+certproj 1.3.0 @ 47f2e4b-dirty
+started  2026-12-16T00:17:13Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== table2_treasury            main text, Table 2 (Treasury block)
+  books  r      var       f  f cell     beta   beta_U   tight   count  band ok
+    m=4  1   0.8589   0.228   0.698   0.1043   0.1322   0.068   4.40x     True
+    m=4  2   0.9752   0.532   0.853   0.0285   0.0353   0.084   3.75x     True
+    m=4  3   0.9905   0.752   0.905   0.0169   0.0187   0.094   2.63x     True
+    m=4  4   0.9963   0.905   0.953   0.0130   0.0139   0.040   1.99x     True
+    m=8  1   0.8589   0.110   0.573   0.0668   0.0780   0.110   5.14x     True
+    m=8  2   0.9752   0.478   0.802   0.0224   0.0253   0.099   3.80x     True
+    m=8  3   0.9905   0.698   0.855   0.0147   0.0152   0.098   2.63x     True
+    m=8  4   0.9963   0.863   0.917   0.0121   0.0124   0.038   1.99x     True
+    (13s)
+=== table2_catastrophe         main text, Table 2 (catastrophe block)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+catastrophe catalogue: N=40000, d=5 perils, B=300
+log-correlation range: [-0.263, +0.182]
+
+  r      var       f  f cell     beta   beta_U   tight   count  band ok
+  1   0.6597   0.250   0.653   0.1019   0.3404   0.246   2.20x     True
+  2   0.8178   0.367   0.740   0.0318   0.0860   0.112   2.20x     True
+  3   0.9395   0.663   0.840   0.0132   0.0163   0.058   1.65x     True
+  4   0.9743   0.820   0.910   0.0107   0.0123   0.017   1.25x     True
+    (6s)
+
+finished 2026-12-16T00:17:32Z in 19s
+passed   2/2
