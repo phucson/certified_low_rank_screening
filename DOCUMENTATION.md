@@ -27,9 +27,16 @@ The library projects a `d`-dimensional scenario factor onto a rank-`r` subspace
 and returns a **deterministic two-sided certificate** on the resulting
 approximation error in any spectral risk measure.
 
-**Key cost property.** Per-candidate work is `O(K d)` and touches no scenario
-data after the one-time projection setup. The exact baseline cost is
-`O(N K d)` per candidate; the surrogate reduces this to `O(N K r)` with `r ≪ d`.
+**Cost.** The half-width `γ_j C^e` of a candidate costs `O(K d)` and touches
+no scenario data after the one-time projection. Its centre `ρ(P̃_j)` does:
+the surrogate is evaluated on every scenario, `O(N K r)` against `O(N K d)`
+for the exact value. So the pass-based screen saves at most a factor `d/r` in
+operations for every candidate, certified or not, and against a compiled
+exact pass it is slower in most measured configurations. The time gain comes
+from the scenario-free cell bounds (`certproj.cells`), which certify a
+candidate without touching the scenarios. `certproj.cost` holds the operation
+count (`speedup_pass`); the measured ratios are in
+`results/tiered_wallclock*.txt`.
 
 **Correctness guarantee.** The certified bracket is never violated regardless of
 how the catalogue was obtained (simulated, bootstrapped, resampled). Misspecification
@@ -68,16 +75,17 @@ certproj/
                     L^p norms, effective tail support
   certificate.py    Projection, bracket, robust_bracket, tight_envelope,
                     certified_band, screen
+  cells.py          Scenario-free cell bounds (CellTier, box_partition)
+  fast.py           Compiled (Numba) exact evaluators and batched bounds
+  cost.py           Operation count of the pass-based screen (speedup_pass)
+  provenance.py     assert_version, git_commit, git_dirty, dump
   data.py           Loaders for FedYieldCurve and auscathist catalogues
   populations.py    Bond-book and treaty candidate generators
-experiments/
-  exp1_rank_ladder.py           Table 1 (main text)
-  exp2_sharpness.py             Table S.2 (supplementary)
-  exp3_localisation_boundary.py Localisation-boundary proposition §5.2
-  exp4_sensitivity.py           Table S.6 (supplementary)
-  exp5_wk_constants.py          Corollary on finite robust capital §4.1
+experiments/        One script per table or check; `./run_all.sh --list`
+                    prints every stage with the table it feeds
 results/            Output files written by the experiments
-run_all.sh          Runs all five experiments in order
+run_all.sh          Runs the stages; the log header names the version and the
+                    commit, with `-dirty` when the code differs from it
 requirements.txt    Python dependencies
 ```
 

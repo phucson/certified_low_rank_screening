@@ -57,4 +57,5 @@ if __name__ == "__main__":
     run("Treasury (smoothed bootstrap)", treasury_catalogue(a.casdatasets, a.N, a.seed), rows)
     run("Catastrophe", catastrophe_catalogue(a.casdatasets, a.N, a.seed)[0], rows)
     run("Synthetic Student-t, d=8", synthetic_catalogue(a.N, 0, d=8), rows)
-    dump(a.out, rows, dict(N=a.N, seed=a.seed, sigma="TVaR(0.99)", hill_fraction=0.01))
+    dump(a.out, rows, dict(N=a.N, seed=a.seed, seeds=dict(catalogue_real=a.seed, catalogue_synthetic=0),
+                           sigma="TVaR(0.99)", hill_fraction=0.01))

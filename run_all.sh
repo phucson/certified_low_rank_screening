@@ -143,6 +143,7 @@ import certproj
 certproj.assert_version()
 print(certproj.__version__)
 print(certproj.git_commit())
+print(certproj.git_dirty())
 ' 2>&1)" || fail "certproj import or version assertion failed:
 $VERSION_LINE"
 
@@ -151,10 +152,9 @@ CERT_COMMIT="$(sed -n 2p <<<"$VERSION_LINE")"
 [[ "$CERT_COMMIT" == "unknown" ]] && CERT_COMMIT=""
 CERT_COMMIT="${CERT_COMMIT:0:7}"
 # A run from uncommitted code is not a reproducible one; say so in the header.
-if [[ -n "$CERT_COMMIT" ]] && git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 \
-   && ! git -C "$ROOT" diff --quiet HEAD 2>/dev/null; then
-  CERT_COMMIT="$CERT_COMMIT-dirty"
-fi
+# Only code counts (certproj/, experiments/, run_all.sh, untracked files
+# included); the outputs under results/ are rewritten by every run.
+[[ -n "$CERT_COMMIT" && "$(sed -n 3p <<<"$VERSION_LINE")" != "False" ]] && CERT_COMMIT="$CERT_COMMIT-dirty"
 VERSION_LINE="certproj $CERT_VERSION${CERT_COMMIT:+ @ $CERT_COMMIT}"
 
 # CASdatasets is needed only by the four real-data stages; check it if any of

@@ -88,5 +88,5 @@ if __name__ == "__main__":
                   f"{t_exact / t_dir:>13.2f}x{t_dir / t_env:>11.2f}x")
     dump("../results/tableS4_wallclock.json", rows,
          dict(population="synthetic (S.4)", N=a.N, d=int(F.shape[1]),
-              repeat=a.repeat, seed=a.seed,
+              repeat=a.repeat, seed=a.seed, candidate_seed=7,
               note="envelope available at r=1 only; r>=2 reuses the direct pass"))

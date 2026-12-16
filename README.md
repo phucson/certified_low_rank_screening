@@ -107,8 +107,8 @@ version, git commit and full run configuration.
 
 | Result | Paper | Script | Needs data |
 |---|---|---|---|
-| Certified fraction, band, speedups — Treasury | Table 2 | `exp1_certified_fraction_table2.py` | ✔ |
-| Certified fraction, band, speedups — catastrophe | Table 2 | `exp9_catastrophe_table2.py` | ✔ |
+| Certified share (bracket and cell bounds), band, operation count — Treasury | Table 2 | `exp1_certified_fraction_table2.py` | ✔ |
+| Certified share (bracket and cell bounds), band, operation count — catastrophe | Table 2 | `exp9_catastrophe_table2.py` | ✔ |
 | Certification inside a selection loop | Table 3 | `exp10_selection_loop.py` | ✔ |
 | Bootstrap sensitivity of the dependence fit | Table S.6 | `exp4_sensitivity.py` | ✔ |
 | Effective tail support / localisation boundary | Prop. 5.5 | `exp3_localisation_boundary.py` | |
@@ -147,7 +147,7 @@ certproj/
   spectral.py      risk measures, spectra, ι(σ), L^p norms, tail support
   certificate.py   Projection, bracket, robust bracket, tight envelope,
                    certified band, screening rule
-  cost.py          operation-count model behind the speedup columns
+  cost.py          operation count of the pass-based screen (not a timing)
   data.py          FedYieldCurve, auscathist, synthetic calibration catalogue
   populations.py   bond-book and treaty candidate generators
   provenance.py    version pinning and run manifests

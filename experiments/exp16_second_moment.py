@@ -123,6 +123,7 @@ if __name__ == "__main__":
           f"[{min(cover):.3f}, {max(cover):.3f}] against a nominal {ETA:.2f}")
     dump("../results/exp16_second_moment.json", rows,
          dict(nominal_coverage=ETA, N=a.N, seed=a.seed, sigma="TVaR(0.99)",
+              population_seeds={"Treasury m=4": 104, "Treasury m=8": 108, "Catastrophe": 0},
               calibration="Gaussian",
               note="reconstruction of rejected refinement (2); confirm the "
                    "estimator against the original before quoting"))

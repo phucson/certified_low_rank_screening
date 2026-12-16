@@ -124,4 +124,5 @@ if __name__ == "__main__":
     dump(a.out, rows, dict(N=a.N, cells=a.cells, seed=a.seed, measures=MEASURES, quantiles=QUANTILES,
                            ranks=RANKS, pilots=PILOTS, pilot_draws=200,
                            thresholds="quantiles of the exact values of the population",
-                           populations="as in Table 2"))
+                           populations="as in Table 2",
+                           population_seeds={"Treasury, m=4": 104, "Treasury, m=8": 108, "Catastrophe": 0}))

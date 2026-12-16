@@ -188,6 +188,8 @@ if __name__ == "__main__":
               repeat=a.repeat, ranks=a.ranks, cells=a.cells, threads=a.threads,
               measures=a.measures, datasets=a.datasets,
               single_thread_sample=a.single_thread_sample, seed=a.seed,
+              seeds=dict(catalogue_real=a.seed, catalogue_synthetic=0,
+                         bond_books_treasury=104, treaties=0, bond_books_synthetic=108),
               baseline="compiled (Numba) exact evaluation; see certproj.fast",
               note="single-thread stage times are measured on a candidate "
                    "subsample and scaled; multi-thread times are measured on "

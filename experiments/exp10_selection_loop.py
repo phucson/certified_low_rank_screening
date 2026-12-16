@@ -111,6 +111,6 @@ if __name__ == "__main__":
               f"{str(o['minimiser_exact']):>11}")
     dump("../results/table3_selection_loop.json", rows,
          dict(dataset="US Treasury key rates", sigma="TVaR(0.99)",
-              N=a.N, B=a.B, seed=a.seed, permutations=a.perms,
+              N=a.N, B=a.B, seed=a.seed, population_seed=104, permutations=a.perms,
               m_holdings=4, K=5, ranks=[1, 2, 3, 4],
               fixed_threshold="population median"))

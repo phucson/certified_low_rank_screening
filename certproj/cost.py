@@ -1,65 +1,91 @@
-"""Operation-count cost model behind the speedup columns of the main table.
+"""Operation-count cost model of the screening (cost-model proposition).
 
-The fallback-cost proposition gives, for an undecided candidate, an exact cost
-of O(N c_sur + beta_j N K_j d) against Theta(N K_j d) for full revaluation, so
-the per-candidate saving factor is
+All counts are arithmetic operations per candidate.  Exact evaluation of a
+max-affine loss with K pieces in dimension d on N scenarios costs N K d.
 
-    K_j d / (c_sur + beta_j K_j d).
+Banded fallback, one undecided candidate (fallback-cost proposition).  The
+surrogate is evaluated on every scenario at c_sur operations each, the band
+is formed, and the loss is evaluated exactly on the band, a fraction beta of
+the scenarios:
 
-Screening resolves a fraction f of the population outright, and the certified
-branch is O(K_j d) per candidate with no catalogue access, hence negligible
-against the N-proportional terms.  The total-cost speedup reported in the main
-table is therefore
+    N (c_sur + beta K d)      against      N K d,
 
-    speedup = K d / [ (1 - f) (c_sur + beta K d) ].
+a saving factor of K d / (c_sur + beta K d).
 
-Two surrogate-evaluation regimes are distinguished:
+Pass-based screen, whole population.  The certified label of a candidate is
+read off rho(Ptil_j), and that value needs the surrogate on every scenario.
+So *every* candidate pays the pass N c_sur, certified or not, and only the
+unresolved share 1 - f pays the exact evaluation on the band:
 
-    direct           c_sur = K r          take the max over K affine pieces
-    upper envelope   c_sur = log2 K       point location in the precomputed
-                                          envelope of the K hyperplanes
+    N (c_sur + (1 - f) beta_U K d),
 
-These are operation counts, not timings.  The wall-clock section of the paper
-reports that the direct column does not survive conversion for inexpensive
-losses; `speedups` therefore returns both and the caller is expected to carry
-that caveat.
+with beta_U the mean band fraction over the unresolved candidates (the
+median over all candidates is not the quantity the cost depends on).  The
+count ratio against exact evaluation is therefore
+
+    K d / (c_sur + (1 - f) beta_U K d)   <=   K d / c_sur,
+
+which for the direct pass (c_sur = K r) is at most d / r and decreases with
+the rank.  Dividing the single-candidate saving factor by 1 - f, as the
+first submission did, charges the pass only to the unresolved candidates and
+overstates the count.
+
+Tiered screen.  The scenario-free cell bounds resolve a share of the
+candidates without touching the scenarios, at a cost independent of N; only
+the rest are evaluated.  No count is given for it here: its saving is
+measured (tiered wall-clock experiment), not modelled.
+
+Surrogate cost.  "direct" takes the maximum over the K affine pieces in the r
+retained coordinates, c_sur = K r.  "envelope" is point location in the upper
+envelope of the K lines, c_sur = log2 K; it is implemented, and counted,
+only at rank 1.
+
+These are operation counts, not timings.  They ignore selection, memory
+traffic and the fixed costs, and the measured ratios are smaller: against a
+compiled exact pass the pass-based screen is slower in most configurations,
+and the time gain comes from the scenario-free tier (see the tiered
+wall-clock experiment).  Report the measured ratios; use the counts to
+explain them.
 """
 from __future__ import annotations
 
 import math
 
-__all__ = ["surrogate_cost", "saving_factor", "speedup", "speedups"]
+__all__ = ["surrogate_cost", "saving_factor", "speedup_pass"]
 
 
-def surrogate_cost(K: int, r: int, regime: str) -> float:
-    """Amortised per-scenario cost c_sur of evaluating the surrogate."""
+def surrogate_cost(K: int, r: int, regime: str = "direct") -> float:
+    """Per-scenario cost c_sur of evaluating the surrogate."""
     if regime == "direct":
         return float(K * r)
     if regime == "envelope":
+        if r != 1:
+            raise ValueError("the envelope evaluation exists only at rank 1")
         return math.log2(K)
     raise ValueError(f"unknown regime {regime!r}; use 'direct' or 'envelope'")
 
 
-def saving_factor(K: int, d: int, r: int, beta: float, regime: str) -> float:
-    """Per-candidate saving on the exact branch, for an undecided candidate."""
+def saving_factor(K: int, d: int, r: int, beta: float,
+                  regime: str = "direct") -> float:
+    """Saving of the banded fallback for ONE undecided candidate with band
+    fraction `beta`: K d / (c_sur + beta K d)."""
     return K * d / (surrogate_cost(K, r, regime) + beta * K * d)
 
 
-def speedup(K: int, d: int, r: int, f: float, beta: float, regime: str
-            ) -> float:
-    """Total-cost speedup over the Theta(N K d) baseline across a population.
+def _share(f: float) -> float:
+    if not 0.0 <= f <= 1.0:
+        raise ValueError("a certified share must lie in [0, 1]")
+    return float(f)
 
-    `f` is the certified fraction and `beta` the band fraction; both are
-    measured by the rank-ladder experiment.  Certified candidates cost O(K d),
-    which is independent of N and dropped here.
+
+def speedup_pass(K: int, d: int, r: int, f: float, beta_unres: float,
+                 regime: str = "direct") -> float:
+    """Count ratio of the pass-based screen against exact evaluation of the
+    whole population: K d / (c_sur + (1 - f) beta_U K d).
+
+    `f` is the share certified by the bracket and `beta_unres` the mean band
+    fraction over the unresolved candidates.  Every candidate is charged the
+    surrogate pass.
     """
-    if not 0.0 <= f < 1.0:
-        raise ValueError("certified fraction must lie in [0, 1)")
-    return saving_factor(K, d, r, beta, regime) / (1.0 - f)
-
-
-def speedups(K: int, d: int, r: int, f: float, beta: float
-             ) -> tuple[float, float]:
-    """(direct, envelope) total-cost speedups for one table row."""
-    return (speedup(K, d, r, f, beta, "direct"),
-            speedup(K, d, r, f, beta, "envelope"))
+    return K * d / (surrogate_cost(K, r, regime)
+                    + (1.0 - _share(f)) * beta_unres * K * d)
