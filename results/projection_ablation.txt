@@ -1,0 +1,172 @@
+
+=== Treasury, m=4: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 11.896 s
+  M= 128 all d  lower 0.480 x 1.84 | both 0.774 (above 0.480 below 0.294) x 4.16 | search     1 x 58.36 | median gap low 0.0386 up 0.567 of the IQR
+  M= 128 r = 1  lower 0.475 x 1.82 | both 0.664 (above 0.475 below 0.189) x 2.87 | search     1 x104.83 | median gap low 0.0385 up 1.118 of the IQR | bracket 0.189
+  M= 128 r = 2  lower 0.489 x 1.91 | both 0.818 (above 0.489 below 0.329) x 5.20 | search     1 x 96.42 | median gap low 0.0160 up 0.404 of the IQR | bracket 0.533
+  M= 128 r = 3  lower 0.487 x 1.90 | both 0.857 (above 0.487 below 0.370) x 6.06 | search     1 x 90.51 | median gap low 0.0208 up 0.295 of the IQR | bracket 0.736
+  M= 512 all d  lower 0.488 x 1.84 | both 0.844 (above 0.488 below 0.356) x 5.50 | search     1 x 40.63 | median gap low 0.0199 up 0.347 of the IQR
+  M= 512 r = 1  lower 0.475 x 1.86 | both 0.664 (above 0.475 below 0.189) x 2.80 | search     1 x 87.60 | median gap low 0.0384 up 1.118 of the IQR | bracket 0.189
+  M= 512 r = 2  lower 0.495 x 1.90 | both 0.830 (above 0.495 below 0.335) x 5.09 | search     1 x 70.09 | median gap low 0.0070 up 0.378 of the IQR | bracket 0.533
+  M= 512 r = 3  lower 0.494 x 1.90 | both 0.879 (above 0.494 below 0.385) x 5.96 | search     1 x 61.14 | median gap low 0.0100 up 0.247 of the IQR | bracket 0.736
+
+=== Treasury, m=8: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 11.384 s
+  M= 128 all d  lower 0.464 x 1.80 | both 0.615 (above 0.464 below 0.151) x 2.47 | search     1 x 56.12 | median gap low 0.0574 up 0.997 of the IQR
+  M= 128 r = 1  lower 0.450 x 1.73 | both 0.554 (above 0.450 below 0.105) x 2.18 | search     1 x 96.43 | median gap low 0.0801 up 1.443 of the IQR | bracket 0.105
+  M= 128 r = 2  lower 0.480 x 1.87 | both 0.774 (above 0.480 below 0.294) x 4.17 | search     1 x 90.55 | median gap low 0.0294 up 0.475 of the IQR | bracket 0.454
+  M= 128 r = 3  lower 0.478 x 1.85 | both 0.811 (above 0.478 below 0.333) x 4.75 | search     1 x 80.41 | median gap low 0.0331 up 0.365 of the IQR | bracket 0.687
+  M= 512 all d  lower 0.478 x 1.82 | both 0.726 (above 0.478 below 0.249) x 3.27 | search     1 x 38.10 | median gap low 0.0340 up 0.601 of the IQR
+  M= 512 r = 1  lower 0.450 x 1.76 | both 0.554 (above 0.450 below 0.105) x 2.17 | search     1 x 79.10 | median gap low 0.0797 up 1.443 of the IQR | bracket 0.105
+  M= 512 r = 2  lower 0.492 x 1.89 | both 0.800 (above 0.492 below 0.309) x 4.35 | search     1 x 66.24 | median gap low 0.0115 up 0.432 of the IQR | bracket 0.454
+  M= 512 r = 3  lower 0.489 x 1.85 | both 0.848 (above 0.489 below 0.359) x 4.86 | search     1 x 58.49 | median gap low 0.0164 up 0.286 of the IQR | bracket 0.687
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=1,000,000 d=5 K=4 J=8,187 1 thread(s), exact 10.268 s
+  M= 128 all d  lower 0.489 x 1.88 | both 0.729 (above 0.489 below 0.240) x 3.38 | search     3 x 43.61 | median gap low 0.0224 up 0.917 of the IQR
+  M= 128 r = 1  lower 0.413 x 1.54 | both 0.594 (above 0.413 below 0.181) x 2.39 | search  2047 x  4.34 | median gap low 0.2031 up 1.087 of the IQR | bracket 0.208
+  M= 128 r = 2  lower 0.426 x 1.71 | both 0.691 (above 0.426 below 0.264) x 3.08 | search  2047 x  4.23 | median gap low 0.1442 up 0.791 of the IQR | bracket 0.332
+  M= 128 r = 3  lower 0.478 x 1.80 | both 0.813 (above 0.478 below 0.335) x 4.68 | search  1023 x  8.23 | median gap low 0.0400 up 0.400 of the IQR | bracket 0.612
+  M= 512 all d  lower 0.496 x 1.85 | both 0.848 (above 0.496 below 0.352) x 5.31 | search     1 x 31.19 | median gap low 0.0079 up 0.339 of the IQR
+  M= 512 r = 1  lower 0.415 x 1.46 | both 0.596 (above 0.415 below 0.181) x 2.34 | search  2047 x  4.19 | median gap low 0.1750 up 1.087 of the IQR | bracket 0.208
+  M= 512 r = 2  lower 0.430 x 1.70 | both 0.694 (above 0.430 below 0.264) x 2.97 | search  2047 x  4.23 | median gap low 0.1367 up 0.790 of the IQR | bracket 0.332
+  M= 512 r = 3  lower 0.486 x 1.84 | both 0.822 (above 0.486 below 0.337) x 4.20 | search  1023 x  8.29 | median gap low 0.0287 up 0.389 of the IQR | bracket 0.612
+
+=== synthetic k^-4, d=20, K=5: N=100,000 d=20 K=5 J=2,048 1 thread(s), exact 0.602 s
+  M= 128 all d  lower 0.437 x 1.66 | both 0.457 (above 0.437 below 0.021) x 1.69 | search     1 x 36.88 | median gap low 0.1018 up 2.555 of the IQR
+  M= 128 r = 1  lower 0.471 x 1.76 | both 0.472 (above 0.471 below 0.000) x 1.75 | search     1 x 31.26 | median gap low 0.0345 up 4.778 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.467 x 1.75 | both 0.490 (above 0.467 below 0.023) x 1.78 | search     1 x 28.42 | median gap low 0.0508 up 2.163 of the IQR | bracket 0.026
+  M= 128 r = 3  lower 0.441 x 1.67 | both 0.530 (above 0.441 below 0.089) x 1.82 | search     1 x 26.58 | median gap low 0.0960 up 1.383 of the IQR | bracket 0.119
+  M= 512 all d  lower 0.472 x 1.72 | both 0.523 (above 0.472 below 0.051) x 1.78 | search     1 x 21.15 | median gap low 0.0508 up 1.865 of the IQR
+  M= 512 r = 1  lower 0.480 x 1.77 | both 0.480 (above 0.480 below 0.000) x 1.73 | search     1 x 23.85 | median gap low 0.0226 up 4.773 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.491 x 1.76 | both 0.517 (above 0.491 below 0.025) x 1.71 | search     1 x 20.03 | median gap low 0.0173 up 2.118 of the IQR | bracket 0.026
+  M= 512 r = 3  lower 0.484 x 1.75 | both 0.594 (above 0.484 below 0.110) x 1.71 | search     1 x 19.21 | median gap low 0.0300 up 1.247 of the IQR | bracket 0.119
+
+=== synthetic k^-4, d=20, K=125: N=100,000 d=20 K=125 J=2,048 1 thread(s), exact 5.867 s
+  M= 128 all d  lower 0.155 x 1.18 | both 0.155 (above 0.155 below 0.000) x 1.17 | search    63 x 27.80 | median gap low 0.7481 up 19.241 of the IQR
+  M= 128 r = 1  lower 0.340 x 1.51 | both 0.340 (above 0.340 below 0.000) x 1.49 | search     3 x141.79 | median gap low 0.2302 up 34.462 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.289 x 1.40 | both 0.289 (above 0.289 below 0.000) x 1.39 | search     7 x107.58 | median gap low 0.3673 up 15.652 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.169 x 1.19 | both 0.169 (above 0.169 below 0.000) x 1.18 | search    31 x 46.55 | median gap low 0.7065 up 9.995 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.293 x 1.39 | both 0.293 (above 0.293 below 0.000) x 1.37 | search    15 x 59.92 | median gap low 0.3700 up 13.990 of the IQR
+  M= 512 r = 1  lower 0.380 x 1.59 | both 0.380 (above 0.380 below 0.000) x 1.57 | search     3 x 99.11 | median gap low 0.1425 up 34.420 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.428 x 1.71 | both 0.428 (above 0.428 below 0.000) x 1.68 | search     3 x 90.34 | median gap low 0.1203 up 15.333 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.381 x 1.59 | both 0.381 (above 0.381 below 0.000) x 1.51 | search     3 x 88.81 | median gap low 0.2188 up 9.090 of the IQR | bracket 0.000
+
+=== synthetic k^-4, d=50, K=5: N=100,000 d=50 K=5 J=2,048 1 thread(s), exact 1.372 s
+  M= 128 all d  lower 0.441 x 1.70 | both 0.441 (above 0.441 below 0.000) x 1.69 | search     3 x 30.57 | median gap low 0.1092 up 3.965 of the IQR
+  M= 128 r = 1  lower 0.492 x 1.88 | both 0.492 (above 0.492 below 0.000) x 1.88 | search     1 x 35.14 | median gap low 0.0175 up 5.632 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.473 x 1.81 | both 0.474 (above 0.473 below 0.001) x 1.79 | search     1 x 33.55 | median gap low 0.0524 up 2.675 of the IQR | bracket 0.001
+  M= 128 r = 3  lower 0.472 x 1.80 | both 0.499 (above 0.472 below 0.027) x 1.83 | search     1 x 31.84 | median gap low 0.0576 up 1.613 of the IQR | bracket 0.045
+  M= 512 all d  lower 0.476 x 1.77 | both 0.484 (above 0.476 below 0.009) x 1.75 | search     1 x 23.12 | median gap low 0.0493 up 2.143 of the IQR
+  M= 512 r = 1  lower 0.494 x 1.86 | both 0.494 (above 0.494 below 0.000) x 1.84 | search     1 x 31.07 | median gap low 0.0119 up 5.626 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.492 x 1.83 | both 0.494 (above 0.492 below 0.001) x 1.74 | search     1 x 27.84 | median gap low 0.0194 up 2.634 of the IQR | bracket 0.001
+  M= 512 r = 3  lower 0.486 x 1.82 | both 0.522 (above 0.486 below 0.036) x 1.75 | search     1 x 26.64 | median gap low 0.0272 up 1.524 of the IQR | bracket 0.045
+
+=== synthetic k^-4, d=50, K=125: N=100,000 d=50 K=125 J=2,048 1 thread(s), exact 12.320 s
+  M= 128 all d  lower 0.299 x 1.41 | both 0.299 (above 0.299 below 0.000) x 1.40 | search     3 x133.89 | median gap low 0.3780 up 13.976 of the IQR
+  M= 128 r = 1  lower 0.463 x 1.83 | both 0.463 (above 0.463 below 0.000) x 1.82 | search     3 x135.57 | median gap low 0.0567 up 18.357 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.404 x 1.65 | both 0.404 (above 0.404 below 0.000) x 1.63 | search     3 x132.31 | median gap low 0.1795 up 8.725 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.392 x 1.63 | both 0.392 (above 0.392 below 0.000) x 1.60 | search     3 x129.61 | median gap low 0.1953 up 5.259 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.409 x 1.67 | both 0.409 (above 0.409 below 0.000) x 1.63 | search     3 x 89.18 | median gap low 0.1735 up 7.597 of the IQR
+  M= 512 r = 1  lower 0.471 x 1.86 | both 0.471 (above 0.471 below 0.000) x 1.84 | search     1 x112.94 | median gap low 0.0363 up 18.338 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.460 x 1.79 | both 0.460 (above 0.460 below 0.000) x 1.77 | search     3 x 95.14 | median gap low 0.0667 up 8.583 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.447 x 1.78 | both 0.447 (above 0.447 below 0.000) x 1.72 | search     3 x 94.92 | median gap low 0.0903 up 4.985 of the IQR | bracket 0.000
+
+=== synthetic k^-2, d=20, K=5: N=100,000 d=20 K=5 J=2,048 1 thread(s), exact 0.643 s
+  M= 128 all d  lower 0.035 x 1.05 | both 0.036 (above 0.035 below 0.000) x 1.03 | search     1 x 45.43 | median gap low 0.6801 up 8.388 of the IQR
+  M= 128 r = 1  lower 0.341 x 1.50 | both 0.342 (above 0.341 below 0.000) x 1.49 | search     1 x 33.21 | median gap low 0.2311 up 10.300 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.357 x 1.52 | both 0.357 (above 0.357 below 0.000) x 1.48 | search     1 x 30.01 | median gap low 0.2297 up 7.224 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.295 x 1.39 | both 0.295 (above 0.295 below 0.000) x 1.33 | search     1 x 28.10 | median gap low 0.2919 up 6.001 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.173 x 1.20 | both 0.174 (above 0.173 below 0.001) x 1.17 | search     1 x 28.77 | median gap low 0.4440 up 6.312 of the IQR
+  M= 512 r = 1  lower 0.353 x 1.49 | both 0.353 (above 0.353 below 0.000) x 1.43 | search     1 x 23.93 | median gap low 0.2168 up 10.294 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.405 x 1.59 | both 0.406 (above 0.405 below 0.000) x 1.43 | search     1 x 19.76 | median gap low 0.1557 up 7.109 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.389 x 1.55 | both 0.389 (above 0.389 below 0.000) x 1.28 | search     1 x 18.54 | median gap low 0.1862 up 5.633 of the IQR | bracket 0.000
+
+=== synthetic k^-2, d=20, K=125: N=100,000 d=20 K=125 J=2,048 1 thread(s), exact 5.843 s
+  M= 128 all d  lower 0.000 x 0.99 | both 0.000 (above 0.000 below 0.000) x 0.98 | search  2047 x  0.99 | median gap low 2.9168 up 36.702 of the IQR
+  M= 128 r = 1  lower 0.049 x 1.04 | both 0.049 (above 0.049 below 0.000) x 1.04 | search    63 x 27.18 | median gap low 0.8575 up 43.570 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.092 x 1.09 | both 0.092 (above 0.092 below 0.000) x 1.08 | search   127 x 14.56 | median gap low 0.8966 up 30.728 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.034 x 1.02 | both 0.034 (above 0.034 below 0.000) x 1.01 | search   255 x  7.58 | median gap low 1.1768 up 25.567 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.011 x 1.00 | both 0.011 (above 0.011 below 0.000) x 0.99 | search  1023 x  1.96 | median gap low 1.8442 up 27.710 of the IQR
+  M= 512 r = 1  lower 0.062 x 1.05 | both 0.062 (above 0.062 below 0.000) x 1.04 | search    63 x 24.93 | median gap low 0.7957 up 43.545 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.196 x 1.22 | both 0.196 (above 0.196 below 0.000) x 1.19 | search    31 x 39.50 | median gap low 0.5842 up 30.177 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.146 x 1.15 | both 0.146 (above 0.146 below 0.000) x 1.11 | search    63 x 24.15 | median gap low 0.7323 up 24.049 of the IQR | bracket 0.000
+
+=== synthetic k^-2, d=50, K=5: N=100,000 d=50 K=5 J=2,048 1 thread(s), exact 1.385 s
+  M= 128 all d  lower 0.102 x 1.08 | both 0.102 (above 0.102 below 0.000) x 1.07 | search    63 x 14.38 | median gap low 0.8530 up 9.424 of the IQR
+  M= 128 r = 1  lower 0.428 x 1.67 | both 0.428 (above 0.428 below 0.000) x 1.67 | search     7 x 27.86 | median gap low 0.1287 up 12.134 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.421 x 1.65 | both 0.421 (above 0.421 below 0.000) x 1.64 | search     7 x 26.89 | median gap low 0.1491 up 8.822 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.408 x 1.61 | both 0.408 (above 0.408 below 0.000) x 1.57 | search     7 x 25.20 | median gap low 0.1801 up 7.054 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.259 x 1.29 | both 0.259 (above 0.259 below 0.000) x 1.27 | search    15 x 19.21 | median gap low 0.4752 up 7.213 of the IQR
+  M= 512 r = 1  lower 0.435 x 1.66 | both 0.435 (above 0.435 below 0.000) x 1.66 | search     7 x 24.54 | median gap low 0.1213 up 12.128 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.452 x 1.70 | both 0.452 (above 0.452 below 0.000) x 1.64 | search     7 x 22.23 | median gap low 0.0980 up 8.732 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.442 x 1.68 | both 0.442 (above 0.442 below 0.000) x 1.54 | search     7 x 21.42 | median gap low 0.1200 up 6.844 of the IQR | bracket 0.000
+
+=== synthetic k^-2, d=50, K=125: N=100,000 d=50 K=125 J=2,048 1 thread(s), exact 12.356 s
+  M= 128 all d  lower 0.000 x 0.99 | both 0.000 (above 0.000 below 0.000) x 0.99 | search  2047 x  0.99 | median gap low 2.6695 up 30.151 of the IQR
+  M= 128 r = 1  lower 0.308 x 1.43 | both 0.308 (above 0.308 below 0.000) x 1.42 | search     7 x104.98 | median gap low 0.3493 up 35.705 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.288 x 1.39 | both 0.288 (above 0.288 below 0.000) x 1.37 | search     7 x102.52 | median gap low 0.4223 up 25.978 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.234 x 1.29 | both 0.234 (above 0.234 below 0.000) x 1.28 | search    15 x 72.05 | median gap low 0.5282 up 20.842 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.022 x 1.01 | both 0.022 (above 0.022 below 0.000) x 0.95 | search   255 x  7.38 | median gap low 1.4671 up 23.016 of the IQR
+  M= 512 r = 1  lower 0.321 x 1.45 | both 0.321 (above 0.321 below 0.000) x 1.44 | search     3 x 98.60 | median gap low 0.3249 up 35.686 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.357 x 1.54 | both 0.357 (above 0.357 below 0.000) x 1.52 | search     3 x 94.60 | median gap low 0.2763 up 25.681 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.328 x 1.44 | both 0.328 (above 0.328 below 0.000) x 1.43 | search     3 x 92.34 | median gap low 0.3378 up 20.189 of the IQR | bracket 0.000
+
+=== synthetic k^-1, d=20, K=5: N=100,000 d=20 K=5 J=2,048 1 thread(s), exact 0.637 s
+  M= 128 all d  lower 0.000 x 0.98 | both 0.000 (above 0.000 below 0.000) x 0.97 | search    15 x 28.39 | median gap low 2.9037 up 17.679 of the IQR
+  M= 128 r = 1  lower 0.008 x 0.97 | both 0.008 (above 0.008 below 0.000) x 0.97 | search     3 x 30.37 | median gap low 1.0428 up 15.974 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.046 x 1.01 | both 0.046 (above 0.046 below 0.000) x 0.99 | search     3 x 27.41 | median gap low 0.9352 up 13.830 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.038 x 0.96 | both 0.038 (above 0.038 below 0.000) x 0.97 | search     3 x 25.50 | median gap low 0.9660 up 12.909 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.003 x 0.96 | both 0.003 (above 0.003 below 0.000) x 0.94 | search     3 x 22.66 | median gap low 1.9155 up 12.125 of the IQR
+  M= 512 r = 1  lower 0.011 x 0.97 | both 0.011 (above 0.011 below 0.000) x 0.95 | search     3 x 21.78 | median gap low 1.0124 up 15.968 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.068 x 0.99 | both 0.068 (above 0.068 below 0.000) x 0.95 | search     1 x 22.03 | median gap low 0.8354 up 13.655 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.071 x 1.01 | both 0.071 (above 0.071 below 0.000) x 0.92 | search     1 x 18.40 | median gap low 0.8414 up 12.481 of the IQR | bracket 0.000
+
+=== synthetic k^-1, d=20, K=125: N=100,000 d=20 K=125 J=2,048 1 thread(s), exact 5.877 s
+  M= 128 all d  lower 0.000 x 1.00 | both 0.000 (above 0.000 below 0.000) x 1.00 | search  2047 x  1.00 | median gap low 5.4821 up 34.240 of the IQR
+  M= 128 r = 1  lower 0.000 x 1.00 | both 0.000 (above 0.000 below 0.000) x 0.99 | search  2047 x  1.00 | median gap low 1.7697 up 29.608 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.014 x 1.02 | both 0.014 (above 0.014 below 0.000) x 1.01 | search  2047 x  1.00 | median gap low 1.6200 up 25.772 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.012 x 1.01 | both 0.012 (above 0.012 below 0.000) x 1.00 | search  2047 x  1.00 | median gap low 1.6637 up 24.200 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.001 x 1.00 | both 0.001 (above 0.001 below 0.000) x 0.99 | search  2047 x  1.00 | median gap low 3.5576 up 23.402 of the IQR
+  M= 512 r = 1  lower 0.000 x 0.99 | both 0.000 (above 0.000 below 0.000) x 0.98 | search  2047 x  0.99 | median gap low 1.7239 up 29.597 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.033 x 1.03 | both 0.033 (above 0.033 below 0.000) x 1.01 | search  1023 x  1.98 | median gap low 1.4400 up 25.416 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.033 x 1.03 | both 0.033 (above 0.033 below 0.000) x 1.00 | search  2047 x  1.00 | median gap low 1.4658 up 23.308 of the IQR | bracket 0.000
+
+=== synthetic k^-1, d=50, K=5: N=100,000 d=50 K=5 J=2,048 1 thread(s), exact 1.393 s
+  M= 128 all d  lower 0.000 x 0.98 | both 0.000 (above 0.000 below 0.000) x 0.97 | search  2047 x  0.96 | median gap low 3.2960 up 22.183 of the IQR
+  M= 128 r = 1  lower 0.151 x 1.14 | both 0.151 (above 0.151 below 0.000) x 1.14 | search    63 x 14.36 | median gap low 0.7583 up 20.183 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.150 x 1.14 | both 0.150 (above 0.150 below 0.000) x 1.13 | search    31 x 18.51 | median gap low 0.7521 up 18.175 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.147 x 1.13 | both 0.147 (above 0.147 below 0.000) x 1.12 | search    31 x 17.76 | median gap low 0.7710 up 16.979 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.000 x 0.97 | both 0.000 (above 0.000 below 0.000) x 0.95 | search  2047 x  0.95 | median gap low 2.4349 up 15.775 of the IQR
+  M= 512 r = 1  lower 0.158 x 1.14 | both 0.158 (above 0.158 below 0.000) x 1.14 | search    31 x 17.27 | median gap low 0.7373 up 20.176 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.187 x 1.18 | both 0.187 (above 0.187 below 0.000) x 1.14 | search    31 x 15.90 | median gap low 0.6667 up 18.029 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.169 x 1.15 | both 0.169 (above 0.169 below 0.000) x 1.10 | search    31 x 15.62 | median gap low 0.7072 up 16.537 of the IQR | bracket 0.000
+
+=== synthetic k^-1, d=50, K=125: N=100,000 d=50 K=125 J=2,048 1 thread(s), exact 12.299 s
+  M= 128 all d  lower 0.000 x 0.99 | both 0.000 (above 0.000 below 0.000) x 0.98 | search  2048 x  0.99 | median gap low 8.2332 up 56.375 of the IQR
+  M= 128 r = 1  lower 0.011 x 1.01 | both 0.011 (above 0.011 below 0.000) x 1.00 | search  1023 x  1.98 | median gap low 1.7657 up 47.372 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.017 x 1.01 | both 0.017 (above 0.017 below 0.000) x 1.01 | search  1023 x  1.95 | median gap low 1.7676 up 42.730 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.010 x 1.01 | both 0.010 (above 0.010 below 0.000) x 1.00 | search  1023 x  1.93 | median gap low 1.8168 up 40.030 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.000 x 0.99 | both 0.000 (above 0.000 below 0.000) x 0.98 | search  2048 x  0.99 | median gap low 6.0610 up 40.141 of the IQR
+  M= 512 r = 1  lower 0.013 x 1.01 | both 0.013 (above 0.013 below 0.000) x 1.01 | search  1023 x  1.94 | median gap low 1.7204 up 47.357 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.035 x 1.03 | both 0.035 (above 0.035 below 0.000) x 1.02 | search   511 x  3.84 | median gap low 1.5473 up 42.356 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.023 x 1.02 | both 0.023 (above 0.023 below 0.000) x 0.99 | search   511 x  3.85 | median gap low 1.6627 up 38.943 of the IQR | bracket 0.000
+
+=== yields, observed days: N=10,246 d=30 K=5 J=2,048 1 thread(s), exact 0.259 s
+  M= 128 all d  lower 0.245 x 1.28 | both 0.247 (above 0.245 below 0.002) x 1.25 | search     3 x 34.52 | median gap low 0.4263 up 3.194 of the IQR
+  M= 128 r = 1  lower 0.419 x 1.65 | both 0.419 (above 0.419 below 0.000) x 1.60 | search     7 x 29.86 | median gap low 0.1077 up 7.138 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.445 x 1.71 | both 0.445 (above 0.445 below 0.000) x 1.60 | search     3 x 29.65 | median gap low 0.1026 up 5.228 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.438 x 1.69 | both 0.439 (above 0.438 below 0.001) x 1.50 | search     3 x 29.14 | median gap low 0.1165 up 2.935 of the IQR | bracket 0.002
+  M= 512 all d  lower 0.399 x 1.49 | both 0.441 (above 0.399 below 0.042) x 1.44 | search     3 x 12.93 | median gap low 0.1914 up 1.593 of the IQR
+  M= 512 r = 1  lower 0.438 x 1.62 | both 0.438 (above 0.438 below 0.000) x 1.52 | search     3 x 16.44 | median gap low 0.0843 up 7.135 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.479 x 1.72 | both 0.479 (above 0.479 below 0.000) x 1.39 | search     1 x 15.55 | median gap low 0.0386 up 5.176 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.470 x 1.68 | both 0.472 (above 0.470 below 0.002) x 1.16 | search     1 x 14.60 | median gap low 0.0540 up 2.797 of the IQR | bracket 0.002
+
+=== industries, observed days: N=14,028 d=49 K=5 J=2,048 1 thread(s), exact 0.366 s
+  M= 128 all d  lower 0.031 x 1.00 | both 0.031 (above 0.031 below 0.000) x 0.98 | search   127 x  9.71 | median gap low 1.4032 up 10.417 of the IQR
+  M= 128 r = 1  lower 0.387 x 1.55 | both 0.387 (above 0.387 below 0.000) x 1.52 | search     3 x 29.48 | median gap low 0.1623 up 7.642 of the IQR | bracket 0.000
+  M= 128 r = 2  lower 0.384 x 1.54 | both 0.384 (above 0.384 below 0.000) x 1.47 | search     3 x 27.44 | median gap low 0.1821 up 7.096 of the IQR | bracket 0.000
+  M= 128 r = 3  lower 0.367 x 1.49 | both 0.367 (above 0.367 below 0.000) x 1.36 | search     3 x 25.29 | median gap low 0.2200 up 6.701 of the IQR | bracket 0.000
+  M= 512 all d  lower 0.154 x 1.10 | both 0.154 (above 0.154 below 0.000) x 1.06 | search    15 x 14.31 | median gap low 0.7645 up 5.208 of the IQR
+  M= 512 r = 1  lower 0.405 x 1.54 | both 0.405 (above 0.405 below 0.000) x 1.46 | search     3 x 16.48 | median gap low 0.1284 up 7.641 of the IQR | bracket 0.000
+  M= 512 r = 2  lower 0.418 x 1.56 | both 0.418 (above 0.418 below 0.000) x 1.32 | search     3 x 15.69 | median gap low 0.1178 up 7.051 of the IQR | bracket 0.000
+  M= 512 r = 3  lower 0.414 x 1.53 | both 0.414 (above 0.414 below 0.000) x 1.12 | search     3 x 13.73 | median gap low 0.1291 up 6.601 of the IQR | bracket 0.000

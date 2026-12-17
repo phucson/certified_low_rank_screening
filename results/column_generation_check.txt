@@ -1,0 +1,65 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Treasury, m=4: N=2,000 d=8 J=200 alpha=0.99 1 thread(s): 20 iterations, 26 small LPs, 20 columns used, risk 12.4251, gap -5.3e-15, LP with all columns 12.4251, support 20
+    exact         0.031 s (master 0.024 pricing 0.004)
+    cells r=1 M=64:    0.034 s  x  0.93  (pricing 0.006, x 0.7)  priced exactly 1,216 of 4,000 (0.3040)  same columns True
+    cells r=2 M=64:    0.033 s  x  0.95  (pricing 0.006, x 0.7)  priced exactly 1,216 of 4,000 (0.3040)  same columns True
+    cells r=3 M=64:    0.033 s  x  0.95  (pricing 0.005, x 0.7)  priced exactly 1,216 of 4,000 (0.3040)  same columns True
+    full r=None M=64:    0.033 s  x  0.96  (pricing 0.005, x 0.7)  priced exactly 1,216 of 4,000 (0.3040)  same columns True
+
+=== Treasury, m=8: N=2,000 d=8 J=200 alpha=0.99 1 thread(s): 19 iterations, 23 small LPs, 21 columns used, risk 12.5917, gap 0.0e+00, LP with all columns 12.5917, support 20
+    exact         0.028 s (master 0.021 pricing 0.005)
+    cells r=1 M=64:    0.031 s  x  0.91  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=2 M=64:    0.031 s  x  0.93  (pricing 0.007, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=3 M=64:    0.031 s  x  0.93  (pricing 0.007, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    full r=None M=64:    0.030 s  x  0.93  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+
+=== Catastrophe: N=2,000 d=5 J=200 alpha=0.99 1 thread(s): 23 iterations, 55 small LPs, 22 columns used, risk 12.7839, gap 0.0e+00, LP with all columns 12.7839, support 21
+    exact         0.067 s (master 0.060 pricing 0.004)
+    cells r=1 M=64:    0.070 s  x  0.96  (pricing 0.006, x 0.7)  priced exactly 1,408 of 4,600 (0.3061)  same columns True
+    cells r=2 M=64:    0.069 s  x  0.97  (pricing 0.006, x 0.7)  priced exactly 1,408 of 4,600 (0.3061)  same columns True
+    cells r=3 M=64:    0.070 s  x  0.96  (pricing 0.006, x 0.7)  priced exactly 1,408 of 4,600 (0.3061)  same columns True
+    full r=None M=64:    0.069 s  x  0.97  (pricing 0.006, x 0.7)  priced exactly 1,408 of 4,600 (0.3061)  same columns True
+
+=== Treasury, m=4: N=2,000 d=8 J=200 alpha=0.95 1 thread(s): 19 iterations, 29 small LPs, 21 columns used, risk 7.93434, gap 0.0e+00, LP with all columns 7.93434, support 100
+    exact         0.034 s (master 0.027 pricing 0.004)
+    cells r=1 M=64:    0.037 s  x  0.93  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=2 M=64:    0.036 s  x  0.94  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=3 M=64:    0.036 s  x  0.94  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    full r=None M=64:    0.036 s  x  0.94  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+
+=== Treasury, m=8: N=2,000 d=8 J=200 alpha=0.95 1 thread(s): 18 iterations, 25 small LPs, 20 columns used, risk 8.00958, gap -1.8e-15, LP with all columns 8.00958, support 100
+    exact         0.030 s (master 0.023 pricing 0.005)
+    cells r=1 M=64:    0.033 s  x  0.91  (pricing 0.007, x 0.7)  priced exactly 1,088 of 3,600 (0.3022)  same columns True
+    cells r=2 M=64:    0.033 s  x  0.93  (pricing 0.007, x 0.7)  priced exactly 1,088 of 3,600 (0.3022)  same columns True
+    cells r=3 M=64:    0.033 s  x  0.92  (pricing 0.007, x 0.7)  priced exactly 1,088 of 3,600 (0.3022)  same columns True
+    full r=None M=64:    0.033 s  x  0.93  (pricing 0.007, x 0.7)  priced exactly 1,088 of 3,600 (0.3022)  same columns True
+
+=== Catastrophe: N=2,000 d=5 J=200 alpha=0.95 1 thread(s): 23 iterations, 107 small LPs, 22 columns used, risk 4.79429, gap -8.9e-16, LP with all columns 4.79429, support 101
+    exact         0.153 s (master 0.144 pricing 0.004)
+    cells r=1 M=64:    0.156 s  x  0.98  (pricing 0.006, x 0.7)  priced exactly 1,472 of 4,600 (0.3200)  same columns True
+    cells r=2 M=64:    0.155 s  x  0.98  (pricing 0.006, x 0.7)  priced exactly 1,408 of 4,600 (0.3061)  same columns True
+    cells r=3 M=64:    0.155 s  x  0.98  (pricing 0.006, x 0.7)  priced exactly 1,472 of 4,600 (0.3200)  same columns True
+    full r=None M=64:    0.155 s  x  0.99  (pricing 0.006, x 0.7)  priced exactly 1,408 of 4,600 (0.3061)  same columns True
+
+=== Treasury, m=4: N=2,000 d=8 J=200 alpha=0.9 1 thread(s): 19 iterations, 33 small LPs, 20 columns used, risk 6.10249, gap -8.9e-16, LP with all columns 6.10249, support 200
+    exact         0.039 s (master 0.032 pricing 0.004)
+    cells r=1 M=64:    0.042 s  x  0.93  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=2 M=64:    0.041 s  x  0.95  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=3 M=64:    0.042 s  x  0.94  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    full r=None M=64:    0.041 s  x  0.95  (pricing 0.006, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+
+=== Treasury, m=8: N=2,000 d=8 J=200 alpha=0.9 1 thread(s): 19 iterations, 27 small LPs, 21 columns used, risk 6.17854, gap 0.0e+00, LP with all columns 6.17854, support 200
+    exact         0.033 s (master 0.025 pricing 0.005)
+    cells r=1 M=64:    0.037 s  x  0.91  (pricing 0.007, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=2 M=64:    0.036 s  x  0.93  (pricing 0.007, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    cells r=3 M=64:    0.036 s  x  0.93  (pricing 0.007, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+    full r=None M=64:    0.036 s  x  0.94  (pricing 0.007, x 0.7)  priced exactly 1,152 of 3,800 (0.3032)  same columns True
+
+=== Catastrophe: N=2,000 d=5 J=200 alpha=0.9 1 thread(s): 23 iterations, 89 small LPs, 23 columns used, risk 2.68396, gap 1.8e-15, LP with all columns 2.68396, support 200
+    exact         0.121 s (master 0.112 pricing 0.004)
+    cells r=1 M=64:    0.124 s  x  0.97  (pricing 0.006, x 0.7)  priced exactly 1,472 of 4,600 (0.3200)  same columns True
+    cells r=2 M=64:    0.123 s  x  0.98  (pricing 0.006, x 0.7)  priced exactly 1,472 of 4,600 (0.3200)  same columns True
+    cells r=3 M=64:    0.123 s  x  0.98  (pricing 0.007, x 0.7)  priced exactly 1,472 of 4,600 (0.3200)  same columns True
+    full r=None M=64:    0.123 s  x  0.98  (pricing 0.007, x 0.7)  priced exactly 1,472 of 4,600 (0.3200)  same columns True
