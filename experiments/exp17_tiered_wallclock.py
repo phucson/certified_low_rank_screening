@@ -1,5 +1,16 @@
-"""End-to-end wall-clock of threshold screening, with fixed costs, against a
+"""Stage-wise time model of threshold screening, with fixed costs, against a
 compiled exact baseline.
+
+STATUS (16 December 2026).  This script times the stages of each procedure
+separately and adds them; on one thread it times a stage on a subsample of
+the candidates and scales; the threshold is the median of the exact values
+of the population being labelled; and the unresolved candidates are
+evaluated in full, not on their band.  Its figures are therefore modelled
+estimates, not measured end-to-end times.  For TVaR it is superseded by
+exp24_endtoend_classification.py, which times one call of each deployable
+procedure.  It is kept because it covers the full-support measures (Wang,
+proportional hazard, dual power), for which no end-to-end procedure exists
+in the package yet; quote its figures as stage-wise estimates only.
 
 Task: label every candidate as above or below a threshold tau (the population
 median of the exact values), exactly.  Four ways of doing it, all timed by

@@ -1,0 +1,210 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== N=40,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [25 s]
+--- Treasury, m=4, J=400
+  r               f          f cell              beta            beta_U
+  1    0.223 (0.004)    0.694 (0.005)    0.1081 (0.0024)    0.1386 (0.0034)
+  2    0.523 (0.005)    0.850 (0.003)    0.0297 (0.0008)    0.0366 (0.0009)
+  3    0.743 (0.006)    0.905 (0.001)    0.0174 (0.0004)    0.0190 (0.0005)
+  4    0.905 (0.001)    0.953 (0.002)    0.0132 (0.0002)    0.0141 (0.0003)
+--- Treasury, m=8, J=400
+  r               f          f cell              beta            beta_U
+  1    0.106 (0.004)    0.570 (0.004)    0.0694 (0.0019)    0.0810 (0.0019)
+  2    0.468 (0.006)    0.797 (0.003)    0.0229 (0.0007)    0.0260 (0.0008)
+  3    0.689 (0.004)    0.852 (0.002)    0.0150 (0.0003)    0.0155 (0.0004)
+  4    0.860 (0.004)    0.916 (0.004)    0.0122 (0.0002)    0.0124 (0.0002)
+--- Catastrophe, J=300
+  r               f          f cell              beta            beta_U
+  1    0.237 (0.019)    0.621 (0.029)    0.1164 (0.0088)    0.3526 (0.0127)
+  2    0.341 (0.025)    0.716 (0.029)    0.0346 (0.0065)    0.0944 (0.0244)
+  3    0.625 (0.039)    0.833 (0.012)    0.0132 (0.0003)    0.0160 (0.0005)
+  4    0.799 (0.022)    0.902 (0.010)    0.0106 (0.0002)    0.0119 (0.0004)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== N=100,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [40 s]
+--- Treasury, m=4, J=400
+  r               f          f cell              beta            beta_U
+  1    0.219 (0.005)    0.690 (0.005)    0.1087 (0.0017)    0.1392 (0.0017)
+  2    0.524 (0.002)    0.848 (0.003)    0.0294 (0.0005)    0.0365 (0.0007)
+  3    0.745 (0.003)    0.904 (0.001)    0.0173 (0.0003)    0.0188 (0.0004)
+  4    0.905 (0.000)    0.951 (0.002)    0.0132 (0.0001)    0.0140 (0.0002)
+--- Treasury, m=8, J=400
+  r               f          f cell              beta            beta_U
+  1    0.105 (0.003)    0.569 (0.003)    0.0694 (0.0010)    0.0812 (0.0009)
+  2    0.472 (0.003)    0.797 (0.003)    0.0228 (0.0004)    0.0258 (0.0005)
+  3    0.690 (0.001)    0.848 (0.001)    0.0149 (0.0002)    0.0154 (0.0002)
+  4    0.862 (0.001)    0.914 (0.002)    0.0122 (0.0001)    0.0124 (0.0001)
+--- Catastrophe, J=300
+  r               f          f cell              beta            beta_U
+  1    0.237 (0.010)    0.621 (0.013)    0.1177 (0.0045)    0.3541 (0.0051)
+  2    0.340 (0.008)    0.712 (0.019)    0.0334 (0.0022)    0.0874 (0.0047)
+  3    0.625 (0.023)    0.833 (0.008)    0.0131 (0.0001)    0.0158 (0.0002)
+  4    0.793 (0.013)    0.898 (0.006)    0.0107 (0.0003)    0.0121 (0.0006)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== N=1,000,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [277 s]
+--- Treasury, m=4, J=400
+  r               f          f cell              beta            beta_U
+  1    0.221 (0.003)    0.691 (0.003)    0.1082 (0.0006)    0.1387 (0.0007)
+  2    0.525 (0.001)    0.847 (0.002)    0.0293 (0.0002)    0.0363 (0.0002)
+  3    0.746 (0.001)    0.903 (0.001)    0.0173 (0.0001)    0.0188 (0.0001)
+  4    0.905 (0.000)    0.948 (0.000)    0.0132 (0.0001)    0.0141 (0.0001)
+--- Treasury, m=8, J=400
+  r               f          f cell              beta            beta_U
+  1    0.103 (0.002)    0.566 (0.002)    0.0694 (0.0005)    0.0810 (0.0005)
+  2    0.473 (0.002)    0.795 (0.000)    0.0227 (0.0001)    0.0258 (0.0002)
+  3    0.690 (0.000)    0.847 (0.000)    0.0149 (0.0001)    0.0154 (0.0001)
+  4    0.863 (0.000)    0.908 (0.001)    0.0122 (0.0000)    0.0124 (0.0000)
+--- Catastrophe, J=300
+  r               f          f cell              beta            beta_U
+  1    0.243 (0.003)    0.629 (0.004)    0.1158 (0.0010)    0.3515 (0.0019)
+  2    0.344 (0.005)    0.706 (0.003)    0.0335 (0.0003)    0.0856 (0.0016)
+  3    0.647 (0.015)    0.837 (0.007)    0.0130 (0.0001)    0.0158 (0.0001)
+  4    0.801 (0.006)    0.898 (0.003)    0.0106 (0.0001)    0.0119 (0.0003)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== N=10,000,000: 5 catalogues (seeds 1..5), 512 cells; mean (s.d.) over the catalogues   [853 s]
+--- Treasury, m=4, J=400
+  r               f          f cell              beta            beta_U
+  1    0.223 (0.000)    0.693 (0.000)    0.1082 (0.0003)    0.1386 (0.0003)
+  2    0.525 (0.000)    0.847 (0.000)    0.0293 (0.0001)    0.0364 (0.0001)
+  3    0.747 (0.001)    0.903 (0.000)    0.0172 (0.0000)    0.0188 (0.0001)
+  4    0.905 (0.000)    0.948 (0.000)    0.0131 (0.0000)    0.0140 (0.0000)
+--- Treasury, m=8, J=400
+  r               f          f cell              beta            beta_U
+  1    0.103 (0.000)    0.565 (0.000)    0.0694 (0.0002)    0.0809 (0.0002)
+  2    0.473 (0.000)    0.795 (0.000)    0.0227 (0.0001)    0.0258 (0.0001)
+  3    0.690 (0.000)    0.847 (0.000)    0.0148 (0.0000)    0.0153 (0.0000)
+  4    0.863 (0.000)    0.907 (0.000)    0.0121 (0.0000)    0.0124 (0.0000)
+--- Catastrophe, J=300
+  r               f          f cell              beta            beta_U
+  1    0.243 (0.000)    0.629 (0.002)    0.1157 (0.0005)    0.3519 (0.0002)
+  2    0.343 (0.001)    0.707 (0.000)    0.0335 (0.0001)    0.0850 (0.0001)
+  3    0.645 (0.005)    0.839 (0.003)    0.0130 (0.0000)    0.0158 (0.0000)
+  4    0.803 (0.001)    0.897 (0.003)    0.0106 (0.0000)    0.0119 (0.0000)

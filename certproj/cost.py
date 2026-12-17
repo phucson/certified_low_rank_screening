@@ -25,8 +25,11 @@ count ratio against exact evaluation is therefore
 
     K d / (c_sur + (1 - f) beta_U K d)   <=   K d / c_sur,
 
-which for the direct pass (c_sur = K r) is at most d / r and decreases with
-the rank.  Dividing the single-candidate saving factor by 1 - f, as the
+which for the direct pass (c_sur = K r) is at most d / r.  The cap d / r
+falls with the rank; the count itself need not, because f and beta_U
+change with the rank too (d = 8: 8/9 at r = 1 with f = 0 and beta_U = 1,
+against 4 at r = 2 with f = 1).  On the populations measured it fell with
+the rank; that is an observation, not a property.  Dividing the single-candidate saving factor by 1 - f, as the
 first submission did, charges the pass only to the unresolved candidates and
 overstates the count.
 

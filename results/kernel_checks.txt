@@ -4,11 +4,13 @@ Treasury (smoothed)    N=60,000 d=8 B=120: done
 Catastrophe            N=60,000 d=5 B=120: done
 Synthetic d=8          N=60,000 d=8 B=120: done
 K1  compiled exact against NumPy reference: largest relative difference 9.0e-15
-K2  compiled cell bounds against NumPy reference: largest relative difference 1.9e-15
+K2  compiled cell bounds against NumPy reference: largest relative difference 2.0e-15
 K4  compiled partition and cell statistics against NumPy reference: 0 of 18 partitions differ (labels, masses, means, corners, weights compared bit for bit)
 K3  bound violations: 0 in 32,400 checks
     control, quantised bound without the C^q term: 93 violations in 10,800 (must be > 0)
     control, vertex bound with product weights at the centroid, on the catalogues: 0 violations in 1,440 (informative)
     same control on a built instance (comonotone coordinates in one cell): 4 violations in 5 measures (must be > 0); scenario-averaged weights stay valid
+K6  compiled band fraction against the NumPy reference: 0 of 720 candidates differ by more than 2 scenarios (largest difference 0 of 60,000 scenarios; the two evaluate the surrogate in a different order of summation)
 K5  regressions (zero-mass atoms, constants of temporary distortions, tail count up to n = 10^9, unhashable distortion, lp_norm by quadrature, allocation guard, chunked sorted route): 0 failures in 433 checks
+K7  independent audit (projection input, exact tail arithmetic, distortion end points and parameters, cell labels, band-based exact evaluation, end-to-end classification and selection against the NumPy reference): 0 failures in 14,749 checks; wide-band route used 1520 times, gathered route 400 times; control (band built from 2% of the radius): 725 wrong values
 all checks passed

@@ -12,14 +12,52 @@ derives everything else from it.
 """
 from __future__ import annotations
 
+import math
+from fractions import Fraction
+
 import numpy as np
 from scipy.stats import norm
 
 __all__ = [
     "weights", "rho", "spectrum", "iota", "lp_norm", "effective_tail_support",
-    "tail_count", "tvar", "dual_power", "proportional_hazard", "wang",
-    "FAMILIES",
+    "tail_count", "tail_split", "tail_fraction", "tvar", "dual_power",
+    "proportional_hazard", "wang", "FAMILIES",
 ]
+
+
+# --------------------------------------------------------------------------
+# the level of a tail value-at-risk, read exactly
+#
+# A level such as 0.99 is a decimal number; the binary float nearest to it is
+# not, and (1 - 0.99) * 40000 evaluates to 400.00000000000034.  Every count
+# and boundary weight below is therefore derived in rational arithmetic from
+# the decimal that the float prints as (its shortest round-trip form), with
+# no tolerance: 0.99 is 99/100, and 0.899999999999 is that twelve-digit
+# decimal, whose tail on ten atoms is 1.00000000001 atoms and touches two.
+# --------------------------------------------------------------------------
+
+def _level(alpha) -> Fraction:
+    a = Fraction(repr(float(alpha)))
+    if not 0 <= a < 1:
+        raise ValueError(f"TVaR level must satisfy 0 <= alpha < 1, got {alpha!r}")
+    return a
+
+
+def tail_fraction(alpha) -> float:
+    """1 - alpha, correctly rounded from the decimal value of ``alpha``."""
+    return float(1 - _level(alpha))
+
+
+def tail_split(n: int, alpha) -> tuple[int, float]:
+    """(m, t) for TVaR(alpha) on ``n`` equal atoms: t = (1 - alpha) n is the
+    tail mass in atoms and m = ceil(t) the number of order statistics it
+    touches.  The m - 1 largest carry weight 1 / t each and the m-th carries
+    (t - (m - 1)) / t; for t <= 1 the value is the maximum."""
+    n = int(n)
+    if n < 1:
+        raise ValueError("at least one atom is needed")
+    t = (1 - _level(alpha)) * n
+    return int(math.ceil(t)), float(t)
 
 
 # --------------------------------------------------------------------------
@@ -30,15 +68,23 @@ __all__ = [
 # --------------------------------------------------------------------------
 
 def tvar(alpha: float):
-    """Tail value-at-risk at level `alpha`.  Spectrum vanishes on [0, alpha)."""
-    g = lambda s: np.minimum(s / (1.0 - alpha), 1.0)
-    g.lp_closed = lambda p: float((1.0 - alpha) ** (1.0 / p - 1.0))
+    """Tail value-at-risk at level `alpha`, 0 <= alpha < 1.  Spectrum vanishes
+    on [0, alpha).  The level is kept on the distortion as ``g.alpha``."""
+    tail = tail_fraction(alpha)
+    g = lambda s: np.minimum(np.asarray(s, dtype=float) / tail, 1.0)
+    g.lp_closed = lambda p: float(tail ** (1.0 / p - 1.0))
+    g.alpha = float(alpha)
+    g.family = ("tvar", float(alpha))
     return g
 
 
 def dual_power(nu: float):
-    """Dual-power transform, g(s) = 1 - (1-s)^nu.  Spectrum nu u^(nu-1)."""
+    """Dual-power transform, g(s) = 1 - (1-s)^nu, nu >= 1 (concave).
+    Spectrum nu u^(nu-1)."""
+    if not nu >= 1:
+        raise ValueError(f"dual power needs nu >= 1 for a concave distortion, got {nu!r}")
     g = lambda s: 1.0 - (1.0 - s) ** nu
+    g.family = ("dual_power", float(nu))
 
     def lp_closed(p):
         c = p * (nu - 1.0) + 1.0
@@ -48,8 +94,12 @@ def dual_power(nu: float):
 
 
 def proportional_hazard(gamma: float):
-    """Proportional-hazard transform, g(s) = s^(1/gamma).  iota = infinity."""
+    """Proportional-hazard transform, g(s) = s^(1/gamma), gamma >= 1
+    (concave).  iota = infinity for gamma > 1."""
+    if not gamma >= 1:
+        raise ValueError(f"proportional hazard needs gamma >= 1 for a concave distortion, got {gamma!r}")
     g = lambda s: s ** (1.0 / gamma)
+    g.family = ("proportional_hazard", float(gamma))
 
     def lp_closed(p):
         c = 1.0 + p * (1.0 / gamma - 1.0)       # > 0 iff k = p/(p-1) > gamma
@@ -59,9 +109,14 @@ def proportional_hazard(gamma: float):
 
 
 def wang(lam: float):
-    """Wang transform, g(s) = Phi(Phi^{-1}(s) + lambda).  iota = infinity."""
-    g = lambda s: norm.cdf(norm.ppf(np.clip(s, 1e-15, 1 - 1e-15)) + lam)
+    """Wang transform, g(s) = Phi(Phi^{-1}(s) + lambda), lambda >= 0
+    (concave).  iota = infinity for lambda > 0.  g(0) = 0 and g(1) = 1
+    exactly: the normal quantile is -inf and +inf there."""
+    if not lam >= 0:
+        raise ValueError(f"Wang transform needs lambda >= 0 for a concave distortion, got {lam!r}")
+    g = lambda s: norm.cdf(norm.ppf(np.clip(s, 0.0, 1.0)) + lam)
     g.lp_closed = lambda p: float(np.exp(0.5 * lam * lam * (p - 1.0)))
+    g.family = ("wang", float(lam))
     return g
 
 
@@ -81,25 +136,27 @@ FAMILIES = {
 # --------------------------------------------------------------------------
 
 def weights(n: int, g) -> np.ndarray:
-    """Order-statistic weights w_1..w_n (ascending order).  Sum to one."""
+    """Order-statistic weights w_1..w_n (ascending order).  Sum to one.
+
+    For a tail value-at-risk built by :func:`tvar` the weights come from
+    :func:`tail_split`, so the count of atoms touched and the boundary weight
+    are those of the decimal level and agree with the compiled kernels."""
+    alpha = getattr(g, "alpha", None)
+    if alpha is not None:
+        m, t = tail_split(n, alpha)
+        w = np.zeros(n)
+        w[n - m + 1:] = 1.0 / t
+        w[n - m] = (t - (m - 1)) / t
+        return w
     k = np.arange(1, n + 1)
     return g((n - k + 1) / n) - g((n - k) / n)
 
 
 def tail_count(n: int, alpha: float) -> int:
-    """Number of order statistics TVaR(alpha) touches on `n` equal atoms.
-
-    This is ceil((1 - alpha) n), at least 1, computed so that a tail mass
-    that is an integer up to rounding is not pushed to the next integer: in
-    floating point (1 - 0.99) * 40000 is 400.00000000000034, whose ceiling is
-    401.  The allowance grows with `n`, because the rounding error of the
-    product does: it is bounded by 2e-16 n, and 4e-16 n is allowed, so the
-    count stays right beyond n = 5e7, where a fixed 1e-9 no longer covers it.
-    The compiled kernels in :mod:`certproj.fast` take the ceiling with a
-    fixed 1e-9 and weight the last atom by the remainder, so their value does
-    not depend on this count.
-    """
-    return max(int(np.ceil((1.0 - alpha) * n - (1e-9 + 4e-16 * n))), 1)
+    """Number of order statistics TVaR(alpha) touches on `n` equal atoms:
+    ceil((1 - alpha) n) for the decimal value of ``alpha``, in exact
+    arithmetic (see :func:`tail_split`); between 1 and n."""
+    return tail_split(n, alpha)[0]
 
 
 def rho(x: np.ndarray, w: np.ndarray) -> float:

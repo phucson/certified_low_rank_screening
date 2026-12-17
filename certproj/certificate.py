@@ -24,7 +24,27 @@ import numpy as np
 from .spectral import rho, weights
 
 __all__ = ["Candidate", "Projection", "bracket", "robust_bracket",
-           "tight_envelope", "certified_band", "screen"]
+           "tight_envelope", "certified_band", "screen", "guard"]
+
+GUARD_REL = 1e-9
+
+
+def guard(*values, rel: float = GUARD_REL):
+    """Numerical margin of the package: rel * (1 + largest magnitude).
+
+    The inequalities of the paper hold in real arithmetic.  The package
+    computes in IEEE double precision and does not enclose its rounding
+    errors, so it makes no rigorous floating-point claim.  Its convention is
+    this margin: a label is issued, a candidate pruned or a bound asserted
+    only when the inequality holds with the margin to spare, and a case that
+    falls inside the margin is left undecided and goes to exact evaluation.
+    The margin is many orders above the rounding error of the sums involved
+    on the data of the paper and far below any half-width reported there.
+    Works elementwise on arrays."""
+    m = 0.0
+    for v in values:
+        m = np.maximum(m, np.abs(v))
+    return rel * (1.0 + m)
 
 
 @dataclass(frozen=True)
@@ -32,6 +52,14 @@ class Candidate:
     """A max-affine exposure: intercepts `a` (K,) and slopes `b` (K, d)."""
     a: np.ndarray
     b: np.ndarray
+
+    def __post_init__(self):
+        a, b = np.asarray(self.a), np.asarray(self.b)
+        if a.ndim != 1 or b.ndim != 2 or len(a) != len(b) or len(a) == 0:
+            raise ValueError("a candidate needs intercepts (K,) and slopes "
+                             f"(K, d) with K >= 1; got {a.shape} and {b.shape}")
+        if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
+            raise ValueError("candidate coefficients must be finite")
 
     @property
     def K(self) -> int:
@@ -53,15 +81,41 @@ class Projection:
     """
 
     def __init__(self, F: np.ndarray, r: int, U: np.ndarray | None = None):
+        F = np.asarray(F)
+        if F.ndim != 2 or F.shape[0] < 1 or F.shape[1] < 1:
+            raise ValueError(f"the catalogue must be (N, d) with N, d >= 1; got {F.shape}")
+        if not np.all(np.isfinite(F)):
+            raise ValueError("the catalogue contains non-finite values")
+        N, d = F.shape
+        if int(r) != r or not 1 <= r <= d:
+            raise ValueError(f"the rank must be an integer with 1 <= r <= d = {d}; got {r!r}")
+        r = int(r)
         self.F = F
         self.mu = F.mean(axis=0)
         Fc = F - self.mu
         if U is None:                      # default rule: PCA of Sigma_F (U_F)
-            Sig = np.cov(Fc, rowvar=False)
+            if N < 2:
+                raise ValueError("a principal subspace needs at least two scenarios; supply U")
+            Sig = np.atleast_2d(np.cov(Fc, rowvar=False))
             evec = np.linalg.eigh(Sig)[1][:, ::-1]
             U = evec[:, :r]
+        else:
+            # The bracket is proved for an orthogonal projection.  A basis
+            # whose columns are not orthonormal gives a surrogate and a radius
+            # for which it is false, so it is refused, not repaired silently.
+            U = np.asarray(U, dtype=float)
+            if U.shape != (d, r):
+                raise ValueError(f"U must have shape (d, r) = ({d}, {r}); got {U.shape}")
+            if not np.all(np.isfinite(U)):
+                raise ValueError("U contains non-finite values")
+            err = float(np.abs(U.T @ U - np.eye(r)).max())
+            if err > 1e-10:
+                raise ValueError(
+                    f"the columns of U are not orthonormal (largest deviation of "
+                    f"U'U from the identity {err:.2e}); orthonormalise first, "
+                    f"for example U = numpy.linalg.qr(U)[0]")
         self.U = U
-        self.r = U.shape[1]
+        self.r = r
         self.z = Fc @ U                    # retained coordinates (N, r)
         self.E = Fc - self.z @ U.T         # residual (N, d)
         self.enorm = np.linalg.norm(self.E, axis=1)
@@ -131,19 +185,25 @@ def certified_band(surrogate: np.ndarray, delta: np.ndarray, m: int
     envelope and membership tested against the UPPER one; both are forced
     """
     n = len(surrogate)
+    if not 1 <= m <= n:
+        raise ValueError(f"the tail count must satisfy 1 <= m <= {n}; got {m}")
     lo = surrogate - delta
     tau = np.partition(lo, n - m)[n - m]
     return (surrogate + delta) >= tau
 
 
-def screen(surrogate_value: float, half_width: float, threshold: float
-           ) -> str:
+def screen(surrogate_value: float, half_width: float, threshold: float,
+           rel: float = GUARD_REL) -> str:
     """Certified accept/reject label, or 'undecided': the screening rule.
 
-    The label is exact even though the value is approximate.
+    The label is exact in real arithmetic even though the value is
+    approximate.  In floating point it is issued only when the inequality
+    holds with the margin :func:`guard` to spare; a threshold equal to an
+    end of the bracket, or within the margin of it, is 'undecided'.
     """
-    if surrogate_value + half_width < threshold:
+    eps = float(guard(surrogate_value, half_width, threshold, rel=rel))
+    if surrogate_value + half_width < threshold - eps:
         return "below"
-    if surrogate_value - half_width > threshold:
+    if surrogate_value - half_width > threshold + eps:
         return "above"
     return "undecided"

@@ -1,0 +1,57 @@
+certproj 1.3.0 @ 9ecee80-dirty
+started  2026-12-16T00:57:39Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== selection_tiered           revision: exact selection of the minimiser, design of Table 2, measured times
+
+=== Treasury, m=4: N=40,000, d=8, K=5, J=400, 512 cells; seconds, median of 5
+--- 1 thread(s): exact evaluation of all 0.118 s (295.8 us per candidate, scaled from 64); batch 1
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse
+ 1 |  0.01 |            0.072   0.720   1.64    1.48   0.660+-0.031   0.000 |          0.006   0.998  19.77    5.97   0.984+-0.006   0.000
+ 2 |  0.02 |            0.090   0.995   1.31    1.16   0.969+-0.011   0.000 |          0.003   0.998  37.67    5.45   0.984+-0.006   0.000
+ 3 |  0.01 |            0.115   0.995   1.03    1.00   0.976+-0.009   0.000 |          0.003   0.998  38.33   10.42   0.983+-0.005   0.000
+ 4 |  0.01 |            0.139   0.998   0.85    0.83   0.981+-0.007   0.000 |          0.003   0.998  39.04    9.49   0.982+-0.004   0.000
+--- 32 thread(s): exact evaluation of all 0.012 s (28.8 us per candidate); batch 64
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse
+ 1 |  0.01 |            0.013   0.720   0.90    0.58   0.667+-0.033   0.000 |          0.004   0.840   3.14    0.69   0.983+-0.007   0.000
+ 2 |  0.01 |            0.015   0.840   0.79    0.58   0.966+-0.011   0.000 |          0.004   0.840   2.97    0.71   0.985+-0.004   0.000
+ 3 |  0.02 |            0.015   0.840   0.76    0.48   0.977+-0.006   0.000 |          0.005   0.840   2.19    0.46   0.981+-0.005   0.000
+ 4 |  0.01 |            0.021   0.840   0.56    0.48   0.981+-0.005   0.000 |          0.005   0.840   2.27    0.77   0.985+-0.006   0.000
+
+=== Treasury, m=8: N=40,000, d=8, K=5, J=400, 512 cells; seconds, median of 5
+--- 1 thread(s): exact evaluation of all 0.200 s (500.7 us per candidate, scaled from 64); batch 1
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse
+ 1 |  0.01 |            0.073   0.833   2.76    2.54   0.718+-0.063   0.000 |          0.004   0.998  48.73   14.77   0.983+-0.005   0.000
+ 2 |  0.01 |            0.090   0.993   2.23    2.15   0.959+-0.018   0.000 |          0.004   0.998  45.65   17.49   0.985+-0.006   0.000
+ 3 |  0.01 |            0.115   0.995   1.74    1.69   0.971+-0.012   0.000 |          0.004   0.998  46.54   15.59   0.983+-0.005   0.000
+ 4 |  0.01 |            0.142   0.998   1.41    1.38   0.979+-0.007   0.000 |          0.004   0.998  47.23   15.37   0.983+-0.005   0.000
+--- 32 thread(s): exact evaluation of all 0.020 s (49.9 us per candidate); batch 64
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse
+ 1 |  0.01 |            0.017   0.833   1.20    1.01   0.708+-0.069   0.000 |          0.005   0.840   4.19    1.82   0.985+-0.006   0.000
+ 2 |  0.01 |            0.014   0.840   1.48    1.02   0.961+-0.018   0.000 |          0.008   0.840   2.59    1.13   0.984+-0.005   0.000
+ 3 |  0.01 |            0.018   0.840   1.09    0.93   0.973+-0.010   0.000 |          0.008   0.840   2.64    1.27   0.982+-0.005   0.000
+ 4 |  0.01 |            0.020   0.840   1.00    0.76   0.980+-0.006   0.000 |          0.004   0.840   5.04    1.22   0.983+-0.006   0.000
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=40,000, d=5, K=4, J=300, 512 cells; seconds, median of 5
+--- 1 thread(s): exact evaluation of all 0.062 s (206.1 us per candidate, scaled from 64); batch 1
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse
+ 1 |  0.01 |            0.082   0.210   0.75    0.72   0.206+-0.005   0.000 |          0.016   0.783   3.98    2.80   0.775+-0.007   0.000
+ 2 |  0.01 |            0.083   0.527   0.75    0.72   0.513+-0.010   0.000 |          0.009   0.887   6.61    3.65   0.865+-0.007   0.000
+ 3 |  0.01 |            0.078   0.830   0.79    0.76   0.818+-0.006   0.000 |          0.008   0.903   7.69    3.50   0.891+-0.007   0.000
+ 4 |  0.01 |            0.087   0.937   0.71    0.69   0.918+-0.008   0.000 |          0.003   0.983  18.64    3.97   0.958+-0.008   0.000
+--- 32 thread(s): exact evaluation of all 0.009 s (31.0 us per candidate); batch 64
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse
+ 1 |  0.02 |            0.018   0.210   0.53    0.31   0.206+-0.005   0.000 |          0.003   0.783   3.51    0.52   0.776+-0.006   0.000
+ 2 |  0.01 |            0.014   0.527   0.65    0.40   0.511+-0.008   0.000 |          0.005   0.787   1.84    0.50   0.863+-0.012   0.000
+ 3 |  0.01 |            0.010   0.787   0.93    0.57   0.813+-0.010   0.000 |          0.003   0.787   3.28    0.58   0.891+-0.007   0.000
+ 4 |  0.02 |            0.011   0.787   0.83    0.56   0.917+-0.008   0.000 |          0.004   0.787   2.28    0.48   0.957+-0.010   0.000
+    (6s)
+
+finished 2026-12-16T00:57:45Z in 6s
+passed   1/1

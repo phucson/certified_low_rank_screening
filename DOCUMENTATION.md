@@ -164,10 +164,13 @@ Closed forms:
 
 **`tail_count(n, alpha) → int`**
 Number of order statistics TVaR(α) touches on `n` equal atoms:
-`ceil((1-α)n)`, protected against rounding (`(1-0.99)·40000` is
-`400.00000000000034` in floating point, whose plain ceiling is 401; the
-allowance grows with `n`, and the count agrees with exact arithmetic up to
-`n = 10^9`). Use it for the `m` argument of `certified_band`.
+`ceil((1-α)n)` in exact rational arithmetic, with `α` read as the decimal
+its float prints as (`(1-0.99)·40000` is `400.00000000000034` in floating
+point, whose plain ceiling is 401; here it is 400). No tolerance is applied
+(since 1.4.0): `tail_count(10, 0.899999999999)` is 2, with a boundary weight
+of `1e-11`. `tail_split(n, alpha)` returns the count and the tail mass
+`(1-α)n`; `tail_fraction(alpha)` returns `1-α`. Use the count for the `m`
+argument of `certified_band`.
 Small values indicate that the certified band / banded fallback will be
 inexpensive. Degenerates (approaches 1) for full-support distortions.
 
@@ -250,13 +253,16 @@ the true tail set. `m = ceil((1-alpha) N)` for TVaR(alpha).
 B = certified_band(proj.surrogate(c), proj.gamma(c) * proj.enorm, m)
 ```
 
-**`screen(surrogate_value, half_width, threshold) → str`**
+**`screen(surrogate_value, half_width, threshold, rel=GUARD_REL) → str`**
 Certified accept/reject screening rule. Returns one of:
-- `"below"` — surrogate + half_width < threshold (exact reject)
-- `"above"` — surrogate - half_width > threshold (exact accept)
-- `"undecided"` — band overlaps the threshold; resolve on the certified band
+- `"below"`: surrogate + half_width < threshold − margin
+- `"above"`: surrogate − half_width > threshold + margin
+- `"undecided"`: otherwise; resolve by exact evaluation on the certified band
 
-The label is **exact** even though the value is approximate.
+`margin = guard(surrogate_value, half_width, threshold)`, that is
+`1e-9 · (1 + largest magnitude)`. The label is exact in real arithmetic. In
+double precision it is issued only with the margin to spare; the package does
+not enclose rounding errors and makes no claim beyond that convention.
 
 ---
 
@@ -512,10 +518,12 @@ count. `Ft` is `F.T`, C-contiguous.
 - `check_fast_kernels.py`: compiled kernels against the NumPy reference, bound
   validity on three catalogues and five measures, two controls that must fail.
   Prints only.
-- `exp17_tiered_wallclock.py`: end-to-end wall-clock of exact threshold
-  labelling by four routes (exact only; pass-based certificate; cell bounds;
-  three tiers), with preprocessing and break-even population size. Writes
-  `results/tiered_wallclock.json`.
+- `exp17_tiered_wallclock.py`: stage-wise time model of threshold labelling
+  by four routes. Its stages are timed apart and added, and one-thread stages
+  are scaled from a sample, so its figures are estimates, not measured
+  end-to-end times. Superseded for TVaR by `exp24_endtoend_classification.py`
+  (see "Added on 16 December 2026"); kept for the full-support measures.
+  Writes `results/tiered_wallclock.json`.
 
 ### Added on 15 December 2026 (second batch)
 
@@ -525,3 +533,33 @@ count. `Ft` is `F.T`, C-contiguous.
 - `experiments/exp19_factor_structure.py`: dimension, variance shares, effective ranks, residual constant ratio and tail index per catalogue.
 - `experiments/exp20_spectral_decay.py`: certified share against power-law spectral decay (exponent 4 to 0.5), dimension (20, 50, 200) and rank, for a sparse and a diversified population.
 - `run_all.sh`: stages `share_map`, `factor_structure`, `spectral_decay`, `tableS6_sensitivity_1000`, `tiered_wallclock_N4e4`, `_N1e5`, `_N1e7`, `tiered_wallclock_measures`; `LOG=` keeps the log of a partial run apart from `results/run_all.log`.
+
+### Added on 16 December 2026 (versions 1.4.0 to 1.4.2, after the independent audit)
+
+Input validation and exact tail arithmetic.
+
+- `Projection(F, r, U=None)` refuses a supplied `U` that is not `(d, r)`, finite and orthonormal to `1e-10` (the bracket is false for a basis that is not orthonormal), a rank outside `1..d`, a catalogue that is not a finite 2-D array, and a principal subspace from fewer than two scenarios. `Candidate` checks shapes and finiteness.
+- `spectral.tail_split`, `tail_fraction`, `tail_count`: exact rational arithmetic on the decimal level, no tolerance. `weights(n, g)` uses them when `g` was built by `tvar`, which now records its level in `g.alpha`.
+- `tvar` (0 ≤ α < 1), `dual_power` (ν ≥ 1), `proportional_hazard` (γ ≥ 1) and `wang` (λ ≥ 0) refuse parameters outside the coherent range; `wang` returns exactly 0 and 1 at the end points.
+- `certificate.guard(*values, rel=1e-9)`: the one margin used by every decision of the package and by its checks.
+
+Cell bounds.
+
+- `CellMeanTier(proj, M)`: the lower (cell-mean) bound only, from masses and full-space cell means; no boxes, vertices or constants. `lower(cands, g)`, `lower_stacked(A, B, g, alpha)`.
+- `CellTier.bounds_stacked(A, B, g, alpha, upper)`: the compiled bounds on stacked coefficients; with `upper=None` no slope is projected and no constant is evaluated.
+- Cell labels may be any integers (renumbered to the occupied cells); a wrong length, non-integer labels or `M < 1` are refused. The compiled TVaR path checks `g.alpha` against the level passed.
+
+End-to-end procedures: `certproj.screening`. None of them is given, or computes, the exact risk of a candidate it does not have to evaluate.
+
+- `prepare(F, alpha, r=None, cells=None, upper=True) → Prepared`: everything done once per catalogue (transposed catalogue; with `r` the projection, retained coordinates and constant; with `cells` the partition and cell statistics, or only the cell means when `upper=False`).
+- `classify_exact(P, A, B, tau)`, `classify_pass(P, A, B, tau)`, `classify_tiered(P, A, B, tau)` → `(labels, info)`: labels −1 / +1 against the threshold, 0 when the exact value is within the margin of it. `classify_pass`: coefficient projection, surrogate pass, bracket, then exact evaluation on the certified band of the candidates left. `classify_tiered`: cell bounds first.
+- `classify_cells(P, A, B, tau)` (1.4.2): cell bounds first, then plain exact evaluation of what they leave open. Faster than `classify_tiered` when a surrogate pass costs about as much as an exact evaluation (small `d`).
+- `select_exact(P, A, B)`, `select_bracket(P, A, B, batch=64)`, `select_cells(P, A, B, batch=64)` → `(index, value, evaluations)`: a minimiser of TVaR by best-first exact evaluation under a valid lower bound.
+- `fast.band_tvar_all(F, Zt, enorm, A, B, At, Bt, gam, alpha)` → `(values, band sizes)`: exact TVaR from one surrogate pass and the loss on the certified band only. Since 1.4.1 the band is gathered into blocks and evaluated by the routine of the exact baseline, and a band of more than half the catalogue is evaluated by one plain pass over `Ft`; the first version evaluated one scenario at a time and was 3 to 10 times slower per scenario.
+
+Experiments. Every time is one call of one of these procedures on the whole population of the row; preprocessing is one call of `prepare`; raw times of all repetitions are stored; nothing is scaled.
+
+- `exp24_endtoend_classification.py`: threshold classification at N = 10⁶ (stage `endtoend_classification`; N = 10⁷ in `endtoend_classification_N1e7`). The threshold is the median exact risk of an independent pilot population.
+- `exp21_selection_tiered.py` (rewritten): selection of a minimiser, by batch size.
+- `exp22_regime_grid.py` (rewritten): the same classification over K, d, the spectral decay and long-only or signed slopes, with the same J in every cell and distinct slopes for every piece.
+- `check_fast_kernels.py`, block K7: regression tests of every item above, with a control that must fail.

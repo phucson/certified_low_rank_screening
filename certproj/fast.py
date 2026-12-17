@@ -35,7 +35,7 @@ except Exception:                                   # pragma: no cover
 
 __all__ = ["HAVE_NUMBA", "stack", "set_threads", "exact_tvar_all",
            "exact_spectral_all", "tvar_atoms_all", "sorted_atoms_all",
-           "box_partition", "cell_sums", "cell_weights"]
+           "box_partition", "cell_sums", "cell_weights", "band_fraction_all", "band_tvar_all"]
 
 BLK = 1024
 
@@ -78,17 +78,24 @@ if HAVE_NUMBA:
                     best[i] = acc[i]
 
     @njit(cache=True)
-    def _top_tail(buf, cnt, tail_mass):
-        """TVaR from cnt values containing the whole tail (unit masses)."""
-        m = int(math.ceil(tail_mass - 1e-9))
+    def _top_tail(buf, cnt, tail_mass, m):
+        """TVaR from cnt values containing the whole tail (unit masses): the
+        m - 1 largest in full and the m-th with the remaining mass."""
         part = np.partition(buf[:cnt], cnt - m)[cnt - m:]
-        return (part.sum() - (m - tail_mass) * part.min()) / tail_mass
+        mn = part.min()
+        s = 0.0
+        skipped = False
+        for x in part:
+            if (not skipped) and x == mn:
+                skipped = True
+            else:
+                s += x
+        return (s + (tail_mass - (m - 1)) * mn) / tail_mass
 
     @njit(cache=True)
-    def _exact_tvar_one(Ft, Fst, a, b, tail_mass, best, acc, buf, sval):
+    def _exact_tvar_one(Ft, Fst, a, b, tail_mass, m, best, acc, buf, sval):
         N = Ft.shape[1]
         S = Fst.shape[1]
-        m = int(math.ceil(tail_mass - 1e-9))
         for lo in range(0, S, BLK):
             hi = min(S, lo + BLK)
             _eval_block(Fst, lo, hi, a, b, best, acc)
@@ -114,18 +121,126 @@ if HAVE_NUMBA:
                 _eval_block(Ft, lo, hi, a, b, best, acc)
                 for i in range(hi - lo):
                     full[lo + i] = best[i]
-            return _top_tail(full, N, tail_mass)
-        return _top_tail(buf, cnt, tail_mass)
+            return _top_tail(full, N, tail_mass, m)
+        return _top_tail(buf, cnt, tail_mass, m)
 
     @njit(parallel=True, cache=True)
-    def _exact_tvar_all(Ft, Fst, A, B, tail_mass, cap, out):
+    def _exact_tvar_all(Ft, Fst, A, B, tail_mass, m, cap, out):
         for j in prange(A.shape[0]):
             best = np.empty(BLK)
             acc = np.empty(BLK)
             buf = np.empty(cap)
             sval = np.empty(Fst.shape[1])
-            out[j] = _exact_tvar_one(Ft, Fst, A[j], B[j], tail_mass,
+            out[j] = _exact_tvar_one(Ft, Fst, A[j], B[j], tail_mass, m,
                                      best, acc, buf, sval)
+
+    @njit(cache=True)
+    def _band_tvar_one(F, Ft, Zt, Zst, enorm, est, a, b, at, bt, gam, tail_mass, m,
+                       best, acc, sv, buf, sval, res):
+        """Exact TVaR of one candidate from its certified band.  Pass over
+        the retained coordinates for the surrogate; tau, the m-th largest
+        value of the lower envelope (found among the values above a guess
+        taken from a sample, or by a full partition if the guess fails); the
+        loss itself only at scenarios whose upper envelope reaches tau.
+        res[0] is the value, res[1] the number of scenarios evaluated."""
+        N = Zt.shape[1]
+        S = Zst.shape[1]
+        K = a.shape[0]
+        d = F.shape[1]
+        for lo in range(0, N, BLK):
+            hi = min(N, lo + BLK)
+            _eval_block(Zt, lo, hi, at, bt, best, acc)
+            for i in range(hi - lo):
+                sv[lo + i] = best[i]
+        for lo in range(0, S, BLK):
+            hi = min(S, lo + BLK)
+            _eval_block(Zst, lo, hi, at, bt, best, acc)
+            for i in range(hi - lo):
+                sval[lo + i] = best[i]
+        for i in range(S):
+            sval[i] -= gam * est[i]              # lower envelope on the sample
+        q = max(0.0, 1.0 - 2.0 * tail_mass / N - 0.01)
+        guess = np.partition(sval, int(q * S))[int(q * S)]
+        cap = buf.shape[0]
+        cnt = 0
+        for i in range(N):
+            low_i = sv[i] - gam * enorm[i]
+            if low_i >= guess:
+                if cnt < cap:
+                    buf[cnt] = low_i
+                cnt += 1
+        if cnt < m or cnt > cap:                 # rare: guess missed
+            low = np.empty(N)
+            for i in range(N):
+                low[i] = sv[i] - gam * enorm[i]
+            tau = np.partition(low, N - m)[N - m]
+        else:                                    # the m largest are all in buf
+            tau = np.partition(buf[:cnt], cnt - m)[cnt - m]
+        nb = 0
+        for i in range(N):
+            if sv[i] + gam * enorm[i] >= tau:
+                nb += 1
+        if 2 * nb > N:
+            # Wide band: skipping scenarios saves less than reading them out
+            # of order costs.  One plain pass; tau is below the m-th largest
+            # loss, so only values reaching it are kept.
+            full = np.empty(N)
+            cnt = 0
+            for lo in range(0, N, BLK):
+                hi = min(N, lo + BLK)
+                _eval_block(Ft, lo, hi, a, b, best, acc)
+                for i in range(hi - lo):
+                    if best[i] >= tau:
+                        full[cnt] = best[i]
+                        cnt += 1
+            if cnt < m:                          # tau above the tail by rounding
+                for lo in range(0, N, BLK):
+                    hi = min(N, lo + BLK)
+                    _eval_block(Ft, lo, hi, a, b, best, acc)
+                    for i in range(hi - lo):
+                        full[lo + i] = best[i]
+                cnt = N
+            res[0] = _top_tail(full, cnt, tail_mass, m)
+        else:
+            # Narrow band: gather its scenarios block by block and evaluate
+            # them with the routine of the exact baseline.
+            vals = buf if nb <= cap else np.empty(nb)
+            X = np.empty((d, BLK))
+            fill = 0
+            done = 0
+            for i in range(N):
+                if sv[i] + gam * enorm[i] >= tau:
+                    for k in range(d):
+                        X[k, fill] = F[i, k]
+                    fill += 1
+                    if fill == BLK:
+                        _eval_block(X, 0, BLK, a, b, best, acc)
+                        for l in range(BLK):
+                            vals[done + l] = best[l]
+                        done += BLK
+                        fill = 0
+            if fill > 0:
+                _eval_block(X, 0, fill, a, b, best, acc)
+                for l in range(fill):
+                    vals[done + l] = best[l]
+            res[0] = _top_tail(vals, nb, tail_mass, m)
+        res[1] = nb
+
+    @njit(parallel=True, cache=True)
+    def _band_tvar_all(F, Ft, Zt, Zst, enorm, est, A, B, At, Bt, gam, tail_mass, m,
+                       cap, out, nband):
+        N = Zt.shape[1]
+        for j in prange(A.shape[0]):
+            best = np.empty(BLK)
+            acc = np.empty(BLK)
+            sv = np.empty(N)
+            buf = np.empty(cap)
+            sval = np.empty(Zst.shape[1])
+            res = np.empty(2)
+            _band_tvar_one(F, Ft, Zt, Zst, enorm, est, A[j], B[j], At[j], Bt[j], gam[j],
+                           tail_mass, m, best, acc, sv, buf, sval, res)
+            out[j] = res[0]
+            nband[j] = res[1]
 
     @njit(parallel=True, cache=True)
     def _exact_spectral_all(Ft, A, B, w, out):
@@ -240,6 +355,31 @@ if HAVE_NUMBA:
                 vs[j, i] = v[o[i]]
                 c += w[o[i]]
                 cs[j, i] = c
+
+    @njit(parallel=True, cache=True)
+    def _band_fraction_all(Zt, enorm, At, Bt, gam, m, out):
+        """Share of the scenarios in the certified band of every candidate:
+        tau is the m-th largest of s - gamma ||e||, the band is
+        {s + gamma ||e|| >= tau}."""
+        n = Zt.shape[1]
+        for j in prange(At.shape[0]):
+            best = np.empty(BLK)
+            acc = np.empty(BLK)
+            v = np.empty(n)
+            lo = np.empty(n)
+            gj = gam[j]
+            for a0 in range(0, n, BLK):
+                hi = min(n, a0 + BLK)
+                _eval_block(Zt, a0, hi, At[j], Bt[j], best, acc)
+                for i in range(hi - a0):
+                    v[a0 + i] = best[i]
+                    lo[a0 + i] = best[i] - gj * enorm[a0 + i]
+            tau = np.partition(lo, n - m)[n - m]
+            c = 0
+            for i in range(n):
+                if v[i] + gj * enorm[i] >= tau:
+                    c += 1
+            out[j] = c / n
 
     @njit(fastmath=False, cache=True)
     def _box_partition(z, M, a, label):
@@ -378,17 +518,53 @@ def _need():
 def exact_tvar_all(Ft, A, B, alpha: float, sample: int = 8192, seed: int = 0):
     """Exact empirical TVaR(alpha) of every candidate.  ``Ft`` is F.T,
     C-contiguous, shape (d, N).  Agrees with ``rho(c.evaluate(F), weights(N,
-    tvar(alpha)))``."""
+    tvar(alpha)))``.  The count of atoms and the boundary weight come from
+    :func:`certproj.spectral.tail_split`."""
     _need()
+    from .spectral import tail_split
     N = Ft.shape[1]
-    tail_mass = (1.0 - alpha) * N
+    m, tail_mass = tail_split(N, alpha)
     S = min(sample, N)
     idx = np.random.default_rng(seed).choice(N, S, replace=False)
     Fst = np.ascontiguousarray(Ft[:, idx])
-    cap = int(min(N, 4.0 * tail_mass + 0.03 * N + 64))
+    cap = int(min(N, max(m, 4.0 * tail_mass + 0.03 * N + 64)))
     out = np.empty(A.shape[0])
-    _exact_tvar_all(Ft, Fst, A, B, tail_mass, cap, out)
+    if A.shape[0]:
+        _exact_tvar_all(Ft, Fst, A, B, tail_mass, m, cap, out)
     return out
+
+
+def band_tvar_all(F, Zt, enorm, A, B, At, Bt, gam, alpha: float,
+                  sample: int = 8192, seed: int = 0, Ft=None):
+    """Exact empirical TVaR(alpha) of every candidate through its certified
+    band: the surrogate at every scenario, the loss only on the band.  ``F``
+    is (N, d) C-contiguous, ``Zt`` (r, N) C-contiguous, ``enorm`` (N,),
+    ``A, B`` the stacked candidates and ``At, Bt, gam`` their projected
+    intercepts, slopes and discarded radii.  Returns (values, band sizes).
+    The values equal those of :func:`exact_tvar_all` up to the order of
+    summation; the band holds every scenario of the tail by the band
+    proposition, whatever the threshold guess.  Band scenarios are gathered
+    into blocks and evaluated by the routine of the exact baseline; a band of
+    more than half the catalogue is evaluated by one plain pass over ``Ft``
+    (F.T, C-contiguous; made here if not given)."""
+    _need()
+    Ft = np.ascontiguousarray(F.T) if Ft is None else Ft
+    from .spectral import tail_split
+    N = Zt.shape[1]
+    m, tail_mass = tail_split(N, alpha)
+    S = min(sample, N)
+    idx = np.random.default_rng(seed).choice(N, S, replace=False)
+    Zst = np.ascontiguousarray(Zt[:, idx])
+    enorm = np.ascontiguousarray(enorm, dtype=float)
+    cap = int(min(N, max(m, 8.0 * tail_mass + 0.05 * N + 64)))
+    out = np.empty(A.shape[0])
+    nband = np.empty(A.shape[0])
+    if A.shape[0]:
+        _band_tvar_all(np.ascontiguousarray(F), Ft, Zt, Zst, enorm,
+                       np.ascontiguousarray(enorm[idx]), A, B, At, Bt,
+                       np.ascontiguousarray(gam, dtype=float), tail_mass, m,
+                       cap, out, nband)
+    return out, nband.astype(np.int64)
 
 
 def exact_spectral_all(Ft, A, B, w):
@@ -405,8 +581,10 @@ def tvar_atoms_all(Xt, w, A, B, alpha: float):
     (nonnegative, summing to one; atoms of zero mass are allowed)."""
     _need()
     out = np.empty(A.shape[0])
-    _tvar_atoms_all(Xt, np.ascontiguousarray(w, dtype=float), A, B,
-                    1.0 - alpha, out)
+    from .spectral import tail_fraction
+    if A.shape[0]:
+        _tvar_atoms_all(Xt, np.ascontiguousarray(w, dtype=float), A, B,
+                        tail_fraction(alpha), out)
     return out
 
 
@@ -418,6 +596,19 @@ def sorted_atoms_all(Xt, w, A, B):
     cs = np.empty((J, n))
     _sorted_atoms_all(Xt, np.ascontiguousarray(w, dtype=float), A, B, vs, cs)
     return vs, cs
+
+
+def band_fraction_all(Zt, enorm, At, Bt, gam, m: int):
+    """Band fraction of every candidate: the mean of
+    `certificate.certified_band(surrogate, gam_j * enorm, m)`, without forming
+    the masks.  `Zt` is the retained coordinates (r, N), C-contiguous; `At`,
+    `Bt` the projected intercepts and slopes; `gam` the slope radii.  Holds
+    three arrays of length N per thread."""
+    _need()
+    out = np.empty(At.shape[0])
+    _band_fraction_all(Zt, np.ascontiguousarray(enorm, dtype=float), At, Bt,
+                       np.ascontiguousarray(gam, dtype=float), int(m), out)
+    return out
 
 
 def box_partition(z, M: int, a: float = 0.5):

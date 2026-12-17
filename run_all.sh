@@ -82,10 +82,22 @@ STAGES=(
   "tiered_wallclock_N1e5|exp17_tiered_wallclock.py|@CAS@ -N 100000 --cells 512 --out ../results/tiered_wallclock_N1e5.json"
   "tiered_wallclock_N1e7|exp17_tiered_wallclock.py|@CAS@ -N 10000000 -J 512 --repeat 3 --threads 32 --cells 512 --out ../results/tiered_wallclock_N1e7.json"
   "tiered_wallclock_measures|exp17_tiered_wallclock.py|@CAS@ --measures Wang_0.5 PH_1.5 dual-power_6 --repeat 3 --threads 32 --cells 512 --out ../results/tiered_wallclock_measures.json"
+  "selection_tiered|exp21_selection_tiered.py|@CAS@"
+  "regime_grid|exp22_regime_grid.py|"
+  "stability_in_N|exp23_stability_in_N.py|@CAS@"
+  "selection_tiered_large|exp21_selection_tiered.py|@CAS@ -N 1000000 -J 100000 --J1 10000 --ranks 1 2 3 --repeat 3 --batch 1 64 --perms 0 --datasets treasury4 catastrophe --out ../results/selection_tiered_large.json"
+  "endtoend_classification|exp24_endtoend_classification.py|@CAS@"
+  "endtoend_classification_N1e7|exp24_endtoend_classification.py|@CAS@ -N 10000000 -J 512 --Jgrid 64 --repeat 2 --threads 32 --datasets treasury catastrophe --out ../results/endtoend_classification_N1e7.json"
 )
 
 # What each stage feeds, printed as a banner so the log maps onto the paper.
 declare -A CAPTION=(
+  [stability_in_N]="revision: certified share and band fraction measured at N = 4x10^4 to 10^7 (long)"
+  [regime_grid]="revision: regime table over K, d and the factor spectrum, every time one end-to-end call (long)"
+  [selection_tiered]="revision: selection of a minimiser, design of Table 2, every time one end-to-end call"
+  [selection_tiered_large]="revision: the same with 100,000 candidates at N = 10^6 (10,000 on one thread) (long)"
+  [endtoend_classification]="revision: threshold classification at N = 10^6, exact / pass / tiered, every time one end-to-end call (long)"
+  [endtoend_classification_N1e7]="revision: the same at N = 10^7, 32 threads (long)"
   [table2_treasury]="main text, Table 2 (Treasury block)"
   [table2_catastrophe]="main text, Table 2 (catastrophe block)"
   [table3_selection_loop]="main text, Table 3"
@@ -107,7 +119,7 @@ declare -A CAPTION=(
   [factor_structure]="revision: factor structure of every catalogue"
   [spectral_decay]="revision: certified share against spectral decay and dimension"
   [tableS6_sensitivity_1000]="revision: supplement Table S.6 with 1,000 resamples (long)"
-  [tiered_wallclock]="revision: end-to-end wall-clock of tiered screening (long: N = 10^6)"
+  [tiered_wallclock]="revision: stage-wise time model of tiered screening, several measures (one-thread stages scaled from a sample; superseded for TVaR by endtoend_classification) (long: N = 10^6)"
   [tiered_wallclock_N4e4]="revision: the same at N = 4 x 10^4"
   [tiered_wallclock_N1e5]="revision: the same at N = 10^5"
   [tiered_wallclock_N1e7]="revision: the same at N = 10^7, 512 candidates, 32 threads (long)"

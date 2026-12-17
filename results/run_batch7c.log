@@ -1,0 +1,13 @@
+certproj 1.3.0 @ 9ecee80-dirty
+started  2026-12-16T00:57:59Z
+python   Python 3.13.13
+CASdatasets: /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/CASdatasets
+root     /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code
+scripts  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/experiments
+results  /home/ad/Documents/Research/Risk_analysis/Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine Exposures/code/results
+
+=== selection_tiered_large     revision: the same with 100,000 candidates at N = 10^6 (long)
+
+=== Treasury, m=4: N=1,000,000, d=8, K=5, J=100,000, 512 cells; seconds, median of 3
+--- 1 thread(s): exact evaluation of all 535.977 s (5359.8 us per candidate, scaled from 64); batch 1
+ r |  prep | bracket:    time  pruned      x  x+prep        random reverse | cells:    time  pruned      x  x+prep        random reverse

@@ -65,11 +65,18 @@ def smoothed_block_bootstrap(x: np.ndarray, n: int, seed: int, block: int = 6,
     """Moving-block bootstrap smoothed with a Gaussian kernel.
 
     Each row is a resampled observation plus N(0, h^2 S) noise, where S is the
-    sample covariance of ``x``, rescaled by 1 / sqrt(1 + h^2) so that the
-    covariance of the catalogue equals S (variance-corrected smoothed
-    bootstrap, Silverman 1986, Section 6.4.1).  The catalogue is therefore a
-    sample from a Gaussian kernel density estimate of the law of ``x`` with the
-    same mean, covariance and principal subspaces as the data.
+    covariance of ``x`` (denominator len(x)), rescaled by 1 / sqrt(1 + h^2)
+    (variance-corrected smoothed bootstrap, Silverman 1986, Section 6.4.1).
+    The catalogue is a sample from a Gaussian kernel density estimate of the
+    resampling law.  Its covariance is close to S but not equal to it: a
+    moving-block bootstrap draws the first and last ``block - 1``
+    observations less often than the others, so the resampling law has
+    covariance S_w, slightly different from S, and the catalogue law has
+    covariance (S_w + h^2 S) / (1 + h^2); its mean is the weighted mean of the
+    centred data, close to zero; and a finite catalogue adds sampling error
+    to both.  This is a statistical model fitted to the data, not the data:
+    the rows are not historical observations, dependence is kept only within
+    a block, and the order of the rows plays no role in an empirical risk.
 
     Unlike :func:`block_bootstrap`, whose output contains only ``len(x)``
     distinct rows whatever ``n`` is, the rows here are distinct with
@@ -209,9 +216,10 @@ def synthetic_covariance(d: int = 8, seed: int = 0) -> np.ndarray:
 
     The leading four eigenvalues are PC_SHARES; the remainder (0.004) is spread
     geometrically over the trailing d-4 components, so the spectrum decays
-    rather than ending in a flat plateau.  Eigenvectors are a Haar-random
-    orthogonal basis, which fixes the spectrum without privileging any
-    coordinate direction.
+    rather than ending in a flat plateau.  The eigenvectors are the level,
+    slope and curvature shapes of a yield curve (orthonormalised polynomials
+    in log maturity; see the comment below), not a random basis: ``seed`` is
+    kept for compatibility and does not enter.
     """
     if d < len(PC_SHARES) + 1:
         raise ValueError(f"d must exceed {len(PC_SHARES)}")

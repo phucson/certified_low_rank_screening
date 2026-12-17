@@ -33,7 +33,8 @@ from .spectral import rho, weights
 from .certificate import Candidate, Projection
 from . import fast
 
-__all__ = ["rho_atoms", "box_partition", "CellTier", "vertex_memory_gb"]
+__all__ = ["rho_atoms", "box_partition", "CellTier", "CellMeanTier",
+           "vertex_memory_gb"]
 
 
 def vertex_memory_gb(cells: int, r: int) -> float:
@@ -107,6 +108,93 @@ def box_partition(z: np.ndarray, M: int, a: float = 0.5,
     return rank[inv]
 
 
+def _check_labels(label, N: int) -> np.ndarray:
+    """A user partition as contiguous labels 0..M-1 with every cell occupied.
+    Any integer labels are accepted and renumbered; anything else is refused."""
+    lab = np.asarray(label)
+    if lab.shape != (N,):
+        raise ValueError(f"label must have one entry per scenario, shape ({N},); got {lab.shape}")
+    if not np.issubdtype(lab.dtype, np.integer):
+        if not (np.issubdtype(lab.dtype, np.floating) and np.all(np.isfinite(lab))
+                and np.all(lab == np.round(lab))):
+            raise ValueError("cell labels must be integers")
+        lab = lab.astype(np.int64)
+    return np.ascontiguousarray(np.unique(lab, return_inverse=True)[1].reshape(N),
+                                dtype=np.int64)
+
+
+def _check_alpha(g, alpha):
+    """The compiled TVaR path may be used only for the distortion built by
+    ``tvar(alpha)``; a distortion that does not carry its level is compared
+    on a grid, which can refuse but cannot prove equality."""
+    if alpha is None:
+        return
+    ga = getattr(g, "alpha", None)
+    if ga is not None:
+        if float(ga) != float(alpha):
+            raise ValueError(f"alpha = {alpha!r} does not match the distortion, "
+                             f"which is TVaR({ga!r})")
+        return
+    from .spectral import tail_fraction
+    t = tail_fraction(alpha)
+    sgrid = np.linspace(0.0, 1.0, 2001)
+    if not np.allclose(g(sgrid), np.minimum(sgrid / t, 1.0), rtol=0, atol=1e-12):
+        raise ValueError("alpha does not match the distortion g")
+
+
+def _risk(Xt, w, a_, b_, g, alpha, chunk, max_gb):
+    """Risk of every candidate on the atoms Xt (dim, n) with masses w."""
+    if alpha is not None:
+        return fast.tvar_atoms_all(Xt, w, a_, b_, alpha)
+    # The sorted route holds about seven (candidates, atoms) arrays at its
+    # peak, far more than the vertex arrays themselves when there are many
+    # cells: shrink the chunk so that it stays inside max_gb.  The values do
+    # not depend on the chunk.
+    step = max(1, min(int(chunk), int(max_gb * 1e9 / (56.0 * Xt.shape[1]))))
+    out = np.empty(len(a_))
+    for i in range(0, len(a_), step):
+        vs, cs = fast.sorted_atoms_all(Xt, w, a_[i:i + step], b_[i:i + step])
+        out[i:i + step] = _rho_sorted(vs, cs, g)
+    return out
+
+
+class CellMeanTier:
+    """The cell-mean lower bound alone: cell masses and full-space cell
+    means, nothing else.  No boxes, vertices, centroids or constants are
+    built, so the cost does not grow with 2^r; this is all a search for a
+    minimiser needs.  ``lower_stacked`` gives rho(P(Fbar)) <= rho(P(F)) for
+    every candidate, from the M cell means only.
+    """
+
+    def __init__(self, proj: Projection, M: int, a: float = 0.5,
+                 label: np.ndarray | None = None,
+                 compiled: bool | None = None, max_gb: float = 4.0):
+        if label is None and int(M) < 1:
+            raise ValueError("at least one cell is needed")
+        if compiled is None:
+            compiled = fast.HAVE_NUMBA
+        self.proj, self.max_gb = proj, float(max_gb)
+        lab = (box_partition(proj.z, int(M), a, compiled) if label is None
+               else _check_labels(label, proj.N))
+        self.label, self.M = lab, int(lab.max()) + 1
+        cnt = np.bincount(lab, minlength=self.M).astype(float)
+        self.Fbar = np.column_stack(
+            [np.bincount(lab, weights=proj.F[:, k], minlength=self.M)
+             for k in range(proj.F.shape[1])]) / cnt[:, None]
+        self.mass = cnt / proj.N
+        self._FbarT = np.ascontiguousarray(self.Fbar.T)
+
+    def lower(self, c: Candidate, g) -> float:
+        return float(rho_atoms(c.evaluate(self.Fbar), self.mass, g)[0])
+
+    def lower_stacked(self, A, B, g, alpha: float | None = None,
+                      chunk: int = 256) -> np.ndarray:
+        _check_alpha(g, alpha)
+        if not fast.HAVE_NUMBA:
+            return np.array([self.lower(Candidate(a_, b_), g) for a_, b_ in zip(A, B)])
+        return _risk(self._FbarT, self.mass, A, B, g, alpha, chunk, self.max_gb)
+
+
 class CellTier:
     """Cell statistics for one projection and one partition.
 
@@ -123,6 +211,10 @@ class CellTier:
             compiled = fast.HAVE_NUMBA
         self.proj = proj
         self.max_gb = float(max_gb)
+        if label is None and int(M) < 1:
+            raise ValueError("at least one cell is needed")
+        if label is not None:
+            label = _check_labels(label, N)
         # Every cell carries 2^r box vertices, so the vertex arrays grow as
         # M 2^r (r + 1): refuse a size that cannot be meant before allocating.
         cells = int(M) if label is None else int(np.max(label)) + 1
@@ -224,7 +316,8 @@ class CellTier:
                upper: str = "vertex", chunk: int = 256):
         """(lower, upper) for every candidate.
 
-        ``upper`` is "vertex", "quantised" or "best" (the smaller of the two).
+        ``upper`` is "vertex", "quantised" or "best" (the smaller of the two),
+        or None to compute the lower bound only (the upper is then None).
         If ``alpha`` is given the measure is TVaR(alpha) and the compiled
         weighted-selection path is used; ``g`` must then be ``tvar(alpha)``.
         Without Numba, or for candidates with unequal K, falls back to the
@@ -232,54 +325,51 @@ class CellTier:
         candidates sorted at once; it is reduced when the working arrays
         would otherwise exceed the ``max_gb`` given to the constructor.
         """
-        if upper not in ("vertex", "quantised", "best"):
+        if upper not in ("vertex", "quantised", "best", None):
             raise ValueError(upper)
+        want_v, want_q = upper in ("vertex", "best"), upper in ("quantised", "best")
         same_K = len({c.K for c in cands}) == 1
         if not (fast.HAVE_NUMBA and same_K):
             lb = np.array([self.lower(c, g) for c in cands])
             uv = (np.array([self.upper_vertex(c, g) for c in cands])
-                  if upper != "quantised" else None)
+                  if want_v else None)
             uq = (np.array([self.upper_quantised(c, g) for c in cands])
-                  if upper != "vertex" else None)
+                  if want_q else None)
             return lb, _pick(uv, uq, upper)
 
-        if alpha is not None:
-            s = np.array([0.0, 0.5 * (1 - alpha), 1 - alpha, 0.5, 1.0])
-            if not np.allclose(g(s), np.minimum(s / (1 - alpha), 1.0)):
-                raise ValueError("alpha does not match the distortion g")
         A, B = fast.stack(cands)
+        return self.bounds_stacked(A, B, g, alpha, upper, chunk)
+
+    def bounds_stacked(self, A, B, g, alpha: float | None = None,
+                       upper: str | None = "vertex", chunk: int = 256):
+        """The same from stacked coefficients A (J, K), B (J, K, d); needs
+        Numba.  With ``upper=None`` only the lower bound is computed: no
+        slope is projected and no constant evaluated."""
+        if upper not in ("vertex", "quantised", "best", None):
+            raise ValueError(upper)
+        _check_alpha(g, alpha)
+        lb = _risk(self._T["Fbar"], self.mass, A, B, g, alpha, chunk, self.max_gb)
+        if upper is None:
+            return lb, None
+        want_v, want_q = upper in ("vertex", "best"), upper in ("quantised", "best")
         U, mu = self.proj.U, self.proj.mu
         Bt = np.ascontiguousarray(B @ U)                           # (J, K, r)
         At = np.ascontiguousarray(A + B @ mu)
         gam = np.linalg.norm(B - Bt @ U.T, axis=2).max(axis=1)
-        Lt = np.linalg.norm(Bt, axis=2).max(axis=1)
         Ce, Cq = self.constants(g)
-
-        def risk(Xt, w, a_, b_):
-            if alpha is not None:
-                return fast.tvar_atoms_all(Xt, w, a_, b_, alpha)
-            # The sorted route holds about seven (candidates, atoms) arrays
-            # at its peak, far more than the vertex arrays themselves when
-            # there are many cells: shrink the chunk so that it stays inside
-            # max_gb.  The values do not depend on the chunk.
-            step = max(1, min(int(chunk),
-                              int(self.max_gb * 1e9 / (56.0 * Xt.shape[1]))))
-            out = np.empty(len(a_))
-            for i in range(0, len(a_), step):
-                vs, cs = fast.sorted_atoms_all(Xt, w, a_[i:i + step],
-                                               b_[i:i + step])
-                out[i:i + step] = _rho_sorted(vs, cs, g)
-            return out
-
-        lb = risk(self._T["Fbar"], self.mass, A, B)
-        uv = (risk(self._T["V"], self.W, At, Bt) + gam * Ce
-              if upper != "quantised" else None)
-        uq = (risk(self._T["zbar"], self.mass, At, Bt) + gam * Ce + Lt * Cq
-              if upper != "vertex" else None)
+        uv = (_risk(self._T["V"], self.W, At, Bt, g, alpha, chunk, self.max_gb)
+              + gam * Ce if want_v else None)
+        uq = None
+        if want_q:
+            Lt = np.linalg.norm(Bt, axis=2).max(axis=1)
+            uq = (_risk(self._T["zbar"], self.mass, At, Bt, g, alpha, chunk,
+                        self.max_gb) + gam * Ce + Lt * Cq)
         return lb, _pick(uv, uq, upper)
 
 
 def _pick(uv, uq, upper):
+    if upper is None:
+        return None
     if upper == "vertex":
         return uv
     if upper == "quantised":

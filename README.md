@@ -148,6 +148,9 @@ certproj/
   certificate.py   Projection, bracket, robust bracket, tight envelope,
                    certified band, screening rule
   cost.py          operation count of the pass-based screen (not a timing)
+  cells.py         scenario-free cell bounds (CellTier, CellMeanTier)
+  fast.py          compiled kernels (Numba), checked against the NumPy reference
+  screening.py     end-to-end classification and selection procedures
   data.py          FedYieldCurve, auscathist, synthetic calibration catalogue
   populations.py   bond-book and treaty candidate generators
   provenance.py    version pinning and run manifests

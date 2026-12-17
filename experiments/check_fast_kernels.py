@@ -12,6 +12,7 @@ K5  regressions for the defects of the code audit of 15 December 2026: atoms of
     zero mass in the weighted TVaR kernel; cell constants requested with
     temporary distortion objects; the tail count at integer tail masses;
     lp_norm by quadrature against the closed forms; the allocation guard.
+K6  compiled band fraction against certificate.certified_band.
 Prints only; writes nothing.  Run from experiments/:
     python3 check_fast_kernels.py --casdatasets ../CASdatasets
 """
@@ -140,6 +141,92 @@ for mname, alpha in MEAS:
     if alpha is None:
         n5 += 1; k5 += int(not all(np.array_equal(x, y) for x, y in zip(small.bounds(cands, FAMILIES[mname], upper="best"),
                                                                         tier.bounds(cands, FAMILIES[mname], upper="best"))))
+# K6: compiled band fraction against certificate.certified_band (last catalogue of the loop above)
+from certproj import certified_band
+k6 = n6 = 0; worst6 = 0.0
+for r6 in (1, 3):
+    p6 = Projection(F, r6); Z6 = np.ascontiguousarray(p6.z.T); B6 = np.ascontiguousarray(B @ p6.U); A6 = np.ascontiguousarray(A + B @ p6.mu)
+    g6 = np.linalg.norm(B - B6 @ p6.U.T, axis=2).max(axis=1)
+    for al in (0.9, 0.99, 0.999):
+        m6 = tail_count(N, al); got = fast.band_fraction_all(Z6, p6.enorm, A6, B6, g6, m6)
+        ref = np.array([certified_band(p6.surrogate(c), gj * p6.enorm, m6).mean() for c, gj in zip(cands, g6)])
+        n6 += len(cands); worst6 = max(worst6, float(np.abs(got - ref).max()) * N); k6 += int(np.sum(np.abs(got - ref) * N > 2.5))
+print(f"K6  compiled band fraction against the NumPy reference: {k6} of {n6} candidates differ by more than 2 scenarios "
+      f"(largest difference {worst6:.0f} of {N:,} scenarios; the two evaluate the surrogate in a different order of summation)")
 print(f"K5  regressions (zero-mass atoms, constants of temporary distortions, tail count up to n = 10^9, unhashable distortion, lp_norm by quadrature, allocation guard, chunked sorted route): {k5} failures in {n5} checks")
-assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0 and k5 == 0
+
+# K7: findings of the independent audit of 16 December 2026, and the end-to-end procedures built on them
+from fractions import Fraction as _Fr
+from certproj import tail_split, screening, CellMeanTier, bracket, rho as _rho, weights as _weights, Candidate as _Cand
+from certproj import tvar as _tvar, wang as _wang, dual_power as _dp, proportional_hazard as _ph
+k7 = n7 = 0; rng7 = np.random.default_rng(7)
+F2 = np.array([[-1., 0.], [1., 0.]])
+n7 += 1                                                               # a basis that is not orthonormal must be refused
+try:
+    Projection(F2, 1, U=np.array([[np.sqrt(.5)], [0.]])); k7 += 1
+except ValueError:
+    pass
+n7 += 3
+k7 += int(tail_split(10, .899999999999)[0] != 2) + int(tail_split(40_000, .99) != (400, 400.0))
+k7 += int(fast.exact_tvar_all(np.array([[1., 2.]]), np.array([[0.]]), np.array([[[1.]]]), .99999999999)[0] != 2.0)
+gw = _wang(.5); n7 += 2; k7 += int(float(gw(0.0)) != 0.0 or float(gw(1.0)) != 1.0) + int(abs(float(_weights(100, gw).sum()) - 1) > 1e-15)
+for fam, par in ((_tvar, 1.0), (_tvar, -0.1), (_dp, 0.5), (_ph, 0.5), (_wang, -1.0)):   # non-coherent parameters refused
+    n7 += 1
+    try:
+        fam(par); k7 += 1
+    except ValueError:
+        pass
+for n in (1, 2, 7, 10, 97, 1000, 40_000):                             # counts, weights and kernel against exact rationals
+    for al in ("0", "0.5", "0.9", "0.99", "0.999", "0.899999999999", "0.900000000001", "0.99999999999", "0.857142857142857"):
+        m, t = tail_split(n, float(al)); T = (1 - _Fr(al)) * n
+        x = rng7.normal(size=n) * 10; xs = np.sort(x)[::-1]
+        ref = float((sum(_Fr(float(v)) for v in xs[:m - 1]) + (T - (m - 1)) * _Fr(float(xs[m - 1]))) / T)
+        v1 = _rho(x, _weights(n, _tvar(float(al))))
+        v2 = fast.exact_tvar_all(np.ascontiguousarray(x[None, :]), np.array([[0.]]), np.array([[[1.]]]), float(al))[0]
+        n7 += 3; k7 += int(m != math.ceil(T)) + int(abs(v1 - ref) > 1e-12 * (1 + abs(ref))) + int(abs(v2 - ref) > 1e-12 * (1 + abs(ref)))
+c7 = 0
+for trial in range(24):                                               # band evaluator and procedures against the reference
+    N7 = int(rng7.choice([500, 3000, 20_000])); d7 = int(rng7.integers(2, 9)); r7 = int(rng7.integers(1, d7)); K7 = int(rng7.integers(1, 6)); J7 = 40
+    al = float(rng7.choice([0.9, 0.95, 0.99, 0.999]))
+    F7 = rng7.normal(size=(N7, d7)) * np.linspace(3, 0.2, d7)
+    if trial % 5 == 0:
+        F7 = np.round(F7)                                             # ties
+    A7 = rng7.normal(size=(J7, K7)) * 0.3; B7 = rng7.normal(size=(J7, K7, d7)) * (rng7.random((J7, K7, d7)) < 0.6)
+    P7 = screening.prepare(F7, al, r7, cells=32); Pm7 = screening.prepare(F7, al, r7, cells=32, upper=False)
+    ref = np.array([_rho(_Cand(A7[j], B7[j]).evaluate(F7), _weights(N7, _tvar(al))) for j in range(J7)])
+    At7, Bt7, g7 = screening.project_candidates(P7, A7, B7)
+    val, _ = fast.band_tvar_all(P7.F, P7.Zt, P7.proj.enorm, A7, B7, At7, Bt7, g7, al)
+    n7 += J7; k7 += int(np.sum(np.abs(val - ref) > 1e-10 * (1 + np.abs(ref))))
+    for mult in (3.0, 1e3):                                           # inflated radii: wide bands, both evaluation routes
+        vw, nw = fast.band_tvar_all(P7.F, P7.Zt, P7.proj.enorm, A7, B7, At7, Bt7, mult * g7, al)
+        n7 += J7; k7 += int(np.sum(np.abs(vw - ref) > 1e-10 * (1 + np.abs(ref))))
+        wide7 = globals().get("wide7", 0) + int(np.sum(2 * nw > N7)); gath7 = globals().get("gath7", 0) + int(np.sum(2 * nw <= N7))
+    valc, _ = fast.band_tvar_all(P7.F, P7.Zt, P7.proj.enorm, A7, B7, At7, Bt7, 0.02 * g7, al)   # control: band from 2% of the radius
+    c7 += int(np.sum(np.abs(valc - ref) > 1e-10 * (1 + np.abs(ref))))
+    for tau in (float(np.median(ref)), float(np.quantile(ref, 0.1)), float(ref[0])):
+        for fn in (screening.classify_exact, screening.classify_pass, screening.classify_tiered, screening.classify_cells):
+            lab, _ = fn(P7, A7, B7, tau); n7 += J7
+            k7 += int(np.sum((lab != 0) & (lab != np.sign(ref - tau))) + np.sum((lab == 0) & (np.abs(ref - tau) > 1e-6 * (1 + abs(tau)))))
+    for fn, PP in ((screening.select_exact, P7), (screening.select_bracket, P7), (screening.select_cells, P7), (screening.select_cells, Pm7)):
+        j, v, _ = fn(PP, A7, B7) if fn is screening.select_exact else fn(PP, A7, B7, batch=int(rng7.choice([1, 4, 64])))
+        n7 += 1; k7 += int(abs(v - ref.min()) > 1e-10 * (1 + abs(ref.min())) or abs(ref[j] - ref.min()) > 1e-10 * (1 + abs(ref.min())))
+    lm = Pm7.mean_tier.lower_stacked(A7, B7, Pm7.g, al); lf = P7.tier.bounds_stacked(A7, B7, P7.g, al, None)[0]
+    n7 += 2; k7 += int(np.max(np.abs(lm - lf)) > 1e-12 * (1 + np.abs(lf).max())) + int(np.any(lm > ref + 1e-9 * (1 + np.abs(ref))))
+p7 = Projection(rng7.normal(size=(200, 3)), 2); lab7 = rng7.integers(0, 5, 200) * 3 - 4               # labels with gaps and negatives
+n7 += 2; k7 += int(CellTier(p7, 0, label=lab7).M != 5) + int(CellTier(p7, 0, label=lab7.astype(float)).M != 5)
+for badlab in (lab7[:-1], lab7 + 0.5):
+    n7 += 1
+    try:
+        CellTier(p7, 0, label=badlab); k7 += 1
+    except ValueError:
+        pass
+n7 += 1
+try:
+    P7.tier.bounds_stacked(A7, B7, _tvar(0.5), al, None); k7 += 1                                      # level not matching the distortion
+except ValueError:
+    pass
+print(f"K7  independent audit (projection input, exact tail arithmetic, distortion end points and parameters, cell labels, band-based exact "
+      f"evaluation, end-to-end classification and selection against the NumPy reference): {k7} failures in {n7:,} checks; "
+      f"wide-band route used {wide7} times, gathered route {gath7} times; control (band built from 2% of the radius): {c7} wrong values")
+assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0 and k5 == 0 and k6 == 0 and k7 == 0 and c7 > 0 and wide7 > 0 and gath7 > 0
 print("all checks passed")

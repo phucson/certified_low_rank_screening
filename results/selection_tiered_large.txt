@@ -1,0 +1,44 @@
+
+=== Treasury, m=4: N=1,000,000, d=8, K=5, J=10,000, 512 cells, 1 thread(s); seconds, median of 3
+    exact: 51.811 s (5181 us per candidate), preprocessing 0.011 s; minimum 36.2177, 1 candidate(s) attain it
+ r batch | bracket:   prep     time  evaluated  pruned      x x cold | cells:   prep     time  evaluated  pruned       x  x cold |  random reverse
+ 1     1 |           0.098   33.995      2,118  0.7882   1.52   1.52 |         0.177    0.044          1  0.9999 1175.29  234.23 |       -       -
+ 1    64 |           0.098   33.756      2,176  0.7824   1.53   1.53 |         0.177    0.364         64  0.9936  142.48   95.83 |       -       -
+ 2     1 |           0.098   34.970          8  0.9992   1.48   1.48 |         0.181    0.075          1  0.9999  690.00  202.03 |       -       -
+ 2    64 |           0.098   35.239         64  0.9936   1.47   1.47 |         0.181    0.389         64  0.9936  133.21   90.86 |       -       -
+ 3     1 |           0.100   47.615          3  0.9997   1.09   1.09 |         0.199    0.077          1  0.9999  676.42  187.88 |       -       -
+ 3    64 |           0.100   47.905         64  0.9936   1.08   1.08 |         0.199    0.395         64  0.9936  131.28   87.26 |       -       -
+
+=== Treasury, m=4: N=1,000,000, d=8, K=5, J=100,000, 512 cells, 32 thread(s); seconds, median of 3
+    exact: 34.805 s (348 us per candidate), preprocessing 0.011 s; minimum 14.3488, 1 candidate(s) attain it
+ r batch | bracket:   prep     time  evaluated  pruned      x x cold | cells:   prep     time  evaluated  pruned       x  x cold |  random reverse
+ 1     1 |           0.100   75.378     10,479  0.8952   0.46   0.46 |         0.177    0.039          1  1.0000  894.91  160.93 |       -       -
+ 1    64 |           0.100   19.595     10,496  0.8950   1.78   1.77 |         0.177    0.057         64  0.9994  614.18  148.71 |       -       -
+ 2     1 |           0.095   24.328          1  1.0000   1.43   1.43 |         0.188    0.060          1  1.0000  577.51  139.96 |       -       -
+ 2    64 |           0.095   24.359         64  0.9994   1.43   1.42 |         0.188    0.080         64  0.9994  432.91  129.48 |       -       -
+ 3     1 |           0.102   33.918          1  1.0000   1.03   1.02 |         0.202    0.065          1  1.0000  536.62  130.36 |       -       -
+ 3    64 |           0.102   33.925         64  0.9994   1.03   1.02 |         0.202    0.089         64  0.9994  392.61  119.70 |       -       -
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+
+=== Catastrophe: N=1,000,000, d=5, K=4, J=10,000, 512 cells, 1 thread(s); seconds, median of 3
+    exact: 33.590 s (3359 us per candidate), preprocessing 0.005 s; minimum -0.0064897, 1 candidate(s) attain it
+ r batch | bracket:   prep     time  evaluated  pruned      x x cold | cells:   prep     time  evaluated  pruned       x  x cold |  random reverse
+ 1     1 |           0.074   47.349      7,634  0.2366   0.71   0.71 |         0.149    0.048          1  0.9999  701.65  170.56 |       -       -
+ 1    64 |           0.074   45.130      7,680  0.2320   0.74   0.74 |         0.149    0.144         64  0.9936  233.74  114.73 |       -       -
+ 2     1 |           0.075   41.468      4,191  0.5809   0.81   0.81 |         0.175    0.053          1  0.9999  639.25  147.43 |       -       -
+ 2    64 |           0.075   40.386      4,224  0.5776   0.83   0.83 |         0.175    0.152         64  0.9936  221.43  102.73 |       -       -
+ 3     1 |           0.073   40.161      1,291  0.8709   0.84   0.83 |         0.199    0.059          1  0.9999  568.61  130.30 |       -       -
+ 3    64 |           0.073   40.062      1,344  0.8656   0.84   0.84 |         0.199    0.158         64  0.9936  212.13   94.08 |       -       -
+
+=== Catastrophe: N=1,000,000, d=5, K=4, J=100,000, 512 cells, 32 thread(s); seconds, median of 3
+    exact: 21.509 s (215 us per candidate), preprocessing 0.004 s; minimum -0.0200571, 1 candidate(s) attain it
+ r batch | bracket:   prep     time  evaluated  pruned      x x cold | cells:   prep     time  evaluated  pruned       x  x cold |  random reverse
+ 1     1 |           0.072  327.029     76,612  0.2339   0.07   0.07 |         0.149    0.034          1  1.0000  626.49  117.44 |       -       -
+ 1    64 |           0.072   36.731     76,672  0.2333   0.59   0.58 |         0.149    0.078         64  0.9994  276.58   94.93 |       -       -
+ 2     1 |           0.072  171.124     41,561  0.5844   0.13   0.13 |         0.172    0.037          1  1.0000  580.67  102.78 |       -       -
+ 2    64 |           0.072   31.142     41,600  0.5840   0.69   0.69 |         0.172    0.118         64  0.9994  182.75   74.19 |       -       -
+ 3     1 |           0.072   61.700     12,825  0.8718   0.35   0.35 |         0.206    0.039          1  1.0000  549.10   87.90 |       -       -
+ 3    64 |           0.072   29.118     12,864  0.8714   0.74   0.74 |         0.206    0.120         64  0.9994  179.87   66.16 |       -       -
+
+peak resident memory 1.9 GB
