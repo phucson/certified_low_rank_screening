@@ -267,7 +267,19 @@ for trial in range(40):
     tau = float(np.median(ref)) + 1e-3
     for fn in (screening.classify_exact, screening.classify_pass, screening.classify_tiered, screening.classify_cells):
         n8 += J8; k8 += int(np.sum(fn(P8, A8, B8, tau)[0] != np.sign(ref - tau)))
-print(f"K8  many pieces (K = 13 to 701, d = 1 to 30): matrix-product route, piece counts, projection, removal of surrogate pieces on the cell boxes, "
+grp8 = 0                                                              # several small candidates in one matrix product
+for trial in range(60):
+    N8 = int(rng8.choice([50, 1023, 5000, 20_011])); d8 = int(rng8.choice([1, 3, 8, 60])); K8 = int(rng8.integers(1, 11)); J8 = int(rng8.choice([3, 33, 100])); al = float(rng8.choice([0.0, 0.9, 0.99]))
+    fast.set_threads(int(rng8.choice([1, 4])))
+    F8 = rng8.standard_t(4, size=(N8, d8)); F8 = np.round(F8) if trial % 5 == 0 else F8
+    A8 = rng8.normal(size=(J8, K8)); B8 = rng8.normal(size=(J8, K8, d8)) * (rng8.random((J8, 1, d8)) < 0.5); nk8 = rng8.integers(1, K8 + 1, J8); p8 = rng8.random(N8); p8 /= p8.sum()
+    F8t = np.ascontiguousarray(F8.T); grp8 += int(fast._group_size(A8) > 1); w8 = _weights(N8, _tvar(al))
+    V8 = np.stack([_Cand(A8[j], B8[j]).evaluate(F8) for j in range(J8)]); P8 = np.stack([_Cand(A8[j, :nk8[j]], B8[j, :nk8[j]]).evaluate(F8) for j in range(J8)])
+    for got, ref in ((fast.exact_tvar_all(F8t, A8, B8, al), [_rho(v, w8) for v in V8]), (fast.exact_tvar_all(F8t, A8, B8, al, nk=nk8), [_rho(v, w8) for v in P8]),
+                     (fast.tvar_atoms_all(F8t, p8, A8, B8, al), rho_atoms(V8, p8, _tvar(al)))):
+        n8 += J8; k8 += int(np.sum(np.abs(got - np.array(ref)) > 1e-10 * (1 + np.abs(ref))))
+assert grp8 > 0
+print(f"K8  grouped evaluation used in {grp8} of 60 trials; many pieces (K = 13 to 701, d = 1 to 30): matrix-product route, piece counts, projection, removal of surrogate pieces on the cell boxes, "
       f"band, bounds and classification against the NumPy reference: {k8} failures in {n8:,} checks; mean share of pieces kept {np.mean(kept8):.2f}; "
       f"control (removal tested at box centres only): {c8} surrogates changed (must be > 0)")
 assert k8 == 0 and c8 > 0

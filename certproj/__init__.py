@@ -14,4 +14,4 @@ from .cells import (CellTier, CellMeanTier, box_partition, rho_atoms,
 from . import screening
 from .provenance import assert_version, git_commit, git_dirty, dump
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"

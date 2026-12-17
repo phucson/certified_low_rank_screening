@@ -77,17 +77,12 @@ STAGES=(
   "factor_structure|exp19_factor_structure.py|@CAS@"
   "spectral_decay|exp20_spectral_decay.py|"
   "tableS6_sensitivity_1000|exp4_sensitivity.py|@CAS@ --reps 1000"
-  "tiered_wallclock|exp17_tiered_wallclock.py|@CAS@"
-  "tiered_wallclock_N4e4|exp17_tiered_wallclock.py|@CAS@ -N 40000 --cells 512 --out ../results/tiered_wallclock_N4e4.json"
-  "tiered_wallclock_N1e5|exp17_tiered_wallclock.py|@CAS@ -N 100000 --cells 512 --out ../results/tiered_wallclock_N1e5.json"
-  "tiered_wallclock_N1e7|exp17_tiered_wallclock.py|@CAS@ -N 10000000 -J 512 --repeat 3 --threads 32 --cells 512 --out ../results/tiered_wallclock_N1e7.json"
-  "tiered_wallclock_measures|exp17_tiered_wallclock.py|@CAS@ --measures Wang_0.5 PH_1.5 dual-power_6 --repeat 3 --threads 32 --cells 512 --out ../results/tiered_wallclock_measures.json"
   "selection_tiered|exp21_selection_tiered.py|@CAS@"
   "regime_grid|exp22_regime_grid.py|"
   "stability_in_N|exp23_stability_in_N.py|@CAS@"
   "selection_tiered_large|exp21_selection_tiered.py|@CAS@ -N 1000000 -J 100000 --J1 10000 --ranks 1 2 3 --repeat 3 --batch 1 64 --perms 0 --datasets treasury4 catastrophe --out ../results/selection_tiered_large.json"
   "selection_near_ties|exp21_selection_tiered.py|@CAS@ -N 1000000 -J 20000 --J1 2000 --ranks 1 2 3 --repeat 3 --batch 64 --perms 0 --datasets treasury4 catastrophe --spread 1 0.1 0.03 0.01 0.001 --out ../results/selection_near_ties.json"
-  "endtoend_classification|exp24_endtoend_classification.py|@CAS@"
+  "endtoend_classification|exp24_endtoend_classification.py|@CAS@ -J 8192 --Jgrid 512 2048"
   "endtoend_classification_N1e7|exp24_endtoend_classification.py|@CAS@ -N 10000000 -J 512 --Jgrid 64 --repeat 2 --threads 32 --datasets treasury catastrophe --out ../results/endtoend_classification_N1e7.json"
 )
 
@@ -121,11 +116,6 @@ declare -A CAPTION=(
   [factor_structure]="revision: factor structure of every catalogue"
   [spectral_decay]="revision: certified share against spectral decay and dimension"
   [tableS6_sensitivity_1000]="revision: supplement Table S.6 with 1,000 resamples (long)"
-  [tiered_wallclock]="revision: stage-wise time model of tiered screening, several measures (one-thread stages scaled from a sample; superseded for TVaR by endtoend_classification) (long: N = 10^6)"
-  [tiered_wallclock_N4e4]="revision: the same at N = 4 x 10^4"
-  [tiered_wallclock_N1e5]="revision: the same at N = 10^5"
-  [tiered_wallclock_N1e7]="revision: the same at N = 10^7, 512 candidates, 32 threads (long)"
-  [tiered_wallclock_measures]="revision: the same for Wang, proportional hazard and dual-power 6 (long)"
 )
 
 stage_names() { for s in "${STAGES[@]}"; do echo "${s%%|*}"; done; }

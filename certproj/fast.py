@@ -80,6 +80,13 @@ WIDE_COEF = 100
 # on every shape tried, from K = 5, d = 1 up (log 17.2); the plain loop stays
 # for installations in which the BLAS threads cannot be controlled.
 GEMM_MIN = 1 if HAVE_BLAS_CONTROL else 1 << 62
+# Candidates with few pieces are evaluated together, up to this many pieces in
+# one matrix product; a product for a single small candidate wastes most of
+# its time on overhead.  From about 20 pieces on, one at a time is as fast or
+# faster (calibration: log 17.4).
+GROUP_PIECES = 160 if HAVE_BLAS_CONTROL else 1
+GROUP_MAX_K = 10
+GROUPS_PER_THREAD = 1
 
 
 def stack(cands):
@@ -453,6 +460,134 @@ if HAVE_NUMBA:
                 asum += sg + me * piv
                 lo = l
 
+    @njit(cache=True)
+    def _group_workspace(A, B, nk, j0, j1):
+        """Pieces of candidates j0..j1-1 stacked, on the coordinates any uses."""
+        d = B.shape[2]
+        g = j1 - j0
+        off = np.zeros(g + 1, np.int64)
+        for j in range(g):
+            off[j + 1] = off[j] + nk[j0 + j]
+        sup = np.empty(d, np.int64)
+        ms = 0
+        for k in range(d):
+            used = False
+            for j in range(j0, j1):
+                for t in range(nk[j]):
+                    if B[j, t, k] != 0.0:
+                        used = True
+                        break
+                if used:
+                    break
+            if used:
+                sup[ms] = k
+                ms += 1
+        if ms == 0:                              # constant candidates
+            sup[0] = 0
+            ms = 1
+        P = off[g]
+        aa = np.empty(P)
+        bs = _aligned(P, ms)
+        for j in range(g):
+            for t in range(nk[j0 + j]):
+                aa[off[j] + t] = A[j0 + j, t]
+                for k in range(ms):
+                    bs[off[j] + t, k] = B[j0 + j, t, sup[k]]
+        return off, sup[:ms], aa, bs, _aligned(ms, TN), _aligned(P, TN)
+
+    @njit(fastmath=False, cache=True)
+    def _eval_group(Xt, lo, nt, gw, best):
+        """best[j, i] = value of candidate j of the group at scenario lo + i,
+        i < nt <= TN: one matrix product for all pieces of the group."""
+        off, sup, aa, bs, X, V = gw
+        for k in range(sup.shape[0]):
+            s = sup[k]
+            for i in range(nt):
+                X[k, i] = Xt[s, lo + i]
+            for i in range(nt, TN):
+                X[k, i] = 0.0
+        np.dot(bs, X, V)
+        for j in range(off.shape[0] - 1):
+            out = best[j]
+            for i in range(nt):
+                out[i] = -np.inf
+            for t in range(off[j], off[j + 1]):
+                at = aa[t]
+                row = V[t]
+                for i in range(nt):
+                    v = row[i] + at
+                    out[i] = v if v > out[i] else out[i]
+
+    @njit(parallel=True, cache=True)
+    def _exact_tvar_groups(Ft, Fst, A, B, nk, tail_mass, m, cap, G, out):
+        """:func:`_exact_tvar_all`, G candidates at a time."""
+        J = A.shape[0]
+        N = Ft.shape[1]
+        S = Fst.shape[1]
+        for q in prange((J + G - 1) // G):
+            j0 = q * G
+            j1 = min(J, j0 + G)
+            g = j1 - j0
+            gw = _group_workspace(A, B, nk, j0, j1)
+            best = _aligned(G, TN)
+            sval = np.empty((g, S))
+            for lo in range(0, S, TN):
+                nt = min(TN, S - lo)
+                _eval_group(Fst, lo, nt, gw, best)
+                for j in range(g):
+                    for i in range(nt):
+                        sval[j, lo + i] = best[j, i]
+            lev = int(max(0.0, 1.0 - 2.0 * tail_mass / N - 0.01) * S)
+            pivot = np.empty(g)
+            cnt = np.zeros(g, np.int64)
+            for j in range(g):
+                pivot[j] = np.partition(sval[j], lev)[lev]
+            buf = np.empty((g, cap))
+            for lo in range(0, N, TN):
+                nt = min(TN, N - lo)
+                _eval_group(Ft, lo, nt, gw, best)
+                for j in range(g):
+                    p = pivot[j]
+                    c = cnt[j]
+                    for i in range(nt):
+                        if best[j, i] >= p:
+                            if c < cap:
+                                buf[j, c] = best[j, i]
+                            c += 1
+                    cnt[j] = c
+            for j in range(g):
+                if m <= cnt[j] <= cap:
+                    out[j0 + j] = _top_tail(buf[j], cnt[j], tail_mass, m)
+                else:                            # rare: pivot missed
+                    a, b = A[j0 + j, :nk[j0 + j]], B[j0 + j, :nk[j0 + j]]
+                    out[j0 + j] = _exact_tvar_one(Ft, Fst, a, b, tail_mass, m,
+                                                  _aligned(1, BLK)[0], _workspace(b),
+                                                  np.empty(cap), np.empty(S))
+
+    @njit(parallel=True, cache=True)
+    def _tvar_atoms_groups(Xt, w, A, B, nk, tail, G, out):
+        """:func:`_tvar_atoms_all`, G candidates at a time."""
+        J = A.shape[0]
+        n = Xt.shape[1]
+        for q in prange((J + G - 1) // G):
+            j0 = q * G
+            j1 = min(J, j0 + G)
+            g = j1 - j0
+            gw = _group_workspace(A, B, nk, j0, j1)
+            best = _aligned(G, TN)
+            v = np.empty((g, n))
+            p = np.empty(n)
+            for lo in range(0, n, TN):
+                nt = min(TN, n - lo)
+                _eval_group(Xt, lo, nt, gw, best)
+                for j in range(g):
+                    for i in range(nt):
+                        v[j, lo + i] = best[j, i]
+            for j in range(g):
+                for i in range(n):
+                    p[i] = w[i]
+                out[j0 + j] = _wtail(v[j], p, n, tail)
+
     @njit(parallel=True, cache=True)
     def _tvar_atoms_all(Xt, w, A, B, tail, out):
         n = Xt.shape[1]
@@ -748,6 +883,19 @@ if HAVE_NUMBA:
                     n += 1
             nk[j] = n
 
+    @njit(parallel=True, cache=True)
+    def _residual_norm(Fc, z, U, out):
+        N, d = Fc.shape
+        r = U.shape[1]
+        for i in prange(N):
+            s = 0.0
+            for k in range(d):
+                p = 0.0
+                for q in range(r):
+                    p += z[i, q] * U[k, q]
+                s += (Fc[i, k] - p) ** 2
+            out[i] = math.sqrt(s)
+
 
 def _need():
     if not HAVE_NUMBA:
@@ -773,8 +921,22 @@ def exact_tvar_all(Ft, A, B, alpha: float, sample: int = 8192, seed: int = 0, nk
     out = np.empty(A.shape[0])
     if A.shape[0]:
         with _one_blas_thread():
-            _exact_tvar_all(Ft, Fst, A, B, nk, tail_mass, m, cap, out)
+            G = _group_size(A)
+            if G > 1:
+                _exact_tvar_groups(Ft, Fst, A, B, nk, tail_mass, m, cap, G, out)
+            else:
+                _exact_tvar_all(Ft, Fst, A, B, nk, tail_mass, m, cap, out)
     return out
+
+
+def _group_size(A) -> int:
+    """Candidates per matrix product: as many as GROUP_PIECES allows, but at
+    least GROUPS_PER_THREAD groups per thread so that the threads stay busy."""
+    J, K = A.shape
+    if K > GROUP_MAX_K:
+        return 1
+    thr = nb.get_num_threads()
+    return max(1, min(GROUP_PIECES // K, J if thr == 1 else J // (GROUPS_PER_THREAD * thr)))
 
 
 def _counts(nk, A):
@@ -794,6 +956,15 @@ def project_all(A, B, U, mu):
     At, Bt, gam = np.empty((J, K)), np.empty((J, K, U.shape[1])), np.empty(J)
     _project_all(A, B, np.ascontiguousarray(U), np.ascontiguousarray(mu), At, Bt, gam)
     return At, Bt, gam
+
+
+def residual_norm(Fc, z, U):
+    """||Fc_i - U z_i|| for every scenario, without forming the residuals."""
+    _need()
+    out = np.empty(len(Fc))
+    _residual_norm(np.ascontiguousarray(Fc, dtype=float), np.ascontiguousarray(z, dtype=float),
+                   np.ascontiguousarray(U, dtype=float), out)
+    return out
 
 
 def active_on_rows(Ft, A, B):
@@ -883,8 +1054,12 @@ def tvar_atoms_all(Xt, w, A, B, alpha: float):
     from .spectral import tail_fraction
     if A.shape[0]:
         with _one_blas_thread():
-            _tvar_atoms_all(Xt, np.ascontiguousarray(w, dtype=float), A, B,
-                            tail_fraction(alpha), out)
+            # on a few thousand atoms grouping pays only when the product is long
+            G, w = _group_size(A) if Xt.shape[0] >= 50 else 1, np.ascontiguousarray(w, dtype=float)
+            if G > 1:
+                _tvar_atoms_groups(Xt, w, A, B, _counts(None, A), tail_fraction(alpha), G, out)
+            else:
+                _tvar_atoms_all(Xt, w, A, B, tail_fraction(alpha), out)
     return out
 
 

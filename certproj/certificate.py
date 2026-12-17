@@ -21,6 +21,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import fast
 from .spectral import rho, weights
 
 __all__ = ["Candidate", "Projection", "bracket", "robust_bracket",
@@ -117,9 +118,18 @@ class Projection:
         self.U = U
         self.r = r
         self.z = Fc @ U                    # retained coordinates (N, r)
-        self.E = Fc - self.z @ U.T         # residual (N, d)
-        self.enorm = np.linalg.norm(self.E, axis=1)
+        self._E = None
+        self.enorm = (fast.residual_norm(Fc, self.z, U) if fast.HAVE_NUMBA
+                      else np.linalg.norm(self.E, axis=1))
         self.N = len(F)
+
+    @property
+    def E(self) -> np.ndarray:
+        """Residuals (N, d), formed when first needed: only the tight
+        envelope uses them, the bracket and the cell bounds use the norms."""
+        if self._E is None:
+            self._E = (self.F - self.mu) - self.z @ self.U.T
+        return self._E
 
     def constant(self, g) -> float:
         """C^e_sigma(U) = rho_sigma(||e||): candidate-independent, computed once."""

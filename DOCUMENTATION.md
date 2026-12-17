@@ -579,3 +579,12 @@ Timings of earlier versions are not comparable with those of 1.5.0: the exact ba
 - `exp22_regime_grid.py`: 256 candidates (64 also timed), `classify_cells` included, and in every cell the time of exact evaluation on the active pieces alone with that set given free of charge (a lower bound for any exact method that removes inactive pieces), with the cost of finding the set by a full pass.
 - `exp21_selection_tiered.py --spread`, stage `selection_near_ties`: populations whose risks are drawn together towards the minimum by adding constants.
 - `check_fast_kernels.py`, block K8: many pieces, with a control that must fail.
+
+### Version 1.6.0 (17 December 2026)
+
+Timings of earlier versions, 1.5.0 included, are superseded.
+
+- `fast.exact_tvar_all`: candidates with at most 10 pieces are evaluated together, up to 160 pieces in one matrix product (1.8 to 2.9 times faster on one thread on the Treasury and catastrophe candidates). The surrogate pass uses the same function; the cell bounds group candidates when d >= 50.
+- `Projection`: residual norms are compiled; the residual matrix `E` is formed only when it is asked for.
+- `exp24`: 8,192 candidates, with 512 and 2,048 also timed. `exp17` is no longer a stage.
+- `check_fast_kernels.py`, K8: grouped evaluation.

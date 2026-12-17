@@ -106,6 +106,7 @@ def measure(name, F, cands, pilot, a, rows, extra=None):
         assert np.array_equal(lab_exact[sub], truth), "exact labels differ from the NumPy reference"
         orc = None
         if getattr(a, "oracle", False):
+            active_sets(P0, A[:2], B[:2])                                        # compile, untimed
             ts_f, (Ao, Bo, nko) = timed(lambda: active_sets(P0, A, B), 1)
             fast.exact_tvar_all(P0.Ft, Ao[:2], Bo[:2], ALPHA, nk=nko[:2])
             ts_o, vo = timed(lambda: fast.exact_tvar_all(P0.Ft, Ao, Bo, ALPHA, nk=nko), a.repeat)
