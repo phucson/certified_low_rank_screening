@@ -1,0 +1,38 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury m=4  r=1 infl 0.05 | f nominal 0.228 W1 0.237 W2 0.253 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.990
+Treasury m=4  r=1 infl 0.10 | f nominal 0.228 W1 0.247 W2 0.258 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.990
+Treasury m=4  r=1 infl 0.25 | f nominal 0.228 W1 0.282 W2 0.287 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.990
+Treasury m=4  r=2 infl 0.05 | f nominal 0.532 W1 0.568 W2 0.570 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.810
+Treasury m=4  r=2 infl 0.10 | f nominal 0.532 W1 0.608 W2 0.598 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.810
+Treasury m=4  r=2 infl 0.25 | f nominal 0.532 W1 0.670 W2 0.677 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.810
+Treasury m=4  r=3 infl 0.05 | f nominal 0.752 W1 0.770 W2 0.767 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.802
+Treasury m=4  r=3 infl 0.10 | f nominal 0.752 W1 0.780 W2 0.782 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.802
+Treasury m=4  r=3 infl 0.25 | f nominal 0.752 W1 0.828 W2 0.828 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.802
+Treasury m=4  r=4 infl 0.05 | f nominal 0.905 W1 0.912 W2 0.912 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.797
+Treasury m=4  r=4 infl 0.10 | f nominal 0.905 W1 0.920 W2 0.922 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.797
+Treasury m=4  r=4 infl 0.25 | f nominal 0.905 W1 0.925 W2 0.925 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.797
+Treasury m=8  r=1 infl 0.05 | f nominal 0.110 W1 0.125 W2 0.158 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.960
+Treasury m=8  r=1 infl 0.10 | f nominal 0.110 W1 0.133 W2 0.177 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.960
+Treasury m=8  r=1 infl 0.25 | f nominal 0.110 W1 0.170 W2 0.193 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.960
+Treasury m=8  r=2 infl 0.05 | f nominal 0.477 W1 0.502 W2 0.507 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.755
+Treasury m=8  r=2 infl 0.10 | f nominal 0.477 W1 0.540 W2 0.540 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.755
+Treasury m=8  r=2 infl 0.25 | f nominal 0.477 W1 0.598 W2 0.600 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.755
+Treasury m=8  r=3 infl 0.05 | f nominal 0.698 W1 0.713 W2 0.715 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.775
+Treasury m=8  r=3 infl 0.10 | f nominal 0.698 W1 0.728 W2 0.733 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.775
+Treasury m=8  r=3 infl 0.25 | f nominal 0.698 W1 0.765 W2 0.765 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.775
+Treasury m=8  r=4 infl 0.05 | f nominal 0.863 W1 0.875 W2 0.875 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.750
+Treasury m=8  r=4 infl 0.10 | f nominal 0.863 W1 0.885 W2 0.882 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.750
+Treasury m=8  r=4 infl 0.25 | f nominal 0.863 W1 0.902 W2 0.900 | W2 strip/nominal width: median 1.000 q90 1.000 | no widening 0.750
+Catastrophe   r=1 infl 0.05 | f nominal 0.250 W1 0.257 W2 0.190 | W2 strip/nominal width: median 1.000 q90 1.008 | no widening 0.450
+Catastrophe   r=1 infl 0.10 | f nominal 0.250 W1 0.267 W2 0.197 | W2 strip/nominal width: median 1.000 q90 1.015 | no widening 0.450
+Catastrophe   r=1 infl 0.25 | f nominal 0.250 W1 0.283 W2 0.210 | W2 strip/nominal width: median 1.001 q90 1.038 | no widening 0.450
+Catastrophe   r=2 infl 0.05 | f nominal 0.367 W1 0.373 W2 0.387 | W2 strip/nominal width: median 1.001 q90 1.008 | no widening 0.400
+Catastrophe   r=2 infl 0.10 | f nominal 0.367 W1 0.377 W2 0.383 | W2 strip/nominal width: median 1.001 q90 1.015 | no widening 0.400
+Catastrophe   r=2 infl 0.25 | f nominal 0.367 W1 0.390 W2 0.397 | W2 strip/nominal width: median 1.003 q90 1.039 | no widening 0.400
+Catastrophe   r=3 infl 0.05 | f nominal 0.663 W1 0.667 W2 0.667 | W2 strip/nominal width: median 1.003 q90 1.020 | no widening 0.340
+Catastrophe   r=3 infl 0.10 | f nominal 0.663 W1 0.673 W2 0.673 | W2 strip/nominal width: median 1.007 q90 1.041 | no widening 0.340
+Catastrophe   r=3 infl 0.25 | f nominal 0.663 W1 0.687 W2 0.680 | W2 strip/nominal width: median 1.017 q90 1.102 | no widening 0.340
+Catastrophe   r=4 infl 0.05 | f nominal 0.820 W1 0.830 W2 0.823 | W2 strip/nominal width: median 1.010 q90 1.554 | no widening 0.283
+Catastrophe   r=4 infl 0.10 | f nominal 0.820 W1 0.830 W2 0.827 | W2 strip/nominal width: median 1.019 q90 2.109 | no widening 0.283
+Catastrophe   r=4 infl 0.25 | f nominal 0.820 W1 0.833 W2 0.830 | W2 strip/nominal width: median 1.048 q90 3.772 | no widening 0.283
