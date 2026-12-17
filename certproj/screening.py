@@ -40,6 +40,9 @@ __all__ = ["Prepared", "prepare", "project_candidates", "classify_exact",
            "select_bracket", "select_cells"]
 
 
+BATCH_MAX = 1024            # largest round of the best-first search
+
+
 @dataclass
 class Prepared:
     """Everything computed once per catalogue, subspace and level."""
@@ -78,11 +81,7 @@ def prepare(F, alpha: float, r: int | None = None, cells: int | None = None,
 def project_candidates(P: Prepared, A, B):
     """Projected intercepts and slopes and the discarded radius: O(K d r)
     per candidate, no scenario touched."""
-    U, mu = P.proj.U, P.proj.mu
-    Bt = np.ascontiguousarray(B @ U)
-    At = np.ascontiguousarray(A + B @ mu)
-    gam = np.linalg.norm(B - Bt @ U.T, axis=2).max(axis=1)
-    return At, Bt, gam
+    return fast.project_all(A, B, P.proj.U, P.proj.mu)
 
 
 def _label(value, tau):
@@ -104,7 +103,11 @@ def _bracket_then_band(P, A, B, tau, lab, todo, info):
         return
     A1 = np.ascontiguousarray(A[todo]); B1 = np.ascontiguousarray(B[todo])
     At, Bt, gam = project_candidates(P, A1, B1)
-    surr = fast.exact_tvar_all(P.Zt, At, Bt, P.alpha)
+    nk = None
+    if P.tier is not None:            # boxes at hand: drop inactive surrogate pieces
+        At, Bt, nk = fast.active_on_boxes(P.tier.lo, P.tier.hi, At, Bt)
+        info["surrogate_pieces"] = float(nk.mean())
+    surr = fast.exact_tvar_all(P.Zt, At, Bt, P.alpha, nk=nk)
     half = gam * P.Ce
     eps = guard(surr, half, tau)
     below = surr + half < tau - eps
@@ -118,7 +121,8 @@ def _bracket_then_band(P, A, B, tau, lab, todo, info):
         val, nband = fast.band_tvar_all(
             P.F, P.Zt, P.proj.enorm, np.ascontiguousarray(A1[open_]),
             np.ascontiguousarray(B1[open_]), np.ascontiguousarray(At[open_]),
-            np.ascontiguousarray(Bt[open_]), gam[open_], P.alpha, Ft=P.Ft)
+            np.ascontiguousarray(Bt[open_]), gam[open_], P.alpha, Ft=P.Ft,
+            nk=None if nk is None else nk[open_])
         lab[idx] = _label(val, tau)
         info["band_mean"] = float(nband.mean() / P.proj.N)
 
@@ -171,7 +175,12 @@ def _best_first(low, evaluate, batch: int):
     batches, until the next lower bound exceeds the incumbent by more than
     the margin.  Every candidate not evaluated then has risk at least its
     lower bound, hence at least the incumbent, so the incumbent is a
-    minimiser.  Ties are broken by the smallest index among those evaluated."""
+    minimiser.  Ties are broken by the smallest index among those evaluated.
+
+    ``batch`` is the size of the first round; it doubles after every round
+    that does not end the search, up to BATCH_MAX.  Where the bound prunes
+    well the first round is the only one; where it does not (near-ties), small
+    rounds would leave threads waiting at the end of each."""
     order = np.argsort(low, kind="stable")
     best, jbest, n = np.inf, -1, 0
     while n < len(order):
@@ -183,6 +192,7 @@ def _best_first(low, evaluate, batch: int):
         if val[k] < best or (val[k] == best and idx[k] < jbest):
             best, jbest = float(val[k]), int(idx[k])
         n += len(idx)
+        batch = max(batch, min(2 * batch, BATCH_MAX))
     return jbest, best, n
 
 

@@ -13,6 +13,8 @@ K5  regressions for the defects of the code audit of 15 December 2026: atoms of
     temporary distortion objects; the tail count at integer tail masses;
     lp_norm by quadrature against the closed forms; the allocation guard.
 K6  compiled band fraction against certificate.certified_band.
+K7  findings of the independent audit, and the end-to-end procedures.
+K8  many pieces: the matrix-product route and the removal of surrogate pieces.
 Prints only; writes nothing.  Run from experiments/:
     python3 check_fast_kernels.py --casdatasets ../CASdatasets
 """
@@ -228,5 +230,46 @@ except ValueError:
 print(f"K7  independent audit (projection input, exact tail arithmetic, distortion end points and parameters, cell labels, band-based exact "
       f"evaluation, end-to-end classification and selection against the NumPy reference): {k7} failures in {n7:,} checks; "
       f"wide-band route used {wide7} times, gathered route {gath7} times; control (band built from 2% of the radius): {c7} wrong values")
+# K8: the matrix-product route of the evaluation routine (many pieces) and the removal of surrogate pieces on the cell boxes
+k8 = n8 = c8 = 0; rng8 = np.random.default_rng(8); kept8 = []
+for trial in range(40):
+    N8 = int(rng8.choice([300, 1024, 1025, 5000, 20_011])); d8 = int(rng8.choice([1, 3, 8, 30])); K8 = int(rng8.choice([13, 64, 65, 200, 701])); J8 = 6
+    r8 = int(rng8.integers(1, min(d8, 4) + 1)); al = float(rng8.choice([0.9, 0.99]))
+    F8 = rng8.standard_t(4, size=(N8, d8)) * np.arange(1, d8 + 1) ** -1.5
+    if trial % 5 == 0:
+        F8 = np.round(F8)
+    sup8 = rng8.random((J8, 1, d8)) < 0.6                             # coordinates a candidate does not use at all
+    A8 = rng8.normal(size=(J8, K8)) * 0.1; B8 = rng8.normal(size=(J8, K8, d8)) * sup8
+    if trial % 7 == 0:
+        B8[0] = 0.0                                                   # constant candidate: empty support
+    w8 = _weights(N8, _tvar(al)); val8 = np.stack([_Cand(A8[j], B8[j]).evaluate(F8) for j in range(J8)]); ref = np.array([_rho(v, w8) for v in val8])
+    close = lambda x: np.abs(x - ref) <= 1e-10 * (1 + np.abs(ref))
+    F8t = np.ascontiguousarray(F8.T)
+    n8 += 2 * J8; k8 += int(np.sum(~close(fast.exact_tvar_all(F8t, A8, B8, al)))) + int(np.sum(~close(fast.exact_spectral_all(F8t, A8, B8, w8))))
+    nk8 = rng8.integers(1, K8 + 1, J8); part = np.array([_rho(_Cand(A8[j, :nk8[j]], B8[j, :nk8[j]]).evaluate(F8), w8) for j in range(J8)])
+    n8 += J8; k8 += int(np.sum(np.abs(fast.exact_tvar_all(F8t, A8, B8, al, nk=nk8) - part) > 1e-10 * (1 + np.abs(part))))
+    P8 = screening.prepare(F8, al, r8, cells=48); At8, Bt8, g8 = screening.project_candidates(P8, A8, B8); U8, mu8 = P8.proj.U, P8.proj.mu
+    n8 += 1; k8 += int(not (np.allclose(Bt8, B8 @ U8, rtol=0, atol=1e-11) and np.allclose(At8, A8 + B8 @ mu8, rtol=0, atol=1e-11)
+                            and np.allclose(g8, np.linalg.norm(B8 - (B8 @ U8) @ U8.T, axis=2).max(axis=1), rtol=0, atol=1e-11)))
+    A2, B2, nk2 = fast.active_on_boxes(P8.tier.lo, P8.tier.hi, At8, Bt8)
+    A3, B3, nk3 = fast.active_on_boxes(0.5 * (P8.tier.lo + P8.tier.hi), 0.5 * (P8.tier.lo + P8.tier.hi), At8, Bt8)     # control: centres only
+    kept8.append(float(nk2.mean() / K8))
+    for j in range(J8):
+        full = (At8[j][None, :] + P8.proj.z @ Bt8[j].T).max(axis=1)
+        cut = (A2[j, :nk2[j]][None, :] + P8.proj.z @ B2[j, :nk2[j]].T).max(axis=1)
+        ctl = (A3[j, :nk3[j]][None, :] + P8.proj.z @ B3[j, :nk3[j]].T).max(axis=1)
+        tol8 = 1e-11 * (1 + np.abs(full).max())
+        n8 += 1; k8 += int(np.abs(full - cut).max() > tol8); c8 += int(np.abs(full - ctl).max() > tol8)
+    for mult in (1.0, 50.0):
+        v8, _ = fast.band_tvar_all(P8.F, P8.Zt, P8.proj.enorm, A8, B8, A2, B2, mult * g8, al, nk=nk2); n8 += J8; k8 += int(np.sum(~close(v8)))
+    lb8, ub8 = P8.tier.bounds_stacked(A8, B8, P8.g, al, "best"); sc8 = 1e-9 * (1 + np.abs(ref))
+    n8 += 2 * J8; k8 += int(np.sum(lb8 > ref + sc8)) + int(np.sum(ub8 < ref - sc8))
+    tau = float(np.median(ref)) + 1e-3
+    for fn in (screening.classify_exact, screening.classify_pass, screening.classify_tiered, screening.classify_cells):
+        n8 += J8; k8 += int(np.sum(fn(P8, A8, B8, tau)[0] != np.sign(ref - tau)))
+print(f"K8  many pieces (K = 13 to 701, d = 1 to 30): matrix-product route, piece counts, projection, removal of surrogate pieces on the cell boxes, "
+      f"band, bounds and classification against the NumPy reference: {k8} failures in {n8:,} checks; mean share of pieces kept {np.mean(kept8):.2f}; "
+      f"control (removal tested at box centres only): {c8} surrogates changed (must be > 0)")
+assert k8 == 0 and c8 > 0
 assert worst["k1"] < 1e-10 and worst["k2"] < 1e-10 and viol == 0 and c1 > 0 and c3 > 0 and k4 == 0 and k5 == 0 and k6 == 0 and k7 == 0 and c7 > 0 and wide7 > 0 and gath7 > 0
 print("all checks passed")

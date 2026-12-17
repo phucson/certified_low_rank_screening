@@ -19,6 +19,18 @@ subsample and scaled):
   cells    classify_cells   the same cell bounds, then plain exact evaluation
                             of those they leave open (no surrogate pass)
 
+With --oracle (used by exp22) a fifth time is reported, for a baseline that
+does not exist as a procedure: exact evaluation of every candidate on the
+pieces that attain the maximum at some scenario of this catalogue, with that
+set given free of charge.  Any exact method that first removes inactive
+pieces takes at least this long, whatever its removal costs.  The time of one
+way to find the set, a full pass that records the maximising piece, is
+reported beside it.
+
+`band` is the mean share of the scenarios at which the loss is evaluated for a
+candidate sent to the banded fallback; a wide band is not listed, the loss is
+then evaluated everywhere and the share counts as 1.
+
 Preprocessing (once per catalogue) is timed separately by calling
 `screening.prepare`: for `exact` the transposed copy of the catalogue; for
 `pass` also the projection, retained coordinates and catalogue constant; for
@@ -55,6 +67,13 @@ def pilot_threshold(F, pilot):
     return float(np.median(fast.exact_tvar_all(np.ascontiguousarray(F.T), A, B, ALPHA)))
 
 
+def active_sets(P, A, B):
+    """Pieces attaining the maximum at some scenario, moved to the front.
+    Returns (A, B, nk).  Costs a full pass with the piece recorded."""
+    nk, loA, loB = fast.active_on_rows(P.Ft, A, B)
+    return loA, loB, nk
+
+
 def measure(name, F, cands, pilot, a, rows, extra=None):
     A, B = fast.stack(cands)
     J, K, d = B.shape
@@ -85,6 +104,17 @@ def measure(name, F, cands, pilot, a, rows, extra=None):
         # the reference check of the baseline itself
         truth = np.where(np.abs(ref - tau) <= guard(ref, tau), 0, np.sign(ref - tau)).astype(int)
         assert np.array_equal(lab_exact[sub], truth), "exact labels differ from the NumPy reference"
+        orc = None
+        if getattr(a, "oracle", False):
+            ts_f, (Ao, Bo, nko) = timed(lambda: active_sets(P0, A, B), 1)
+            fast.exact_tvar_all(P0.Ft, Ao[:2], Bo[:2], ALPHA, nk=nko[:2])
+            ts_o, vo = timed(lambda: fast.exact_tvar_all(P0.Ft, Ao, Bo, ALPHA, nk=nko), a.repeat)
+            assert np.array_equal(np.sign(vo - tau), np.sign(np.where(lab_exact == 0, vo - tau, lab_exact))), "oracle labels differ"
+            orc = dict(active=float(nko.mean()), oracle=summary(ts_o), find_active=summary(ts_f),
+                       speedup_oracle=ratio(ex[J][0]["median"], summary(ts_o)["median"]))
+            print(f"    exact on the active pieces only, set given free: {orc['oracle']['median']:.3f} s "
+                  f"({orc['speedup_oracle']:.2f} x); finding the set by a full pass: {orc['find_active']['median']:.3f} s; "
+                  f"{orc['active']:.1f} of {K} pieces active on average")
         print(f"{'r':>2}{'cells':>6}{'J':>7} | {'prep pass':>9}{'prep tier':>10} | pass:{'time':>8}{'f':>7}{'band':>7}{'x':>6}{'x cold':>7}"
               f" | tiered:{'time':>8}{'f cell':>7}{'f brk':>7}{'band':>7}{'x':>6}{'x cold':>7} | cells+exact:{'time':>8}{'x':>6}{'x cold':>7}")
         for r in a.ranks:
@@ -120,6 +150,9 @@ def measure(name, F, cands, pilot, a, rows, extra=None):
                                speedup_pass=ratio(e, sp["median"]), speedup_tiered=ratio(e, st["median"]),
                                speedup_pass_cold=ratio(t0 + e, tp + sp["median"]),
                                speedup_tiered_cold=ratio(t0 + e, tt + st["median"]))
+                    row["surrogate_pieces"] = info_t.get("surrogate_pieces")
+                    if orc:
+                        row.update(orc)
                     if extra:
                         row.update(extra)
                     rows.append(row)

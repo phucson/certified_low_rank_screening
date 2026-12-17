@@ -86,6 +86,7 @@ STAGES=(
   "regime_grid|exp22_regime_grid.py|"
   "stability_in_N|exp23_stability_in_N.py|@CAS@"
   "selection_tiered_large|exp21_selection_tiered.py|@CAS@ -N 1000000 -J 100000 --J1 10000 --ranks 1 2 3 --repeat 3 --batch 1 64 --perms 0 --datasets treasury4 catastrophe --out ../results/selection_tiered_large.json"
+  "selection_near_ties|exp21_selection_tiered.py|@CAS@ -N 1000000 -J 20000 --J1 2000 --ranks 1 2 3 --repeat 3 --batch 64 --perms 0 --datasets treasury4 catastrophe --spread 1 0.1 0.03 0.01 0.001 --out ../results/selection_near_ties.json"
   "endtoend_classification|exp24_endtoend_classification.py|@CAS@"
   "endtoend_classification_N1e7|exp24_endtoend_classification.py|@CAS@ -N 10000000 -J 512 --Jgrid 64 --repeat 2 --threads 32 --datasets treasury catastrophe --out ../results/endtoend_classification_N1e7.json"
 )
@@ -96,6 +97,7 @@ declare -A CAPTION=(
   [regime_grid]="revision: regime table over K, d and the factor spectrum, every time one end-to-end call (long)"
   [selection_tiered]="revision: selection of a minimiser, design of Table 2, every time one end-to-end call"
   [selection_tiered_large]="revision: the same with 100,000 candidates at N = 10^6 (10,000 on one thread) (long)"
+  [selection_near_ties]="revision: selection when the risks are drawn together towards the minimum, N = 10^6 (long)"
   [endtoend_classification]="revision: threshold classification at N = 10^6, exact / pass / tiered, every time one end-to-end call (long)"
   [endtoend_classification_N1e7]="revision: the same at N = 10^7, 32 threads (long)"
   [table2_treasury]="main text, Table 2 (Treasury block)"

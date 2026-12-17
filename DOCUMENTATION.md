@@ -563,3 +563,19 @@ Experiments. Every time is one call of one of these procedures on the whole popu
 - `exp21_selection_tiered.py` (rewritten): selection of a minimiser, by batch size.
 - `exp22_regime_grid.py` (rewritten): the same classification over K, d, the spectral decay and long-only or signed slopes, with the same J in every cell and distinct slopes for every piece.
 - `check_fast_kernels.py`, block K7: regression tests of every item above, with a control that must fail.
+
+### Added on 17 December 2026 (version 1.5.0)
+
+Timings of earlier versions are not comparable with those of 1.5.0: the exact baseline they used was up to 17 times slower than it can be (many pieces, d >= 50) and about 1.6 to 2.3 times slower on the Treasury and catastrophe candidates.
+
+- `fast._eval_block`: the single evaluation routine is now a tiled matrix product (64 pieces by 256 scenarios, double precision) on the coordinates the candidate uses, in buffers aligned to 64 bytes. Exact evaluation, surrogate, band, cell bounds and band fractions all use it. It needs `threadpoolctl`, to keep BLAS on one thread inside the Numba threads; without it the former loop is used, with the same values.
+- `fast.set_threads(n)` also sets the threads of the BLAS behind NumPy. Before, the NumPy steps of a "one-thread" run (projection, preprocessing) could use every core.
+- `fast.project_all(A, B, U, mu)` -> `(At, Bt, gam)`: projected intercepts, slopes and discarded radii, compiled.
+- `fast.active_on_boxes(lo, hi, At, Bt)` -> `(A, B, nk)`: removes the pieces of a surrogate that attain its maximum nowhere in the cell boxes. In each box a piece is dropped if its difference to the piece largest at the centre is negative on the whole box. The surrogate is unchanged at every scenario. Used by `classify_tiered`, where the boxes exist already; `classify_pass` has none and keeps all pieces.
+- `nk=` in `exact_tvar_all` and `band_tvar_all`: number of pieces used per candidate.
+- `fast.band_tvar_all`: one pass over the retained coordinates instead of three over an array of length N; only the coordinates the candidate uses are read on the band; a band wider than 20% of the scenarios (50% for candidates with 100 coefficients or more) is not listed and the loss is evaluated everywhere. The second value returned is now the number of scenarios at which the loss was evaluated (N in that case), not the size of the band; `band_fraction_all` gives the latter.
+- `fast.active_on_rows(Ft, A, B)` -> `(nk, A, B)`: pieces that attain the maximum at some scenario. A full pass, for the comparison in `exp22` only.
+- `screening._best_first`: rounds double up to 1,024 candidates while the search goes on.
+- `exp22_regime_grid.py`: 256 candidates (64 also timed), `classify_cells` included, and in every cell the time of exact evaluation on the active pieces alone with that set given free of charge (a lower bound for any exact method that removes inactive pieces), with the cost of finding the set by a full pass.
+- `exp21_selection_tiered.py --spread`, stage `selection_near_ties`: populations whose risks are drawn together towards the minimum by adding constants.
+- `check_fast_kernels.py`, block K8: many pieces, with a control that must fail.

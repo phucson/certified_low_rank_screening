@@ -1,9 +1,9 @@
 """Regime table: where screening pays and where it does not, over the number
 of pieces K, the dimension d and the decay of the factor spectrum.
 
-The task and the three procedures are those of exp24 (labels against a
+The task and the four procedures are those of exp24 (labels against a
 threshold fixed in advance from an independent pilot population; exact,
-pass, tiered; every time is one call on the whole population).  The grid is
+pass, tiered, cells; every time is one call on the whole population).  The grid is
 a fixed-size slice: the same number of candidates J in every cell, so that
 a ratio does not change from cell to cell because the population did.
 
@@ -19,11 +19,12 @@ most 16 distinct slopes, so that K = 5,000 pieces were duplicates and exact
 evaluation was charged for work no implementation would do.)  Two variants:
 `long` (nonnegative slopes: exposures of one sign, aligned with the leading
 factor) and `signed` (slopes of both signs).  The number of pieces that are
-active at some scenario is reported (`active`, mean over eight candidates):
-it is the effective K, and it is far below K when K is large, because most
-of many random pieces are dominated.  That is a property of max-affine
-losses with many pieces, not of the method, and it is reported so that the
-reader can see it.
+active at some scenario is reported (`active`, mean over the candidates): it
+is the effective K, and it is far below K when K is large, because most of
+many random pieces are dominated.  A baseline that knew the active pieces
+would be faster; the time of exact evaluation on them, with the set given
+free of charge, is reported in every cell (`free set`), with the cost of one
+way to find the set (`find`).  See exp24, option --oracle.
 
 One-thread times are measured only in cells where one exact call is
 expected to stay under --one-thread-budget seconds; the others are marked
@@ -42,7 +43,7 @@ from exp20_spectral_decay import catalogue
 from exp24_endtoend_classification import measure
 from _timing import peak_rss_gb
 
-RATE = 7.5e9          # multiply-adds per second of one thread in the exact kernel, for the budget only
+RATE = 8e10           # multiply-adds per second of one thread in the exact kernel, for the budget only
 
 
 def population(J, d, K, seed, signed):
@@ -61,15 +62,11 @@ def population(J, d, K, seed, signed):
     return out
 
 
-def active_pieces(F, cands, n=8):
-    """Mean number of pieces that attain the maximum at some scenario."""
-    return float(np.mean([len(np.unique(np.argmax(c.a[None, :] + F @ c.b.T, axis=1))) for c in cands[:n]]))
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-N", type=int, default=100_000)
-    ap.add_argument("-J", type=int, default=64)
+    ap.add_argument("-J", type=int, default=256)
+    ap.add_argument("--Jgrid", type=int, nargs="*", default=[64], help="smaller population sizes also timed in full")
     ap.add_argument("--K", type=int, nargs="+", default=[5, 125, 625, 5000])
     ap.add_argument("--d", type=int, nargs="+", default=[8, 50, 200])
     ap.add_argument("--decays", type=float, nargs="+", default=[4.0, 2.0, 1.0])
@@ -84,7 +81,7 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="../results/regime_grid.json")
     a = ap.parse_args()
-    a.Jgrid = []
+    a.oracle = True
     assert_version()
     if not fast.HAVE_NUMBA:
         sys.exit("this experiment needs Numba")
@@ -98,33 +95,38 @@ if __name__ == "__main__":
                 for variant in a.variants:
                     cands = population(a.J, d, K, a.seed + 2, variant == "signed")
                     pilot = population(a.pilot, d, K, a.seed + 9002, variant == "signed")
-                    act = active_pieces(F, cands)
                     one = a.N * K * d * a.J / RATE <= a.one_thread_budget
                     a.threads = [t for t in all_threads if t > 1 or one]
                     a.repeat = all_repeat if a.N * K * d * a.J / RATE <= 400 else 1
                     measure(f"decay k^(-{decay:g}), d={d}, K={K}, {variant}; variance in ranks 1-3: "
-                            f"{shares[0]:.3f} {shares[1]:.3f} {shares[2]:.3f}; active pieces {act:.1f}"
+                            f"{shares[0]:.3f} {shares[1]:.3f} {shares[2]:.3f}"
                             + ("" if one else "; one thread not measured (over budget)"),
                             F, cands, pilot, a, rows,
-                            extra=dict(decay=decay, variant=variant, active_pieces=act,
+                            extra=dict(decay=decay, variant=variant,
                                        variance_share=[float(x) for x in shares], one_thread_measured=bool(one)))
     a.threads, a.repeat = all_threads, all_repeat
 
-    print("\n=== summary: best rank of the tiered procedure in each cell, chosen after the fact (an oracle over the "
-          "ranks tried, not a rank-selection rule); x = exact time / procedure time, call only; cold = with preprocessing")
-    print(f"{'decay':>6}{'d':>5}{'K':>6}{'variant':>8}{'active':>8}{'thr':>5} |{'exact s':>9} | tiered:{'r':>3}{'f cell':>8}{'x':>7}{'cold':>7}"
-          f" | pass:{'r':>3}{'f':>7}{'x':>7}{'cold':>7}")
-    keys = sorted({(r["decay"], r["d"], r["K"], r["variant"], r["threads"]) for r in rows},
+    print(f"\n=== summary at J = {a.J}: best rank of each procedure in each cell, chosen after the fact (an oracle over the ranks "
+          "tried, not a rank-selection rule); x = exact time / procedure time, call only; cold = with preprocessing; "
+          "free set = exact evaluation on the active pieces only, the set given free of charge; find = time of a full pass "
+          "that finds the set / exact time")
+    print(f"{'decay':>6}{'d':>5}{'K':>6}{'variant':>8}{'thr':>5} |{'exact s':>9} | tiered:{'r':>3}{'f cell':>8}{'pieces':>8}{'x':>7}{'cold':>7}"
+          f" | cells+exact:{'r':>3}{'x':>7}{'cold':>7} | pass:{'r':>3}{'x':>7}{'cold':>7} |{'active':>8}{'free set':>9}{'find':>6}")
+    rows_J = [r for r in rows if r["J"] == a.J]
+    keys = sorted({(r["decay"], r["d"], r["K"], r["variant"], r["threads"]) for r in rows_J},
                   key=lambda k: (-k[0], k[1], k[2], k[3], k[4]))
     for k in keys:
-        sub = [r for r in rows if (r["decay"], r["d"], r["K"], r["variant"], r["threads"]) == k]
-        bt = max(sub, key=lambda r: r["speedup_tiered_cold"]); bp = max(sub, key=lambda r: r["speedup_pass_cold"])
-        print(f"{k[0]:>6g}{k[1]:>5}{k[2]:>6}{k[3]:>8}{bt['active_pieces']:>8.1f}{k[4]:>5} |{bt['exact']['median']:>9.3f} |"
-              f"{bt['rank']:>10}{bt['tiered_cells']:>8.3f}{bt['speedup_tiered']:>7.2f}{bt['speedup_tiered_cold']:>7.2f}"
-              f" |{bp['rank']:>8}{bp['pass_certified']:>7.3f}{bp['speedup_pass']:>7.2f}{bp['speedup_pass_cold']:>7.2f}")
+        sub = [r for r in rows_J if (r["decay"], r["d"], r["K"], r["variant"], r["threads"]) == k]
+        bt, bc, bp = (max(sub, key=lambda r: r[f"speedup_{q}_cold"]) for q in ("tiered", "cells", "pass"))
+        sp = bt["surrogate_pieces"]
+        print(f"{k[0]:>6g}{k[1]:>5}{k[2]:>6}{k[3]:>8}{k[4]:>5} |{bt['exact']['median']:>9.3f} |"
+              f"{bt['rank']:>10}{bt['tiered_cells']:>8.3f}{(float('nan') if sp is None else sp):>8.1f}{bt['speedup_tiered']:>7.2f}{bt['speedup_tiered_cold']:>7.2f}"
+              f" |{bc['rank']:>15}{bc['speedup_cells']:>7.2f}{bc['speedup_cells_cold']:>7.2f}"
+              f" |{bp['rank']:>8}{bp['speedup_pass']:>7.2f}{bp['speedup_pass_cold']:>7.2f}"
+              f" |{bt['active']:>8.1f}{bt['speedup_oracle']:>9.2f}{bt['find_active']['median'] / bt['exact']['median']:>6.2f}")
     print(f"\npeak resident memory {peak_rss_gb():.1f} GB")
     dump(a.out, rows,
-         dict(N=a.N, J=a.J, K=a.K, d=a.d, decays=a.decays, variants=a.variants, ranks=a.ranks, cells=a.cells,
+         dict(N=a.N, J=a.J, Jgrid=a.Jgrid, K=a.K, d=a.d, decays=a.decays, variants=a.variants, ranks=a.ranks, cells=a.cells,
               threads=all_threads, one_thread_budget_s=a.one_thread_budget, repeat=a.repeat, pilot=a.pilot, seed=a.seed,
               seeds=dict(catalogue=a.seed, population=a.seed + 2, pilot_population=a.seed + 9002),
               catalogue="Student-t factors, covariance eigenvalues k^(-a)",

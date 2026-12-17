@@ -256,6 +256,7 @@ class CellTier:
                 Wsum[:, code] = np.bincount(lab, weights=wi, minlength=self.M)
             self._qnorm = np.linalg.norm(z - self.zbar[lab], axis=1)
         self.mass = cnt / N
+        self.lo, self.hi = lo, hi                          # box of every cell
         V, W = [], []
         for code in range(2 ** r):
             eta = np.array([(code >> k) & 1 for k in range(r)])
@@ -352,10 +353,7 @@ class CellTier:
         if upper is None:
             return lb, None
         want_v, want_q = upper in ("vertex", "best"), upper in ("quantised", "best")
-        U, mu = self.proj.U, self.proj.mu
-        Bt = np.ascontiguousarray(B @ U)                           # (J, K, r)
-        At = np.ascontiguousarray(A + B @ mu)
-        gam = np.linalg.norm(B - Bt @ U.T, axis=2).max(axis=1)
+        At, Bt, gam = fast.project_all(A, B, self.proj.U, self.proj.mu)
         Ce, Cq = self.constants(g)
         uv = (_risk(self._T["V"], self.W, At, Bt, g, alpha, chunk, self.max_gb)
               + gam * Ce if want_v else None)
