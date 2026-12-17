@@ -1,0 +1,48 @@
+
+=== yields: {'first': '1985-11-26', 'last': '2026-12-11', 'days': 10246, 'distinct': 10246, 'sha256': 'cc9264cb2442fcfad2cce2dd17bc65e668c5a9374a0f9441e87e8e7236475253'}
+  yields      m=5   r=1: variance 0.879  bracket 0.030  cells 0.500  band 1.000
+  yields      m=5   r=2: variance 0.956  bracket 0.070  cells 0.555  band 0.397
+  yields      m=5   r=3: variance 0.986  bracket 0.177  cells 0.662  band 0.043
+  yields      m=5   r=4: variance 0.996  bracket 0.315  cells 0.723  band 0.021
+  yields      m=15  r=1: variance 0.879  bracket 0.000  cells 0.472  band 0.774
+  yields      m=15  r=2: variance 0.956  bracket 0.025  cells 0.517  band 0.049
+  yields      m=15  r=3: variance 0.986  bracket 0.113  cells 0.593  band 0.025
+  yields      m=15  r=4: variance 0.996  bracket 0.312  cells 0.695  band 0.015
+  yields m=15 N=1,000,000 d=30 K=5 J=8,192 1 thread(s): exact 32.21 s
+     r=1 cells then exact    16.98 s  x  1.90  with preprocessing  1.87  cells resolve 0.474
+     r=1 full screen         48.92 s  x  0.66  with preprocessing  0.66  cells resolve 0.474
+     r=2 cells then exact    15.53 s  x  2.07  with preprocessing  2.04  cells resolve 0.527
+     r=2 full screen         28.40 s  x  1.13  with preprocessing  1.13  cells resolve 0.527
+     r=3 cells then exact    13.59 s  x  2.37  with preprocessing  2.32  cells resolve 0.591
+     r=3 full screen         20.83 s  x  1.55  with preprocessing  1.53  cells resolve 0.591
+  yields m=15 N=1,000,000 d=30 K=5 J=8,192 32 thread(s): exact 2.37 s
+     r=1 cells then exact     1.31 s  x  1.81  with preprocessing  1.55  cells resolve 0.474
+     r=1 full screen          4.27 s  x  0.55  with preprocessing  0.53  cells resolve 0.474
+     r=2 cells then exact     1.14 s  x  2.07  with preprocessing  1.71  cells resolve 0.527
+     r=2 full screen          2.63 s  x  0.90  with preprocessing  0.83  cells resolve 0.527
+     r=3 cells then exact     1.06 s  x  2.24  with preprocessing  1.76  cells resolve 0.591
+     r=3 full screen          1.69 s  x  1.40  with preprocessing  1.20  cells resolve 0.591
+
+=== industries: {'first': '19710312', 'last': '20261030', 'days': 14028, 'distinct': 14028, 'sha256': '40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353'}
+  industries  m=5   r=1: variance 0.529  bracket 0.000  cells 0.290  band 1.000
+  industries  m=5   r=2: variance 0.593  bracket 0.000  cells 0.295  band 1.000
+  industries  m=5   r=3: variance 0.635  bracket 0.000  cells 0.307  band 1.000
+  industries  m=5   r=4: variance 0.668  bracket 0.000  cells 0.307  band 1.000
+  industries  m=24  r=1: variance 0.529  bracket 0.000  cells 0.370  band 1.000
+  industries  m=24  r=2: variance 0.593  bracket 0.000  cells 0.393  band 1.000
+  industries  m=24  r=3: variance 0.635  bracket 0.000  cells 0.385  band 1.000
+  industries  m=24  r=4: variance 0.668  bracket 0.000  cells 0.390  band 1.000
+  industries m=24 N=1,000,000 d=49 K=5 J=8,192 1 thread(s): exact 47.42 s
+     r=1 cells then exact    28.83 s  x  1.64  with preprocessing  1.63  cells resolve 0.390
+     r=1 full screen         86.60 s  x  0.55  with preprocessing  0.55  cells resolve 0.390
+     r=2 cells then exact    28.49 s  x  1.66  with preprocessing  1.65  cells resolve 0.403
+     r=2 full screen         88.57 s  x  0.54  with preprocessing  0.53  cells resolve 0.403
+     r=3 cells then exact    30.42 s  x  1.56  with preprocessing  1.54  cells resolve 0.365
+     r=3 full screen         90.54 s  x  0.52  with preprocessing  0.52  cells resolve 0.365
+  industries m=24 N=1,000,000 d=49 K=5 J=8,192 32 thread(s): exact 3.41 s
+     r=1 cells then exact     2.12 s  x  1.61  with preprocessing  1.41  cells resolve 0.390
+     r=1 full screen          8.50 s  x  0.40  with preprocessing  0.39  cells resolve 0.390
+     r=2 cells then exact     2.11 s  x  1.61  with preprocessing  1.39  cells resolve 0.403
+     r=2 full screen          7.23 s  x  0.47  with preprocessing  0.46  cells resolve 0.403
+     r=3 cells then exact     2.34 s  x  1.45  with preprocessing  1.26  cells resolve 0.365
+     r=3 full screen          7.39 s  x  0.46  with preprocessing  0.45  cells resolve 0.365
