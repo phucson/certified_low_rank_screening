@@ -3,3 +3,4 @@ __pycache__/
 CASdatasets/
 results/*.json
 .ipynb_checkpoints/
+data_external/
