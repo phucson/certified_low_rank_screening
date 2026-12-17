@@ -39,7 +39,7 @@
 /home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
   df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
 
-=== N=40,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [25 s]
+=== N=40,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [8 s]
 --- Treasury, m=4, J=400
   r               f          f cell              beta            beta_U
   1    0.223 (0.004)    0.694 (0.005)    0.1081 (0.0024)    0.1386 (0.0034)
@@ -99,7 +99,7 @@
 /home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
   df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
 
-=== N=100,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [40 s]
+=== N=100,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [16 s]
 --- Treasury, m=4, J=400
   r               f          f cell              beta            beta_U
   1    0.219 (0.005)    0.690 (0.005)    0.1087 (0.0017)    0.1392 (0.0017)
@@ -159,7 +159,7 @@
 /home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
   df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
 
-=== N=1,000,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [277 s]
+=== N=1,000,000: 20 catalogues (seeds 1..20), 512 cells; mean (s.d.) over the catalogues   [225 s]
 --- Treasury, m=4, J=400
   r               f          f cell              beta            beta_U
   1    0.221 (0.003)    0.691 (0.003)    0.1082 (0.0006)    0.1387 (0.0007)
@@ -189,7 +189,7 @@
 /home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
   df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
 
-=== N=10,000,000: 5 catalogues (seeds 1..5), 512 cells; mean (s.d.) over the catalogues   [853 s]
+=== N=10,000,000: 5 catalogues (seeds 1..5), 512 cells; mean (s.d.) over the catalogues   [751 s]
 --- Treasury, m=4, J=400
   r               f          f cell              beta            beta_U
   1    0.223 (0.000)    0.693 (0.000)    0.1082 (0.0003)    0.1386 (0.0003)

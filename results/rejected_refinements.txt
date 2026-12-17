@@ -4,7 +4,7 @@ nominal certified fraction f = 0.697, 303 unresolved
 (1) coherence-free: recovers a factor 2.23-2.52 (median 2.36)
 (3) tight envelope: re-certifies 161 of 303 (53.1%), lifting f from 0.697 to 0.858; mean tightening 2.43x
     pilot certificate (TVaR(0.99), 99% simultaneous confidence over 303 candidates and 5 exceedance counts; delta = 6.60e-06):
-    the bound can differ from the tight envelope only if n0 > 1,187
+    the bound can differ from the tight envelope only if n0 >= 1,187
          n0   n0/N                   k  active    valid  ratio: min  median    max  re-certified      f
         200  0.005                 1,2       0  303/303       1.000   1.000  1.000           161  0.858
       1,000  0.025             1,3,5,8       0  303/303       1.000   1.000  1.000           161  0.858

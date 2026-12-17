@@ -588,3 +588,4 @@ Timings of earlier versions, 1.5.0 included, are superseded.
 - `Projection`: residual norms are compiled; the residual matrix `E` is formed only when it is asked for.
 - `exp24`: 8,192 candidates, with 512 and 2,048 also timed. `exp17` is no longer a stage.
 - `check_fast_kernels.py`, K8: grouped evaluation.
+- `exp25_wasserstein_rules.py`, stage `wasserstein_rules`: certified shares of the first-order and second-order robust rules, and the width of the undecided strip at order two.

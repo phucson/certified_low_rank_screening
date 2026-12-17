@@ -1,5 +1,5 @@
 (a) W_1 increment, LP in quantile space, M=2000, radius=0.1
-    TVaR(0.99)     LP    10.000000   rho*iota    10.000000   rel.err 3.35e-13
+    TVaR(0.99)     LP    10.000000   rho*iota    10.000000   rel.err 0.00e+00
     dual-power 6   LP     0.599250   rho*iota     0.599993   rel.err 1.24e-03
 
     dual-power residual against grid size
