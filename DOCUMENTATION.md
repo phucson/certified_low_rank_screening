@@ -588,4 +588,9 @@ Timings of earlier versions, 1.5.0 included, are superseded.
 - `Projection`: residual norms are compiled; the residual matrix `E` is formed only when it is asked for.
 - `exp24`: 8,192 candidates, with 512 and 2,048 also timed. `exp17` is no longer a stage.
 - `check_fast_kernels.py`, K8: grouped evaluation.
+- 1.6.1: cell bounds that contradict each other beyond the margin (rounding) decide nothing; a band shorter than the tail count is evaluated in full; a search returns the smallest index among equal minimisers evaluated; `exp25` uses only exactly active pieces. None of these cases occurs in the reported runs.
+- `exp26_portfolio_loop.py`, stage `portfolio_loop`: a book built in 20 steps, the risk of every candidate changing at each.
+- `exp27_real_highdim.py`, stages `real_highdim_K5`, `real_highdim_K125`: 30 yields and 49 industry portfolios. The two public files are not redistributed: put them in `data_external/` (Federal Reserve `feds200628.csv`; French data library, 49 industry portfolios, daily).
+- `exp28_column_generation.py`, stages `column_generation_check`, `column_generation`, `column_generation_N1e6`: column generation for a TVaR portfolio over a library, exact against screened pricing.
+- `exp29_projection_ablation.py`, stage `projection_ablation`: cell bounds on a partition of all coordinates against one of the retained coordinates.
 - `exp25_wasserstein_rules.py`, stage `wasserstein_rules`: certified shares of the first-order and second-order robust rules, and the width of the undecided strip at order two.

@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 
-REQUIRED_VERSION = "1.6.0"
+REQUIRED_VERSION = "1.6.1"
 
 # What counts as code when asking whether the tree is modified.  The outputs
 # under results/ are rewritten by every run and are deliberately left out.

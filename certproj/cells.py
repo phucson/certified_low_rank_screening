@@ -21,7 +21,7 @@ quantised certificate, vertex upper bound with labelled corners).
 
 Cost per candidate: O(M K d) for the lower bound, O(M K r) and O(2^r M K r)
 for the two upper bounds, plus the weighted evaluation of the measure on the
-atoms.  Preprocessing is O(N d r + N 2^r) once per catalogue and partition.
+atoms.  Preprocessing is O(N d r + N r 2^r) once per catalogue and partition.
 """
 from __future__ import annotations
 

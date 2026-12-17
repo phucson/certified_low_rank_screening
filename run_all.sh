@@ -85,10 +85,24 @@ STAGES=(
   "wasserstein_rules|exp25_wasserstein_rules.py|@CAS@"
   "endtoend_classification|exp24_endtoend_classification.py|@CAS@ -J 8192 --Jgrid 512 2048"
   "endtoend_classification_N1e7|exp24_endtoend_classification.py|@CAS@ -N 10000000 -J 512 --Jgrid 64 --repeat 2 --threads 32 --datasets treasury catastrophe --out ../results/endtoend_classification_N1e7.json"
+  "portfolio_loop|exp26_portfolio_loop.py|@CAS@"
+  "real_highdim_K5|exp27_real_highdim.py|--yields ../data_external/feds200628.csv --industries ../data_external/49_Industry_Portfolios_daily_CSV.zip -K 5 --threads 1 32 --out ../results/real_highdim_K5.json"
+  "real_highdim_K125|exp27_real_highdim.py|--yields ../data_external/feds200628.csv --industries ../data_external/49_Industry_Portfolios_daily_CSV.zip -K 125 --threads 32 --out ../results/real_highdim_K125.json"
+  "column_generation_check|exp28_column_generation.py|@CAS@ -N 2000 -J 200 --cells 64 --threads 1 --repeat 1 --alphas 0.99 0.95 0.9 --full-lp 1000000 --out ../results/column_generation_check.json"
+  "column_generation|exp28_column_generation.py|@CAS@ --alphas 0.99 0.95"
+  "column_generation_N1e6|exp28_column_generation.py|@CAS@ -N 1000000 --alphas 0.99 0.95 --out ../results/column_generation_N1e6.json"
+  "projection_ablation|exp29_projection_ablation.py|@CAS@ --yields ../data_external/feds200628.csv --industries ../data_external/49_Industry_Portfolios_daily_CSV.zip"
 )
 
 # What each stage feeds, printed as a banner so the log maps onto the paper.
 declare -A CAPTION=(
+  [portfolio_loop]="revision: a book built in 20 steps, exact against screened selection (long)"
+  [real_highdim_K5]="revision: 30 yields and 49 industry portfolios, five pieces (long)"
+  [real_highdim_K125]="revision: the same with 125 pieces"
+  [column_generation_check]="revision: column generation against the linear program with every column"
+  [column_generation]="revision: column generation, exact against screened pricing, N = 10^5"
+  [column_generation_N1e6]="revision: the same at N = 10^6 (long)"
+  [projection_ablation]="revision: cell bounds with and without projection (long)"
   [stability_in_N]="revision: certified share and band fraction measured at N = 4x10^4 to 10^7 (long)"
   [regime_grid]="revision: regime table over K, d and the factor spectrum, every time one end-to-end call (long)"
   [selection_tiered]="revision: selection of a minimiser, design of Table 2, every time one end-to-end call"

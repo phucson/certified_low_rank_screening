@@ -26,7 +26,7 @@ for nm, F, C in (("Treasury m=4", tr, bond_books(400, 4, K=5, seed=104)), ("Trea
         P = Projection(F, r); Ce = top(P.enorm); Sj, h, root = [], [], []
         for c in C:
             bt = c.b @ P.U; V = P.z @ bt.T + (c.a + c.b @ P.mu); s = V.max(1); nb = np.linalg.norm(c.b, axis=1)
-            act = np.where(V >= s[:, None] - 1e-11 * (1 + np.abs(s[:, None])), nb, -1.0).max(1)
+            act = np.where(V == s[:, None], nb, -1.0).max(1)
             o = np.lexsort((act, s))[N - m:]                       # ties by increasing slope norm
             Sj.append(s[o].mean()); h.append(np.linalg.norm(c.b - bt @ P.U.T, axis=1).max() * Ce)
             root.append(np.sqrt((act[o] ** 2).sum() / (N * (1 - AL) ** 2)))   # A_j at k = 2

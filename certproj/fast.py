@@ -362,10 +362,20 @@ if HAVE_NUMBA:
                 if up[i] >= tau:
                     idx[nb] = idx[i]
                     nb += 1
-            vals = _aligned(1, nb)[0]
-            _eval_rows(Ft, idx, nb, a, b, vals, ws)
-            res[0] = _top_tail(vals, nb, tail_mass, m)
-            res[1] = nb
+            if nb >= m:
+                vals = _aligned(1, nb)[0]
+                _eval_rows(Ft, idx, nb, a, b, vals, ws)
+                res[0] = _top_tail(vals, nb, tail_mass, m)
+                res[1] = nb
+            else:                                # band short by rounding
+                full = np.empty(N)
+                for lo in range(0, N, BLK):
+                    hi = min(N, lo + BLK)
+                    _eval_block(Ft, lo, hi, a, b, best, ws)
+                    for i in range(hi - lo):
+                        full[lo + i] = best[i]
+                res[0] = _top_tail(full, N, tail_mass, m)
+                res[1] = N
 
     @njit(parallel=True, cache=True)
     def _band_tvar_all(Ft, Zt, Zst, enorm, est, A, B, At, Bt, nk, gam, tail_mass, m,

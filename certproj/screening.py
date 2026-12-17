@@ -136,6 +136,15 @@ def classify_pass(P: Prepared, A, B, tau: float):
     return lab, info
 
 
+def _drop_contradictions(below, above, lb, ub):
+    """A lower bound above the upper bound by more than the margin can only be
+    rounding (large terms that cancel).  Such a pair decides nothing: the
+    candidate is left open."""
+    bad = ~(lb <= ub + guard(lb, ub))            # also catches nan
+    below &= ~bad
+    above &= ~bad
+
+
 def classify_tiered(P: Prepared, A, B, tau: float, upper: str = "vertex"):
     """Cell bounds first, without touching the scenarios; then the bracket
     and the banded fallback on what they leave open."""
@@ -143,6 +152,7 @@ def classify_tiered(P: Prepared, A, B, tau: float, upper: str = "vertex"):
     eps = guard(lb, ub, tau)
     below = ub < tau - eps
     above = lb > tau + eps
+    _drop_contradictions(below, above, lb, ub)
     lab = np.zeros(len(A), dtype=np.int8)
     lab[below] = -1
     lab[above] = 1
@@ -159,6 +169,7 @@ def classify_cells(P: Prepared, A, B, tau: float, upper: str = "vertex"):
     eps = guard(lb, ub, tau)
     below = ub < tau - eps
     above = lb > tau + eps
+    _drop_contradictions(below, above, lb, ub)
     lab = np.zeros(len(A), dtype=np.int8)
     lab[below] = -1
     lab[above] = 1
@@ -188,9 +199,10 @@ def _best_first(low, evaluate, batch: int):
             break
         idx = order[n:n + batch]
         val = evaluate(idx)
-        k = int(np.argmin(val))
-        if val[k] < best or (val[k] == best and idx[k] < jbest):
-            best, jbest = float(val[k]), int(idx[k])
+        v = float(val.min())
+        k = int(idx[val == v].min())
+        if v < best or (v == best and k < jbest):
+            best, jbest = v, k
         n += len(idx)
         batch = max(batch, min(2 * batch, BATCH_MAX))
     return jbest, best, n

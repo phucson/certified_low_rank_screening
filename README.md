@@ -10,7 +10,7 @@ Reference implementation for *Certified Low-Rank Screening of Spectral Risk Meas
 ## The problem, in one paragraph
 
 Selecting a reinsurance programme, screening business units against risk limits,
-or generating columns in a risk-constrained optimisation all share one
+or pricing columns in a risk-averse portfolio problem all share one
 computational core: evaluating a spectral risk measure of a max-affine loss
 
 ```
@@ -18,10 +18,7 @@ P_j(F) = max_t ( a_jt + b_jt' F ),        F in R^d
 ```
 
 repeatedly, across thousands of candidates sharing one N-scenario catalogue.
-Each evaluation costs `Θ(N K d)`, and with `d ≥ 2` **no sublinear exact query
-structure exists** under near-linear storage in the semigroup model — the tail
-of a convex loss is the complement of a polytope, so a tail query is a simplex
-range-counting query.
+Each direct evaluation costs `Θ(N K d)`.
 
 This code gives up exactness, but only in a way that is *quantified*.
 
