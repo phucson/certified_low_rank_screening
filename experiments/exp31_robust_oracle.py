@@ -120,11 +120,11 @@ if __name__ == "__main__":
         for nm, sel in (("< d", False), ("d", True)):
             g = [r for r in rows if r["kind"] == kind and r["full_rank"] == sel]
             lo = np.array([(r["R"] - r["L"]) / r["scale"] if r["scale"] > 0 else 0.0 for r in g]); hi = np.array([(r["U"] - r["R"]) / r["scale"] if r["scale"] > 0 else 0.0 for r in g])
-            v = sum(r["viol_low"] > 0 or r["viol_up"] > 0 for r in g); tl, tu = float(np.mean(np.abs(lo) < 1e-6)), float(np.mean(np.abs(hi) < 1e-6))
+            v = int(sum(r["viol_low"] > 0 or r["viol_up"] > 0 for r in g)); tl, tu = float(np.mean(np.abs(lo) < 1e-6)), float(np.mean(np.abs(hi) < 1e-6))
             summ.append(dict(kind=kind, rank=nm, n=len(g), violations=v, low_median=float(np.median(lo)), low_max=float(lo.max()), up_median=float(np.median(hi)), up_max=float(hi.max()), low_tight=tl, up_tight=tu))
             print(f"{kind:<18} {nm:<6} {len(g):>5} {v:>5} {np.median(lo):>13.4f} {lo.max():>12.4f} {np.median(hi):>13.4f} {hi.max():>12.4f} {tl:>8.2f} {tu:>8.2f}")
     # control that must fail: a lower bound that takes every piece as active (L = U - 2 gamma C^e) is not valid
-    g = [r for r in rows if r["kind"] == "generic" and r["full_rank"]]; bad = sum(r["U"] - r["R"] > 1e-6 * (1 + abs(r["R"])) + r["solver_gap"] for r in g)
+    g = [r for r in rows if r["kind"] == "generic" and r["full_rank"]]; bad = int(sum(r["U"] - r["R"] > 1e-6 * (1 + abs(r["R"])) + r["solver_gap"] for r in g))
     print(f"\ncontrol (every piece taken as active, full rank, generic): above the reference in {bad} of {len(g)}"); assert bad > 0
     assert not V, V[:3]
     dump(a_.out, rows, dict(vars(a_), summary=summ, control_fails=bad, control_n=len(g), closed=closed, tolerance="1e-7 (1 + |R|) + solver gap", scale="standard deviation of the piece values plus rho Lambda |phi|_2",
