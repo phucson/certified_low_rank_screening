@@ -8,10 +8,11 @@ restriction on the support), duality gives
           + (1/N) sum_i max(0, max_l (a_l + b_l'F_i - t + |b_l|^2 / (4 lam))) ) / (1 - alpha).
 
 The reference solves this convex problem with a conic solver (cvxpy, Clarabel),
-not with any kernel of the package.  Accuracy of the reference: the solver's
-primal and dual objectives (R lies between them up to the solver's
-feasibility tolerances), and the objective evaluated in NumPy at the returned
-point, an upper bound on R; SCS is run on a sample as a second solver.
+not with any kernel of the package.  Accuracy of the reference: the objective
+evaluated in NumPy at the returned point, an upper bound on R, against the
+value the solver reports ("solver gap" below is this residual, not a duality
+gap: cvxpy does not pass Clarabel's dual objective on, so `dual` is NaN);
+SCS is run on a sample as a second solver.
 
 The interval of Proposition wkdirect is computed here in plain NumPy from its
 statement (projection on principal axes of the catalogue):
