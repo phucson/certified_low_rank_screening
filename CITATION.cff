@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: >-
-  Certified Low-Rank Screening of Spectral Risk Measures for Max-Affine
+  Certified Screening of Spectral Risk Measures for Max-Affine
   Exposures -- reference implementation
 message: If you use this software, please cite the accompanying paper.
 type: software
