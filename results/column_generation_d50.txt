@@ -1,0 +1,44 @@
+
+=== synthetic k^-2, d=50, K=5: N=1,000,000 d=50 J=10,000 alpha=0.99 1 thread(s): 24 iterations, 117 small LPs, 23 columns used, risk 10.0581, gap 1.1e-07, support 10,000
+    exact        28.416 s (master 1.220 pricing 23.405)
+    cells r=1 M=128:    6.130 s  x  4.64  (pricing 0.942, x 24.9)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=1 M=512:    6.769 s  x  4.20  (pricing 1.568, x 14.9)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=2 M=128:    6.142 s  x  4.63  (pricing 0.947, x 24.7)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=2 M=512:    6.768 s  x  4.20  (pricing 1.579, x 14.8)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=3 M=128:    6.178 s  x  4.60  (pricing 0.959, x 24.4)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=3 M=512:    6.791 s  x  4.18  (pricing 1.582, x 14.8)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    full r=None M=128:    5.937 s  x  4.79  (pricing 0.964, x 24.3)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    full r=None M=512:    6.578 s  x  4.32  (pricing 1.618, x 14.5)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+
+=== synthetic k^-2, d=50, K=5: N=1,000,000 d=50 J=10,000 alpha=0.99 32 thread(s): 24 iterations, 117 small LPs, 23 columns used, risk 10.0581, gap 1.1e-07, support 10,000
+    exact         7.134 s (master 1.380 pricing 2.624)
+    cells r=1 M=128:    4.713 s  x  1.51  (pricing 0.384, x 6.8)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=1 M=512:    4.780 s  x  1.49  (pricing 0.498, x 5.3)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=2 M=128:    4.710 s  x  1.51  (pricing 0.442, x 5.9)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=2 M=512:    4.928 s  x  1.45  (pricing 0.573, x 4.6)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=3 M=128:    4.736 s  x  1.51  (pricing 0.426, x 6.2)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    cells r=3 M=512:    4.886 s  x  1.46  (pricing 0.535, x 4.9)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    full r=None M=128:    4.482 s  x  1.59  (pricing 0.432, x 6.1)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+    full r=None M=512:    4.680 s  x  1.52  (pricing 0.531, x 4.9)  priced exactly 1,536 of 240,000 (0.0064)  same columns True
+
+=== synthetic k^-2, d=50, K=5: N=1,000,000 d=50 J=10,000 alpha=0.95 1 thread(s): 23 iterations, 75 small LPs, 22 columns used, risk 6.34037, gap 5.7e-08, support 50,000
+    exact       115.251 s (master 1.183 pricing 110.375)
+    cells r=1 M=128:    6.856 s  x 16.81  (pricing 1.781, x 62.0)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=1 M=512:    7.455 s  x 15.46  (pricing 2.398, x 46.0)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=2 M=128:    6.905 s  x 16.69  (pricing 1.805, x 61.2)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=2 M=512:    7.526 s  x 15.31  (pricing 2.427, x 45.5)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=3 M=128:    6.933 s  x 16.62  (pricing 1.833, x 60.2)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=3 M=512:    7.560 s  x 15.25  (pricing 2.449, x 45.1)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    full r=None M=128:    6.793 s  x 16.97  (pricing 1.940, x 56.9)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    full r=None M=512:    7.455 s  x 15.46  (pricing 2.589, x 42.6)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+
+=== synthetic k^-2, d=50, K=5: N=1,000,000 d=50 J=10,000 alpha=0.95 32 thread(s): 23 iterations, 75 small LPs, 22 columns used, risk 6.34037, gap 5.7e-08, support 50,000
+    exact        14.349 s (master 1.499 pricing 9.613)
+    cells r=1 M=128:    5.291 s  x  2.71  (pricing 0.986, x 9.8)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=1 M=512:    5.355 s  x  2.68  (pricing 1.027, x 9.4)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=2 M=128:    5.348 s  x  2.68  (pricing 0.999, x 9.6)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=2 M=512:    5.774 s  x  2.49  (pricing 1.192, x 8.1)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=3 M=128:    5.344 s  x  2.68  (pricing 0.986, x 9.7)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    cells r=3 M=512:    5.546 s  x  2.59  (pricing 1.167, x 8.2)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    full r=None M=128:    5.350 s  x  2.68  (pricing 1.195, x 8.0)  priced exactly 1,472 of 230,000 (0.0064)  same columns True
+    full r=None M=512:    5.330 s  x  2.69  (pricing 1.290, x 7.4)  priced exactly 1,472 of 230,000 (0.0064)  same columns True

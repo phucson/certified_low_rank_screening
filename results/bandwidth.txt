@@ -1,0 +1,48 @@
+
+### bandwidth 0.5 x 0.566: variance retained [0.8595, 0.975, 0.9904], m=4: median risk 343.678, IQR 252.9
+
+=== Treasury, m=4, h x 0.5: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 12.370 s
+  M= 512 all d  lower 0.492 x 1.90 | both 0.895 (above 0.492 below 0.403) x 7.60 | search     1 x 43.00 | median gap low 0.0132 up 0.219 of the IQR
+  M= 512 r = 1  lower 0.474 x 1.86 | both 0.661 (above 0.474 below 0.187) x 2.89 | search     1 x 85.99 | median gap low 0.0406 up 1.125 of the IQR | bracket 0.188
+  M= 512 r = 2  lower 0.497 x 1.90 | both 0.829 (above 0.497 below 0.333) x 5.12 | search     1 x 80.26 | median gap low 0.0044 up 0.373 of the IQR | bracket 0.508
+  M= 512 r = 3  lower 0.497 x 1.86 | both 0.885 (above 0.497 below 0.388) x 6.56 | search     1 x 63.30 | median gap low 0.0058 up 0.235 of the IQR | bracket 0.734
+
+### bandwidth 0.5 x 0.566: variance retained [0.8595, 0.975, 0.9904], m=8: median risk 348.403, IQR 152.5
+
+=== Treasury, m=8, h x 0.5: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 12.588 s
+  M= 512 all d  lower 0.486 x 1.97 | both 0.811 (above 0.486 below 0.325) x 4.91 | search     1 x 42.97 | median gap low 0.0244 up 0.380 of the IQR
+  M= 512 r = 1  lower 0.445 x 1.86 | both 0.546 (above 0.445 below 0.102) x 2.29 | search     1 x 84.53 | median gap low 0.0877 up 1.445 of the IQR | bracket 0.102
+  M= 512 r = 2  lower 0.496 x 2.04 | both 0.806 (above 0.496 below 0.310) x 4.81 | search     1 x 80.66 | median gap low 0.0068 up 0.417 of the IQR | bracket 0.428
+  M= 512 r = 3  lower 0.495 x 2.06 | both 0.859 (above 0.495 below 0.364) x 6.20 | search     1 x 67.42 | median gap low 0.0093 up 0.269 of the IQR | bracket 0.686
+
+### bandwidth 1 x 0.566: variance retained [0.8587, 0.9751, 0.9904], m=4: median risk 323.453, IQR 237.2
+
+=== Treasury, m=4, h x 1: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 11.928 s
+  M= 512 all d  lower 0.488 x 1.83 | both 0.844 (above 0.488 below 0.356) x 5.48 | search     1 x 40.65 | median gap low 0.0199 up 0.347 of the IQR
+  M= 512 r = 1  lower 0.475 x 1.81 | both 0.664 (above 0.475 below 0.189) x 2.84 | search     1 x 86.08 | median gap low 0.0384 up 1.118 of the IQR | bracket 0.189
+  M= 512 r = 2  lower 0.495 x 1.83 | both 0.830 (above 0.495 below 0.335) x 5.01 | search     1 x 68.84 | median gap low 0.0070 up 0.378 of the IQR | bracket 0.533
+  M= 512 r = 3  lower 0.494 x 1.83 | both 0.879 (above 0.494 below 0.385) x 5.87 | search     1 x 63.12 | median gap low 0.0100 up 0.247 of the IQR | bracket 0.736
+
+### bandwidth 1 x 0.566: variance retained [0.8587, 0.9751, 0.9904], m=8: median risk 327.803, IQR 142.2
+
+=== Treasury, m=8, h x 1: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 11.604 s
+  M= 512 all d  lower 0.478 x 1.82 | both 0.726 (above 0.478 below 0.249) x 3.26 | search     1 x 38.40 | median gap low 0.0340 up 0.601 of the IQR
+  M= 512 r = 1  lower 0.450 x 1.77 | both 0.554 (above 0.450 below 0.105) x 2.18 | search     1 x 80.08 | median gap low 0.0797 up 1.443 of the IQR | bracket 0.105
+  M= 512 r = 2  lower 0.492 x 1.92 | both 0.800 (above 0.492 below 0.309) x 4.31 | search     1 x 66.46 | median gap low 0.0115 up 0.432 of the IQR | bracket 0.454
+  M= 512 r = 3  lower 0.489 x 1.87 | both 0.848 (above 0.489 below 0.359) x 4.91 | search     1 x 59.64 | median gap low 0.0164 up 0.286 of the IQR | bracket 0.687
+
+### bandwidth 2 x 0.566: variance retained [0.8569, 0.9751, 0.9905], m=4: median risk 284.17, IQR 213.2
+
+=== Treasury, m=4, h x 2: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 12.419 s
+  M= 512 all d  lower 0.487 x 1.84 | both 0.827 (above 0.487 below 0.340) x 5.12 | search     1 x 43.10 | median gap low 0.0226 up 0.384 of the IQR
+  M= 512 r = 1  lower 0.466 x 1.83 | both 0.664 (above 0.466 below 0.197) x 2.83 | search     3 x 84.94 | median gap low 0.0567 up 1.032 of the IQR | bracket 0.197
+  M= 512 r = 2  lower 0.495 x 1.95 | both 0.840 (above 0.495 below 0.345) x 5.50 | search     1 x 79.97 | median gap low 0.0085 up 0.356 of the IQR | bracket 0.595
+  M= 512 r = 3  lower 0.493 x 1.90 | both 0.885 (above 0.493 below 0.391) x 6.35 | search     1 x 66.16 | median gap low 0.0131 up 0.237 of the IQR | bracket 0.762
+
+### bandwidth 2 x 0.566: variance retained [0.8569, 0.9751, 0.9905], m=8: median risk 288.189, IQR 126.1
+
+=== Treasury, m=8, h x 2: N=1,000,000 d=8 K=5 J=8,192 1 thread(s), exact 11.937 s
+  M= 512 all d  lower 0.476 x 1.82 | both 0.704 (above 0.476 below 0.228) x 3.07 | search     1 x 40.46 | median gap low 0.0394 up 0.665 of the IQR
+  M= 512 r = 1  lower 0.433 x 1.71 | both 0.549 (above 0.433 below 0.116) x 2.13 | search     1 x 80.62 | median gap low 0.1096 up 1.333 of the IQR | bracket 0.116
+  M= 512 r = 2  lower 0.491 x 1.92 | both 0.805 (above 0.491 below 0.314) x 4.48 | search     1 x 73.44 | median gap low 0.0120 up 0.426 of the IQR | bracket 0.518
+  M= 512 r = 3  lower 0.486 x 1.89 | both 0.849 (above 0.486 below 0.363) x 5.04 | search     1 x 62.86 | median gap low 0.0218 up 0.281 of the IQR | bracket 0.711

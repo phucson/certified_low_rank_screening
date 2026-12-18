@@ -1,0 +1,8 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury, m=4: quotes for 10,000 candidates from 40,000 scenarios, 1 thread(s): 0.913 s
+Treasury, m=4: quotes for 10,000 candidates from 40,000 scenarios, 32 thread(s): 0.075 s
+Treasury, m=8: quotes for 10,000 candidates from 40,000 scenarios, 1 thread(s): 1.460 s
+Treasury, m=8: quotes for 10,000 candidates from 40,000 scenarios, 32 thread(s): 0.106 s
+Catastrophe: quotes for 9,992 candidates from 40,000 scenarios, 1 thread(s): 0.737 s
+Catastrophe: quotes for 9,992 candidates from 40,000 scenarios, 32 thread(s): 0.054 s

@@ -1,0 +1,21 @@
+example (x-2)_+ at delta_0, rho 1, alpha 0: reference 0.1250000000, closed form 0.125
+
+4,104 intervals on 1,539 reference values; violations 0; largest solver gap 3.0e-07; largest difference between the two solvers 4.7e-05 (relative)
+
+family             rank       n  viol   (R-L)/scale: median, max   (U-R)/scale: median, max  R-L = 0  U-R = 0
+generic            < d      405     0        0.5045       3.7145        0.3757       1.9353     0.00     0.00
+generic            d        243     0        0.0000       0.3853        0.0140       0.2868     0.57     0.32
+repeated           < d      405     0        0.3688       2.4648        0.3198       2.2034     0.00     0.00
+repeated           d        243     0        0.0000       0.6287        0.0207       0.3945     0.72     0.33
+tied               < d      405     0        0.8860       4.3923        0.3915       2.6023     0.00     0.00
+tied               d        243     0        0.0010       0.8574        0.0101       0.3262     0.47     0.33
+near-active        < d      405     0        0.3466       3.4591        0.2226       2.0978     0.00     0.01
+near-active        d        243     0        0.0000       0.0000        0.0000       0.0000     0.99     0.99
+no retained slope  < d      405     0        0.5179       2.1049        0.1087       1.1846     0.00     0.00
+no retained slope  d        243     0        0.0208       0.8071        0.0128       0.2769     0.37     0.33
+affine             < d      135     0        0.4032       3.2460        0.2546       1.7374     0.00     0.00
+affine             d         81     0        0.0000       0.0000       -0.0000       0.0000     1.00     1.00
+constant           < d      405     0        0.0000       0.0000        0.0000       0.0000     1.00     1.00
+constant           d        243     0        0.0000       0.0000        0.0000       0.0000     1.00     1.00
+
+control (every piece taken as active, full rank, generic): above the reference in 165 of 243
