@@ -57,6 +57,43 @@ def _mean_all(Xt, w, A, B, out):
         out[j] = s
 
 
+@njit(parallel=True, cache=True)
+def _moments(Xt, A, B, out):
+    n = Xt.shape[1]
+    for j in prange(A.shape[0]):
+        best = fast._aligned(1, BLK)[0]
+        ws = fast._workspace(B[j])
+        s = 0.0; s2 = 0.0
+        for lo in range(0, n, BLK):
+            hi = min(n, lo + BLK)
+            fast._eval_block(Xt, lo, hi, A[j], B[j], best, ws)
+            for i in range(hi - lo):
+                s += best[i]; s2 += best[i] * best[i]
+        out[j, 0] = s / n; out[j, 1] = np.sqrt(max(s2 / n - (s / n) ** 2, 0.0))
+
+
+def moments(Xt, A, B):
+    """Mean and standard deviation of every candidate's loss: what a quote needs."""
+    out = np.empty((len(A), 2))
+    with fast._one_blas_thread():
+        _moments(Xt, A, B, out)
+    return out
+
+
+def quotes(name, F, cands, a, rows):
+    """Time of forming the quotes (data of the problem, outside the loop times)
+    with the compiled kernel, on the sample the quotes are taken from."""
+    F = np.ascontiguousarray(F); N = len(F); A, B = fast.stack([c for c in cands if c.b.any()])
+    sub = F[np.random.default_rng(a.seed).choice(N, min(N, 40_000), replace=False)]; Xt = np.ascontiguousarray(sub.T)
+    for th in a.threads:
+        fast.set_threads(th); moments(Xt, A[:50], B[:50])
+        ts, mo = timed(lambda: moments(Xt, A, B), a.repeat); s = summary(ts)
+        for j in range(0, len(A), max(1, len(A) // 25)):
+            v = (sub @ B[j].T + A[j]).max(axis=1); assert abs(mo[j, 0] - v.mean()) <= 1e-9 * (1 + abs(v.mean())) and abs(mo[j, 1] - v.std()) <= 1e-7 * (1 + v.std())
+        rows.append(dict(dataset=name, N=N, sample=len(sub), J=len(A), threads=th, time=s))
+        print(f"{name}: quotes for {len(A):,} candidates from {len(sub):,} scenarios, {th} thread(s): {s['median']:.3f} s", flush=True)
+
+
 def mean_all(Xt, w, A, B):
     """sum_i w_i max_t(a_t + b_t . x_i) for every candidate."""
     out = np.empty(len(A))
@@ -227,9 +264,15 @@ if __name__ == "__main__":
     ap.add_argument("--threads", type=int, nargs="+", default=[1, 32])
     ap.add_argument("--repeat", type=int, default=3); ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--full-lp", type=int, default=0, help="solve the LP with all columns when N * J is at most this")
+    ap.add_argument("--quotes", action="store_true", help="only time the formation of the quotes")
     ap.add_argument("--out", default="../results/column_generation.json")
     a = ap.parse_args(); assert_version(); rows = []
     Ftr = treasury_catalogue(a.casdatasets, a.N, a.seed); Fc = catastrophe_catalogue(a.casdatasets, a.N, a.seed)[0]
+    if a.quotes:
+        quotes("Treasury, m=4", Ftr, bond_books(a.J, 4, K=5, seed=103 + a.seed), a, rows)
+        quotes("Treasury, m=8", Ftr, bond_books(a.J, 8, K=5, seed=107 + a.seed), a, rows)
+        quotes("Catastrophe", Fc, treaties(a.J, K=4, seed=a.seed - 1), a, rows)
+        dump(a.out, rows, dict(vars(a), what="mean and standard deviation of every candidate's loss on the quoting sample, compiled kernel", peak_rss_gb=peak_rss_gb())); sys.exit(0)
     for al in a.alphas:
         run("Treasury, m=4", Ftr, bond_books(a.J, 4, K=5, seed=103 + a.seed), a, al, rows)
         run("Treasury, m=8", Ftr, bond_books(a.J, 8, K=5, seed=107 + a.seed), a, al, rows)

@@ -593,4 +593,6 @@ Timings of earlier versions, 1.5.0 included, are superseded.
 - `exp27_real_highdim.py`, stages `real_highdim_K5`, `real_highdim_K125`: 30 yields and 49 industry portfolios. The two public files are not redistributed: put them in `data_external/` (Federal Reserve `feds200628.csv`; French data library, 49 industry portfolios, daily).
 - `exp28_column_generation.py`, stages `column_generation_check`, `column_generation`, `column_generation_N1e6`: column generation for a TVaR portfolio over a library, exact against screened pricing.
 - `exp29_projection_ablation.py`, stage `projection_ablation`: cell bounds on a partition of all coordinates against one of the retained coordinates.
+- `exp28_column_generation.py --quotes`, stage `column_generation_quotes`: time of forming the premiums (mean and standard deviation of every candidate on the 40,000 quoting scenarios), which the loop times leave out on both sides.
+- `exp30_bandwidth.py`, stage `bandwidth`: the Treasury catalogue at half, once and twice the bandwidth, same seed and candidates; rows of `exp29`.
 - `exp25_wasserstein_rules.py`, stage `wasserstein_rules`: certified shares of the first-order and second-order robust rules, and the width of the undecided strip at order two.

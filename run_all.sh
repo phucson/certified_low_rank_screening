@@ -90,6 +90,8 @@ STAGES=(
   "real_highdim_K125|exp27_real_highdim.py|--yields ../data_external/feds200628.csv --industries ../data_external/49_Industry_Portfolios_daily_CSV.zip -K 125 --threads 32 --out ../results/real_highdim_K125.json"
   "column_generation_check|exp28_column_generation.py|@CAS@ -N 2000 -J 200 --cells 64 --threads 1 --repeat 1 --alphas 0.99 0.95 0.9 --full-lp 1000000 --out ../results/column_generation_check.json"
   "column_generation|exp28_column_generation.py|@CAS@ --alphas 0.99 0.95"
+  "column_generation_quotes|exp28_column_generation.py|@CAS@ --quotes --out ../results/column_generation_quotes.json"
+  "bandwidth|exp30_bandwidth.py|@CAS@"
   "column_generation_N1e6|exp28_column_generation.py|@CAS@ -N 1000000 --alphas 0.99 0.95 --out ../results/column_generation_N1e6.json"
   "projection_ablation|exp29_projection_ablation.py|@CAS@ --yields ../data_external/feds200628.csv --industries ../data_external/49_Industry_Portfolios_daily_CSV.zip"
 )
@@ -101,6 +103,8 @@ declare -A CAPTION=(
   [real_highdim_K125]="revision: the same with 125 pieces"
   [column_generation_check]="revision: column generation against the linear program with every column"
   [column_generation]="revision: column generation, exact against screened pricing, N = 10^5"
+  [column_generation_quotes]="revision: time of forming the quotes of the column-generation problem"
+  [bandwidth]="revision: Treasury catalogue at half, once and twice the bandwidth (long)"
   [column_generation_N1e6]="revision: the same at N = 10^6 (long)"
   [projection_ablation]="revision: cell bounds with and without projection (long)"
   [stability_in_N]="revision: certified share and band fraction measured at N = 4x10^4 to 10^7 (long)"
