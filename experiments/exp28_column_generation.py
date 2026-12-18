@@ -264,9 +264,17 @@ if __name__ == "__main__":
     ap.add_argument("--threads", type=int, nargs="+", default=[1, 32])
     ap.add_argument("--repeat", type=int, default=3); ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--full-lp", type=int, default=0, help="solve the LP with all columns when N * J is at most this")
+    ap.add_argument("--synthetic", type=float, nargs=3, metavar=("d", "decay", "K"), help="only a synthetic catalogue with eigenvalues k^-decay (exp20)")
     ap.add_argument("--quotes", action="store_true", help="only time the formation of the quotes")
     ap.add_argument("--out", default="../results/column_generation.json")
     a = ap.parse_args(); assert_version(); rows = []
+    if a.synthetic:
+        from exp20_spectral_decay import catalogue, population
+        d, dec, K = int(a.synthetic[0]), a.synthetic[1], int(a.synthetic[2]); F = catalogue(a.N, d, dec, a.seed)[0]
+        for al in a.alphas:
+            run(f"synthetic k^-{dec:g}, d={d}, K={K}", F, population(a.J, d, d // 2, K, seed=a.seed + 10), a, al, rows)
+        dump(a.out, rows, dict(vars(a), premium="mean + U(0.1, 0.3) * standard deviation, from 40,000 scenarios; columns per unit of margin", tolerance="reduced cost 1e-7 relative",
+                               timing="one call of the whole loop: preprocessing, every master solve, pricing, columns", peak_rss_gb=peak_rss_gb())); sys.exit(0)
     Ftr = treasury_catalogue(a.casdatasets, a.N, a.seed); Fc = catastrophe_catalogue(a.casdatasets, a.N, a.seed)[0]
     if a.quotes:
         quotes("Treasury, m=4", Ftr, bond_books(a.J, 4, K=5, seed=103 + a.seed), a, rows)

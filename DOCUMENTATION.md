@@ -594,5 +594,7 @@ Timings of earlier versions, 1.5.0 included, are superseded.
 - `exp28_column_generation.py`, stages `column_generation_check`, `column_generation`, `column_generation_N1e6`: column generation for a TVaR portfolio over a library, exact against screened pricing.
 - `exp29_projection_ablation.py`, stage `projection_ablation`: cell bounds on a partition of all coordinates against one of the retained coordinates.
 - `exp28_column_generation.py --quotes`, stage `column_generation_quotes`: time of forming the premiums (mean and standard deviation of every candidate on the 40,000 quoting scenarios), which the loop times leave out on both sides.
+- `exp28_column_generation.py --synthetic d decay K`, stage `column_generation_d50`: the same loop on a synthetic catalogue with 50 factors, cells in all coordinates and in projected ones.
+- `exp31_robust_oracle.py`, stage `robust_oracle`: the interval of the second-order robust rule against a reference value of the robust TVaR from an independent conic solver (needs `cvxpy` with Clarabel; SCS for a cross-check), on small instances including ties, nearly active pieces, repeated scenarios, slopes orthogonal to the retained axis, affine and constant losses; one control that must fail.
 - `exp30_bandwidth.py`, stage `bandwidth`: the Treasury catalogue at half, once and twice the bandwidth, same seed and candidates; rows of `exp29`.
 - `exp25_wasserstein_rules.py`, stage `wasserstein_rules`: certified shares of the first-order and second-order robust rules, and the width of the undecided strip at order two.
