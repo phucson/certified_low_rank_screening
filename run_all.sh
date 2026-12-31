@@ -94,6 +94,7 @@ STAGES=(
   "bandwidth|exp30_bandwidth.py|@CAS@"
   "column_generation_d50|exp28_column_generation.py|@CAS@ -N 1000000 --synthetic 50 2 5 --alphas 0.99 0.95 --cells 128 512 --out ../results/column_generation_d50.json"
   "robust_oracle|exp31_robust_oracle.py|"
+  "common_slope|exp32_common_slope.py|@CAS@"
   "column_generation_N1e6|exp28_column_generation.py|@CAS@ -N 1000000 --alphas 0.99 0.95 --out ../results/column_generation_N1e6.json"
   "projection_ablation|exp29_projection_ablation.py|@CAS@ --yields ../data_external/feds200628.csv --industries ../data_external/49_Industry_Portfolios_daily_CSV.zip"
 )
@@ -109,6 +110,7 @@ declare -A CAPTION=(
   [bandwidth]="revision: Treasury catalogue at half, once and twice the bandwidth (long)"
   [column_generation_d50]="revision: column generation on a synthetic catalogue with 50 factors, cells with and without projection (long)"
   [robust_oracle]="revision: the second-order robust interval against a reference value from an independent convex solver"
+  [common_slope]="revision: candidates of the main table whose pieces share one discarded slope"
   [column_generation_N1e6]="revision: the same at N = 10^6 (long)"
   [projection_ablation]="revision: cell bounds with and without projection (long)"
   [stability_in_N]="revision: certified share and band fraction measured at N = 4x10^4 to 10^7 (long)"
