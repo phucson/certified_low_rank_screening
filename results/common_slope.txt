@@ -1,0 +1,14 @@
+/home/ad/miniconda3/lib/python3.13/site-packages/pyreadr/_pyreadr_parser.py:233: RuntimeWarning: invalid value encountered in cast
+  df[colname] = df[colname].values.astype("datetime64[D]").astype(datetime)
+Treasury, m=4  r=1: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=4  r=2: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=4  r=3: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=4  r=4: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=8  r=1: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=8  r=2: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=8  r=3: 0 of 400 share one discarded slope, 0 have identical slopes
+Treasury, m=8  r=4: 0 of 400 share one discarded slope, 0 have identical slopes
+Catastrophe    r=1: 21 of 300 share one discarded slope, 21 have identical slopes
+Catastrophe    r=2: 21 of 300 share one discarded slope, 21 have identical slopes
+Catastrophe    r=3: 21 of 300 share one discarded slope, 21 have identical slopes
+Catastrophe    r=4: 21 of 300 share one discarded slope, 21 have identical slopes
